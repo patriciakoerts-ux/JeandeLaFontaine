@@ -516,7 +516,9 @@ const CHAPTERS = [
       },
       {
         type:"quiz", title:"Interactieve leesopdracht — Le Corbeau et le Renard",
-        intro:"Lees de samenvatting en beantwoord de vragen.\n\n« Een raaf (le corbeau) heeft een stuk kaas. Een sluwe vos (le renard) prijst zijn prachtige stem. Trots begint de raaf te zingen — en laat de kaas vallen. De vos grijpt de kaas en verdwijnt. »",
+        intro:"Lees de fabel in het Frans (met woordhulp) en beantwoord de vragen. Zoek bij elke vraag de zin in de tekst waar het antwoord staat. Lukt het echt niet? Open dan de Nederlandse samenvatting.",
+        readFable:"corbeau",
+        summaryNl:"Een raaf (le corbeau) heeft een stuk kaas. Een sluwe vos (le renard) prijst zijn prachtige stem. Trots begint de raaf te zingen — en laat de kaas vallen. De vos grijpt de kaas en verdwijnt.",
         questions:[
           {q:"Welke twee dieren spelen de hoofdrol?",
            options:["Een wolf en een lam","Een raaf en een vos","Een haas en een schildpad","Een mier en een krekel"], answer:1,
@@ -526,7 +528,13 @@ const CHAPTERS = [
            explain:"De vos vleit de raaf zodat die begint te zingen en de kaas laat vallen."},
           {q:"Wat is de moraal van deze fabel?",
            options:["Wees nooit vriendelijk","Wie vleiers gelooft, wordt bedrogen","Eet nooit kaas","Zing zo hard je kunt"], answer:1,
-           explain:"« Tout flatteur vit aux dépens de celui qui l'écoute » — pas op voor vleierij."}
+           explain:"« Tout flatteur vit aux dépens de celui qui l'écoute » — pas op voor vleierij."},
+          {q:"Welke zin uit de tekst laat zien dat de vos de raaf vleit?",
+           options:["Un renard arrive. Il a très faim.","« Bonjour ! Comme vous êtes beau ! » dit le renard.","Un corbeau est assis sur un arbre.","Le fromage tombe."], answer:1,
+           explain:"« Comme vous êtes beau ! » = Wat bent u mooi! Een compliment om iets gedaan te krijgen: vleien."},
+          {q:"Welke zin laat zien waaróm de raaf zijn kaas verliest?",
+           options:["Il tient un fromage dans son bec.","Le corbeau est fier. Il ouvre le bec pour chanter.","Un renard arrive. Il a très faim.","Le renard le prend et part."], answer:1,
+           explain:"De raaf is trots (fier) en opent zijn snavel om te zingen — daardoor valt de kaas."}
         ],
         challenge:[
           {q:"Voor welke eigenschap staat de vos (le renard)?", options:["Sluw (rusé)","Lui","Verdrietig"], answer:0, explain:"De vos is « rusé » — sluw en listig."},
@@ -626,7 +634,9 @@ const CHAPTERS = [
       },
       {
         type:"quiz", title:"Analyse — La Cigale et la Fourmi (De krekel en de mier)",
-        intro:"« De krekel (la cigale) zong de hele zomer. Toen de winter kwam, had zij geen eten. Zij vroeg de mier (la fourmi) om hulp. De mier, die de hele zomer had gewerkt en gespaard, weigerde: 'Je zong? Dan kun je nu dansen!' »",
+        intro:"Lees de fabel in het Frans (met woordhulp) en beantwoord de vragen. Zoek bij elke vraag de zin in de tekst die je antwoord bewijst. Lukt het echt niet? Open dan de Nederlandse samenvatting.",
+        readFable:"cigale",
+        summaryNl:"De krekel (la cigale) zong de hele zomer. Toen de winter kwam, had zij geen eten. Zij vroeg de mier (la fourmi) om hulp. De mier, die de hele zomer had gewerkt en gespaard, weigerde: 'Je zong? Dan kun je nu dansen!'",
         questions:[
           {q:"Wat deed de krekel de hele zomer?",
            options:["Werken en sparen","Zingen en genieten","Slapen","Reizen"], answer:1,
@@ -639,7 +649,13 @@ const CHAPTERS = [
            explain:"Wie in goede tijden vooruitdenkt, heeft het in slechte tijden beter."},
           {q:"Voor welke menselijke eigenschap staat de mier?",
            options:["Luiheid","Vlijt en verstandigheid","Gierigheid alleen","Domheid"], answer:1,
-           explain:"De mier symboliseert vlijt, spaarzaamheid en vooruitzien."}
+           explain:"De mier symboliseert vlijt, spaarzaamheid en vooruitzien."},
+          {q:"Welke zin uit de tekst laat zien dat de mier vooruitdenkt?",
+           options:["La cigale chante tout l'été.","La fourmi travaille et garde de la nourriture.","L'hiver arrive. La cigale a froid et faim.","« Que faisais-tu cet été ? » demande la fourmi."], answer:1,
+           explain:"« garde de la nourriture » = bewaart eten. De mier werkt én spaart voor de winter."},
+          {q:"Met welke zin weigert de mier de krekel te helpen?",
+           options:["« Donne-moi à manger, s'il te plaît. »","« Je chantais. » — « Tu chantais ? Eh bien, danse maintenant ! »","La fourmi travaille et garde de la nourriture.","L'hiver arrive."], answer:1,
+           explain:"« Eh bien, danse maintenant ! » = Nou, dans dan nu maar! Zo zegt de mier spottend nee."}
         ],
         challenge:[
           {q:"Wat betekent « la fourmi »?", options:["De mier","De krekel","De winter"], answer:0, explain:"« la fourmi » = de mier (vlijtig en spaarzaam)."},
@@ -663,7 +679,9 @@ const CHAPTERS = [
         questions:[
           "Welke fabel vond jij tot nu toe het interessantst, en waarom?",
           "Welke menselijke eigenschap herken je zelf in een van de fabeldieren?",
-          "Waarom gebruikt La Fontaine juist dieren en niet gewoon mensen, denk je?"
+          "Waarom gebruikt La Fontaine juist dieren en niet gewoon mensen, denk je?",
+          "Welke leesstrategie hielp jou het meest bij de fabels: sleutelfragmenten aanstrepen, zelf vragen bedenken of een schema maken? Waarom juist die?",
+          "Bij welke andere tekst (ook bij een ander vak of een andere taal) zou je die strategie weer gebruiken? Hoe?"
         ]
       }
     ]
@@ -748,7 +766,8 @@ const CHAPTERS = [
           "Wat heb je geleerd over Jean de La Fontaine en de fabel?",
           "Waar ben je het meest trots op in je eigen fabel?",
           "Wat vond je het lastigst, en hoe heb je dat opgelost?",
-          "Welk cijfer zou je jezelf geven voor deze leerreis, en waarom?"
+          "Welk cijfer zou je jezelf geven voor deze leerreis, en waarom?",
+          "Hoe lees jij nu een Franse tekst anders dan aan het begin van dit project? Welke strategie neem je mee?"
         ]
       },
       { type:"certificate", title:"Je eindcertificaat" }

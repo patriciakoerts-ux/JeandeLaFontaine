@@ -1151,6 +1151,7 @@
     return Object.keys(a).some(function (k) {
       const v = a[k];
       if (/^(quiz|fquiz):/.test(k)) return Array.isArray(v);
+      if (/^read:/.test(k)) return (typeof v === "string" && v.trim()) || (Array.isArray(v) && v.length);
       return typeof v === "string" && v.trim() && (/^ch[^:]*:\d+:/.test(k) || /^prep:/.test(k) || /^peertip_/.test(k));
     });
   }
@@ -1223,6 +1224,7 @@
           inhoud.push(dvAntwoord(label, t));
         });
         if (step.type === "peertip" && str("peertip_" + ch.id)) inhoud.push(dvAntwoord("💡 Peertip", str("peertip_" + ch.id)));
+        if (a[pre + "samenvatting"] === true) inhoud.push(h("p", { style: "color:var(--ink-soft);font-style:italic;margin:0 0 6px" }, "🇳🇱 Heeft de Nederlandse samenvatting geopend."));
         if (inhoud.length) {
           iets = true;
           blok.append(h("div", { style: "margin:8px 0 2px;font-weight:600" },
@@ -1244,6 +1246,49 @@
           (f.quiz || []).forEach(function (q, qi) { const r = a["fquiz:" + f.id + ":" + qi]; if (Array.isArray(r)) ul.append(dvQuizRegel(q, r, qi + 1)); });
           (f.challenge || []).forEach(function (q, ci) { const r = a["fquiz:" + f.id + ":c" + ci]; if (Array.isArray(r)) ul.append(dvQuizRegel(q, r, "Bonus " + (ci + 1))); });
           if (ul.children.length) blok.append(h("div", { style: "font-weight:600;margin-top:6px" }, f.titleFr || f.id), ul);
+        });
+        wrap.append(blok);
+      }
+    }
+
+    // ── Leesroutine per voorbeeldfabel ──
+    if (typeof FABLES !== "undefined") {
+      const gelezen = FABLES.filter(function (f) { return Object.keys(a).some(function (k) { return k.indexOf("read:" + f.id + ":") === 0; }); });
+      if (gelezen.length) {
+        const klaarN = gelezen.filter(function (f) { return a["read:" + f.id + ":klaar"] === true; }).length;
+        const blok = dvUitklap("📖 Leesroutine per fabel — " + klaarN + "/" + FABLES.length + " voltooid", false);
+        gelezen.forEach(function (f) {
+          const r = function (k) { return a["read:" + f.id + ":" + k]; };
+          const rs = function (k) { const v = r(k); return typeof v === "string" && v.trim() ? v.trim() : ""; };
+          const strat = readStratsFor(f);
+          blok.append(h("div", { style: "font-weight:700;margin:10px 0 4px;color:var(--royal)" },
+            (r("klaar") ? "✓ " : "○ ") + f.emoji + " " + f.titleFr + " · strategie: " + READ_STRATS[strat.focus].naam));
+          const fase = function (t) { blok.append(h("div", { style: "font-weight:600;margin:6px 0 4px" }, t)); };
+          fase("1. Vóór het lezen");
+          [["onderwerp", "Onderwerp"], ["voorkennis", "Voorkennis"], ["verwachting", "Verwachting"]].forEach(function (x) { if (rs(x[0])) blok.append(dvAntwoord(x[1], rs(x[0]))); });
+          fase("2. Tijdens het lezen");
+          const frag = Array.isArray(r("frag")) ? r("frag") : [];
+          if (frag.length) {
+            const ul = h("ul", { style: "margin:2px 0 8px;padding-left:18px" });
+            frag.forEach(function (i) { if (f.lines[i]) ul.append(h("li", {}, f.lines[i].fr)); });
+            blok.append(h("div", { style: "font-weight:600;color:var(--ink-soft)" }, "✏️ Sleutelfragmenten"), ul);
+          }
+          const tips = Array.isArray(r("tips")) ? r("tips") : [];
+          if (tips.length) blok.append(h("p", { style: "margin:0 0 6px" }, "🧭 Monitoring: " + tips.map(function (i) { return READ_TIPS[i] ? READ_TIPS[i].ico : ""; }).join(" ") + " (" + tips.length + "/" + READ_TIPS.length + " aangevinkt)"));
+          if (r("simpel")) blok.append(h("p", { style: "margin:0 0 6px;font-style:italic;color:var(--ink-soft)" }, "📖 Heeft de makkelijkere versie gebruikt."));
+          if (rs("vraag")) blok.append(dvAntwoord("❓ Eigen vraag", rs("vraag") + (rs("vraagAntw") ? "\n→ Antwoord: " + rs("vraagAntw") : "")));
+          READ_MAP_FIELDS.forEach(function (m) { if (rs("map:" + m[0])) blok.append(dvAntwoord("🗺️ " + m[1], rs("map:" + m[0]))); });
+          fase("3. Na het lezen");
+          if (r("klopt")) blok.append(dvAntwoord("Klopte de verwachting? " + r("klopt"), rs("kloptWaarom") || "—"));
+          if (rs("moraal")) blok.append(dvAntwoord("Eigen moraal (vóór onthullen)", rs("moraal")));
+          if (rs("klasvraag")) blok.append(dvAntwoord("Antwoord op vraag van klasgenoot", rs("klasvraag")));
+          if (rs("vergelijk")) blok.append(dvAntwoord("👥 Vergelijking sleutelfragmenten", rs("vergelijk")));
+          const gedaan = Array.isArray(r("gedaan")) ? r("gedaan").map(function (i) { return READ_DONE_OPTS[i]; }).filter(Boolean) : [];
+          if (r("doel") || gedaan.length || r("gelukt") || rs("hoeWeet")) {
+            blok.append(dvAntwoord("🪞 Evaluatie",
+              "Doel: " + (r("doel") || "—") + "\nGedaan: " + (gedaan.join(", ") || "—") + "\nGelukt: " + (r("gelukt") || "—") + "\nHoe weet je dat: " + (rs("hoeWeet") || "—")));
+          }
+          if (rs("transfer")) blok.append(dvAntwoord("Transfer naar andere teksten", rs("transfer")));
         });
         wrap.append(blok);
       }
@@ -1738,6 +1783,27 @@
   RENDER.quiz = function (step, ch, idx, done) {
     const card = h("div", { class: "activity-card" }, h("h3", {}, step.title));
     if (step.intro) card.append(h("p", { style: "white-space:pre-wrap" }, step.intro));
+    // Franse leestekst (uit FABLES) met woordhulp, plus optionele Nederlandse samenvatting
+    const leesFabel = step.readFable && typeof FABLES !== "undefined" ? FABLES.find((x) => x.id === step.readFable) : null;
+    if (leesFabel) {
+      const tekst = h("div", { class: "fable-lines-wrap quiz-read" });
+      leesFabel.lines.forEach((l) => {
+        tekst.append(h("div", { class: "fable-line" },
+          h("button", { class: "bw-speak", title: "Voorlezen", onClick: () => speak(l.fr) }, "🔊"),
+          h("span", { class: "fable-fr" }, l.fr)));
+        if (l.w && l.w.length) {
+          const gl = h("div", { class: "fable-gloss" });
+          l.w.forEach((p) => gl.append(h("span", { class: "gloss-chip" }, p[0] + " = " + p[1])));
+          tekst.append(gl);
+        }
+      });
+      card.append(h("p", { class: "read-label" }, "📜 " + leesFabel.titleFr), tekst);
+      if (step.summaryNl) {
+        const sam = h("details", { class: "leestips-block" }, h("summary", { class: "leestips-summary" }, "🇳🇱 Nederlandse samenvatting (alleen als het echt niet lukt)"), h("p", { style: "padding:6px 12px" }, step.summaryNl));
+        sam.addEventListener("toggle", () => { if (sam.open) { progress.answers[ch.id + ":" + idx + ":samenvatting"] = true; save(LS.progress, progress); scheduleFbSync(); } });
+        card.append(sam);
+      }
+    }
     const total = step.questions.length;
     let doneCount = done ? total : 0, mistakes = 0;
     const finish = h("div", {});
@@ -2131,6 +2197,19 @@
     const g = (f) => progress.answers[K(f)] || "";
     const card = h("div", { class: "activity-card" }, h("h3", {}, step.title));
     card.append(jeanSay(["Volg de stappen, gebruik de inspiratiekaarten en schrijf jouw eigen fabel. Combineer Nederlands en Frans — durf te proberen!"]));
+    // Leesschema's uit de voorbeeldfabels als bouwtekening voor de eigen fabel
+    const schemas = (typeof FABLES !== "undefined" ? FABLES : []).filter((fb) => READ_MAP_FIELDS.some((m) => filled(readGet(fb.id, "map:" + m[0]))));
+    if (schemas.length) {
+      const sd = h("details", { class: "leestips-block" }, h("summary", { class: "leestips-summary" }, "🗺️ Jouw leesschema's — gebruik ze als bouwtekening voor je eigen fabel (" + schemas.length + ")"));
+      schemas.forEach((fb) => {
+        const t = h("div", { class: "read-map-show" }, h("strong", {}, fb.emoji + " " + fb.titleFr));
+        READ_MAP_FIELDS.forEach((m) => { const v = readGet(fb.id, "map:" + m[0]); if (filled(v)) t.append(h("div", {}, h("em", {}, m[1] + ": "), v)); });
+        const mor = readGet(fb.id, "moraal"); if (filled(mor)) t.append(h("div", {}, h("em", {}, "Moraal (jouw woorden): "), mor));
+        sd.append(t);
+      });
+      sd.append(h("p", { class: "read-hint", style: "padding:0 12px 8px" }, "Jouw fabel heeft dezelfde onderdelen nodig: personages met een eigenschap, iemand die iets wil, een probleem, een afloop en een moraal."));
+      card.append(sd);
+    }
 
     // inspire cards
     card.append(h("h4", { style: "font-family:var(--font-ui);color:var(--ink-soft)" }, "✨ Inspiratiekaarten — klik om een dier toe te voegen"));
@@ -3107,9 +3186,128 @@
     draw();
   }
 
+  /* =========================================================
+     LEESROUTINE (Bimmel & Oostdam, 1999): oriëntatie → uitvoering → evaluatie
+     Strategieën worden stap voor stap ingevoerd:
+       fabel 1–2: sleutelfragmenten · 3–4: + zelf vragen bedenken · 5–7: + schema (semantic mapping)
+     Alle antwoorden: progress.answers["read:<fabelId>:<veld>"]
+     ========================================================= */
+  const READ_STRATS = {
+    S: {
+      naam: "Sleutelfragmenten aanstrepen", emoji: "✏️",
+      wat: "Je kiest de zinnen die het allerbelangrijkst zijn om het verhaal te snappen. Niet alles is even belangrijk!",
+      waarom: "Door te kiezen moet je nadenken over wat de kern is. Daarna kun je het verhaal en de moraal met alleen die zinnen navertellen.",
+      voorbeeld: "Jean doet het voor bij « Le Corbeau et le Renard »: « Ik streep « Comme vous êtes beau ! » aan, want daar begint de vos te vleien. En « Le fromage tombe », want dan zie je wat het vleien oplevert. « Un corbeau est assis sur un arbre » is minder belangrijk — dat is alleen de plek. »",
+      hoe: "Tik tijdens het lezen op de 3 zinnen die jij het belangrijkst vindt. Nog een keer tikken = weghalen."
+    },
+    Q: {
+      naam: "Zelf vragen bedenken (questioning)", emoji: "❓",
+      wat: "Je bedenkt zelf een vraag over de tekst, alsof jij de docent bent — en je weet zelf het antwoord.",
+      waarom: "Wie een goede vraag kan bedenken, moet de tekst goed begrijpen. Je leest actiever en merkt sneller wat je nog níet snapt.",
+      voorbeeld: "Jean bij « Le Corbeau et le Renard »: « Een zwakke vraag is: Is de vos een dier? (ja/nee, te makkelijk). Een sterke vraag is: Waarom zegt de vos dat de raaf mooi is? — want dan moet je de bedoeling van de vos snappen. »",
+      hoe: "Bedenk tijdens het lezen één vraag die begint met Waarom, Hoe of Wat. Geen ja/nee-vraag. Schrijf ook jouw antwoord op."
+    },
+    M: {
+      naam: "Een schema maken (semantic mapping)", emoji: "🗺️",
+      wat: "Je zet de belangrijkste informatie uit de tekst in een vast schema: wie, wat wil wie, het probleem, de afloop.",
+      waarom: "Een schema laat zien hoe het verhaal in elkaar zit. Je ziet in één oogopslag het verband — en je kunt het schema straks gebruiken voor je eigen fabel.",
+      voorbeeld: "Jean bij « Le Corbeau et le Renard »: « Personages: le corbeau, le renard. Eigenschap: de raaf is trots (fier), de vos sluw. Wil: de vos wil de kaas. Probleem: hij kan er niet bij. Afloop: hij vleit de raaf, die gaat zingen en de kaas valt. »",
+      hoe: "Vul tijdens of na het lezen het schema in. Gebruik waar het kan Franse woorden uit de tekst."
+    }
+  };
+  // Koppeling met de voorkennis uit H1–H3 (hof, volk, fabelkenmerken)
+  const READ_PRIOR = {
+    corbeau: "Denk aan H2: hovelingen in Versailles praatten de koning naar de mond om iets van hem gedaan te krijgen.",
+    lievre: "Denk aan H3: wat zijn de kenmerken van een fabel? En ken je iemand die té zeker van zichzelf was?",
+    lion: "Denk aan H2 en H2b: de machtige koning en het kleine volk. Kan iemand kleins iemand machtigs helpen?",
+    cigale: "Denk aan H2b: het volk werkte hard en moest eten bewaren om de winter door te komen.",
+    loup: "Denk aan H2b « La raison du plus fort »: wie had de macht, en kon het gewone volk zich verdedigen?",
+    raisins: "Ken je iemand (of jezelf) die zegt « ik wilde het toch niet » als iets niet lukt?",
+    chene: "Denk aan H2: de trotse, machtige hovelingen. En aan H3: dieren én planten staan in een fabel voor mensen."
+  };
+  const READ_MAP_FIELDS = [
+    ["pers", "Personages (wie?)", "bv. le loup, l'agneau"],
+    ["eig", "Eigenschap van elk personage", "bv. le loup = sterk en gemeen"],
+    ["wil", "Wat wil wie?", ""],
+    ["prob", "Probleem / conflict", ""],
+    ["afl", "Afloop (hoe eindigt het?)", ""]
+  ];
+  const READ_DONE_OPTS = ["Sleutelfragmenten aangestreept", "Zelf een vraag bedacht", "Schema ingevuld", "Woordhulp gebruikt", "Laten voorlezen (🔊)", "Makkelijkere versie gelezen", "Doorgelezen als ik iets niet snapte"];
+  const READ_TIPS = [
+    { ico: "🔍", tip: "Snap ik een woord niet? Dan kijk ik bij de woordhulp onder de zin." },
+    { ico: "➡️", tip: "Snap ik een zin niet? Dan lees ik eerst door — de volgende zin helpt vaak." },
+    { ico: "🔊", tip: "Ik lees moeilijke zinnen hardop of gebruik de 🔊-knop." },
+    { ico: "🧠", tip: "Ik vraag mezelf steeds af: wie doet wat, en waarom?" }
+  ];
+  function readStratsFor(f) {
+    const i = FABLES.indexOf(f);
+    if (i < 2) return { focus: "S", list: ["S"] };
+    if (i < 4) return { focus: "Q", list: ["S", "Q"] };
+    return { focus: "M", list: ["S", "Q", "M"] };
+  }
+  const readGet = (fid, k) => progress.answers["read:" + fid + ":" + k];
+  function readSet(fid, k, v) {
+    progress.answers["read:" + fid + ":" + k] = v;
+    save(LS.progress, progress);
+    scheduleFbSync();
+  }
+  const filled = (v) => typeof v === "string" && v.trim().length >= 2;
+  function readTextarea(fid, k, placeholder, onChange) {
+    const ta = h("textarea", { class: "textarea-input", style: "min-height:56px", placeholder: placeholder || "Jouw antwoord..." });
+    ta.value = readGet(fid, k) || "";
+    ta.addEventListener("input", () => { readSet(fid, k, ta.value); if (onChange) onChange(); });
+    return ta;
+  }
+  function readField(label, node, hint) {
+    return h("div", { class: "field-block" }, h("label", {}, label), hint ? h("p", { class: "read-hint" }, hint) : null, node);
+  }
+  function readChoice(fid, k, opts, onChange) {
+    const wrap = h("div", { class: "read-choice" });
+    function draw() {
+      wrap.innerHTML = "";
+      opts.forEach((o) => {
+        const b = h("button", { type: "button", class: "filter-chip" + (readGet(fid, k) === o ? " active" : "") }, o);
+        b.addEventListener("click", () => { readSet(fid, k, o); draw(); if (onChange) onChange(); });
+        wrap.append(b);
+      });
+    }
+    draw();
+    return wrap;
+  }
+  function readChecks(fid, k, opts, onChange) {
+    const wrap = h("div", { class: "read-checks" });
+    opts.forEach((o, i) => {
+      const cb = h("input", { type: "checkbox" });
+      cb.checked = (readGet(fid, k) || []).indexOf(i) !== -1;
+      cb.addEventListener("change", () => {
+        const cur = (readGet(fid, k) || []).filter((x) => x !== i);
+        if (cb.checked) cur.push(i);
+        readSet(fid, k, cur.sort());
+        if (onChange) onChange();
+      });
+      wrap.append(h("label", { class: "read-check" }, cb, " " + (o.tip ? o.ico + " " + o.tip : o)));
+    });
+    return wrap;
+  }
+  function stratCard(key, isNew) {
+    const s = READ_STRATS[key];
+    const d = h("details", { class: "strat-card" + (isNew ? " is-new" : "") });
+    const seen = !!progress.answers["strat:" + key + ":seen"];
+    if (!seen && isNew) d.open = true;
+    d.append(h("summary", {}, s.emoji + " " + (isNew ? "Nieuwe leesstrategie: " : "Strategie: ") + s.naam + (seen ? "" : " — lees dit eerst!")),
+      h("p", {}, h("strong", {}, "Wat is het? "), s.wat),
+      h("p", {}, h("strong", {}, "Waarom helpt het? "), s.waarom),
+      h("p", { class: "strat-voorbeeld" }, "🪶 ", s.voorbeeld),
+      h("p", {}, h("strong", {}, "Zo doe je het: "), s.hoe));
+    d.addEventListener("toggle", () => { if (d.open && !seen) { progress.answers["strat:" + key + ":seen"] = true; save(LS.progress, progress); } });
+    return d;
+  }
+
   function renderFable(view, id) {
     const f = FABLES.find((x) => x.id === id);
     if (!f) { go("fables"); return; }
+    const fid = f.id;
+    const strats = readStratsFor(f);
     view.append(h("button", { class: "back-link", onClick: () => go("fables") }, "← Terug naar de fabels"));
     view.append(h("div", { class: "fable-hero" },
       h("div", { class: "fable-hero-img" }, h("img", { src: f.img, alt: f.titleFr })),
@@ -3120,99 +3318,236 @@
         h("br"),
         h("button", { class: "btn btn-gold small", onClick: () => speak(f.lines.map((l) => l.fr).join(" ")) }, "🔊 Lees de hele fabel voor"))));
 
-    // Vóór het lezen — activeer voorkennis
-    if (f.predict) {
-      const predictCard = h("div", { class: "activity-card read-predict" },
-        h("h3", {}, "🔍 Vóór het lezen — wat verwacht je?"),
-        h("p", { class: "predict-scenario" }, f.predict.scenario),
-        h("p", { class: "predict-q" }, "💬 " + f.predict.v));
-      view.append(predictCard);
+    // voortgangsbalk van de routine
+    const fases = h("div", { class: "read-phases" });
+    function drawFases() {
+      fases.innerHTML = "";
+      [["1", "Vóór het lezen", voorKlaar()], ["2", "Tijdens het lezen", tijdensKlaar()], ["3", "Na het lezen", naKlaar()]].forEach((p) => {
+        fases.append(h("div", { class: "read-phase" + (p[2] ? " ok" : "") }, h("span", { class: "rp-dot" }, p[2] ? "✓" : p[0]), h("span", {}, p[1])));
+      });
+    }
+    view.append(h("p", { class: "read-routine-intro" }, "📚 Leesroutine: je leest elke fabel in drie fasen. Zo leer je stap voor stap leesstrategieën die je ook bij andere teksten kunt gebruiken."), fases);
+
+    function voorKlaar() { return filled(readGet(fid, "onderwerp")) && filled(readGet(fid, "voorkennis")) && filled(readGet(fid, "verwachting")); }
+    function tijdensKlaar() {
+      let ok = (readGet(fid, "frag") || []).length >= 1;
+      if (strats.list.indexOf("Q") !== -1) ok = ok && filled(readGet(fid, "vraag")) && filled(readGet(fid, "vraagAntw"));
+      if (strats.list.indexOf("M") !== -1) ok = ok && READ_MAP_FIELDS.every((m) => filled(readGet(fid, "map:" + m[0])));
+      return ok;
+    }
+    function naKlaar() {
+      return !!readGet(fid, "klopt") && filled(readGet(fid, "kloptWaarom")) && filled(readGet(fid, "moraal")) &&
+        !!readGet(fid, "doel") && (readGet(fid, "gedaan") || []).length > 0 && !!readGet(fid, "gelukt") && filled(readGet(fid, "hoeWeet"));
+    }
+    function update() {
+      drawFases();
+      startBtn.disabled = !voorKlaar();
+      revealBtn.disabled = !filled(readGet(fid, "moraal"));
+      revealBtn.textContent = revealBtn.disabled ? "🔒 Schrijf eerst je eigen moraal" : "🔓 Onthul de echte moraal";
+      verwachtingQuote.textContent = "« " + (readGet(fid, "verwachting") || "…") + " »";
+      checkKlaar();
     }
 
-    // Leestips — uitklapbaar boven de tekst
-    const tipsData = [
-      { ico: "🔍", tip: "Snap je een woord niet? Kijk of er woordhulp staat onder de zin — de gekleurde chips helpen je verder." },
-      { ico: "➡️", tip: "Begrijp je een zin niet? Lees gewoon door — de volgende zin maakt het vaak duidelijk." },
-      { ico: "🔊", tip: "Lees de zin hardop of gebruik de 🔊 knop. Horen helpt soms meer dan lezen." },
-      { ico: "🧠", tip: "Stel jezelf steeds de vraag: wie doet wat, en waarom? Dan snap je de hoofdgedachte." }
-    ];
-    const tipsToggle = h("details", { class: "leestips-block" },
-      h("summary", { class: "leestips-summary" }, "💡 Leestips — hoe lees je een Franse tekst?"));
-    const tipsList = h("ul", { class: "leestips-list" });
-    tipsData.forEach(function(t) {
-      tipsList.append(h("li", {}, h("span", { class: "tip-ico" }, t.ico), " " + t.tip));
-    });
-    tipsToggle.append(tipsList);
-    view.append(tipsToggle);
+    /* ── FASE 1: oriëntatie ── */
+    const voor = h("div", { class: "activity-card read-predict" }, h("h3", {}, "1️⃣ Vóór het lezen — oriënteren"));
+    if (f.predict) voor.append(h("p", { class: "predict-scenario" }, f.predict.scenario));
+    voor.append(
+      readField("Waar gaat deze tekst over, denk je?", readTextarea(fid, "onderwerp", "Kijk naar de titel en het plaatje…", update)),
+      readField("Wat weet je hier al over?", readTextarea(fid, "voorkennis", "Wat weet je al over deze dieren, over fabels of over de 17e eeuw?", update), "💡 " + (READ_PRIOR[fid] || "Denk aan wat je in de vorige hoofdstukken hebt geleerd.")),
+      readField(f.predict ? f.predict.v : "Wat verwacht je dat er gebeurt?", readTextarea(fid, "verwachting", "Mijn verwachting…", update)));
+    const startBtn = h("button", { class: "btn btn-gold" }, "Start met lezen ▶");
+    const startNote = h("p", { class: "read-hint" }, "Vul eerst de drie vragen in. Dan opent de tekst.");
+    voor.append(h("div", { style: "text-align:center;margin-top:8px" }, startBtn), startNote);
+    view.append(voor);
 
-    // tekst met glossen + niveaulaag-toggle
+    /* ── FASE 2: uitvoering ── */
+    const tijdens = h("div", { class: "read-tijdens" });
+    view.append(tijdens);
+    function openTijdens() {
+      tijdens.style.display = "";
+      startBtn.style.display = "none"; startNote.style.display = "none";
+    }
+    startBtn.addEventListener("click", () => { readSet(fid, "gestart", true); openTijdens(); tijdens.scrollIntoView({ behavior: "smooth", block: "start" }); });
+
+    tijdens.append(h("h3", { class: "read-fase-kop" }, "2️⃣ Tijdens het lezen — strategie toepassen"));
+    strats.list.forEach((k) => tijdens.append(stratCard(k, k === strats.focus)));
+
+    // tekst met glossen + sleutelfragmenten
     const textCard = h("div", { class: "activity-card" }, h("h3", {}, "📖 De fabel (met Franse woordhulp)"));
+    const fragCount = h("p", { class: "frag-count" });
     let fableSimple = false;
     const linesWrap = h("div", { class: "fable-lines-wrap" });
-
     function drawFableLines() {
       linesWrap.innerHTML = "";
+      const frag = readGet(fid, "frag") || [];
+      fragCount.textContent = fableSimple
+        ? "✏️ Sleutelfragmenten aanstrepen doe je in de originele tekst."
+        : "✏️ Tik op de 3 belangrijkste zinnen (sleutelfragmenten): " + frag.length + "/3 gekozen";
       const lines = (fableSimple && f.linesSimple) ? f.linesSimple : f.lines;
-      lines.forEach((l) => {
-        linesWrap.append(h("div", { class: "fable-line" },
-          h("button", { class: "bw-speak", title: "Voorlezen", onClick: () => speak(l.fr) }, "🔊"),
-          h("span", { class: "fable-fr" }, l.fr)));
+      lines.forEach((l, li) => {
+        const marked = !fableSimple && frag.indexOf(li) !== -1;
+        const zin = h("span", { class: "fable-fr" + (fableSimple ? "" : " frag-able") + (marked ? " is-frag" : ""), title: fableSimple ? "" : "Tik om als sleutelfragment aan te strepen" }, l.fr);
+        if (!fableSimple) zin.addEventListener("click", () => {
+          let cur = (readGet(fid, "frag") || []).slice();
+          if (cur.indexOf(li) !== -1) cur = cur.filter((x) => x !== li);
+          else { if (cur.length >= 3) { toast("Je hebt al 3 sleutelfragmenten. Haal er eerst één weg."); return; } cur.push(li); }
+          readSet(fid, "frag", cur.sort((a, b) => a - b));
+          drawFableLines(); update();
+        });
+        linesWrap.append(h("div", { class: "fable-line" + (marked ? " line-frag" : "") },
+          h("button", { class: "bw-speak", title: "Voorlezen", onClick: () => speak(l.fr) }, "🔊"), zin));
         if (l.w && l.w.length) {
           const gl = h("div", { class: "fable-gloss" });
           l.w.forEach((p) => gl.append(h("span", { class: "gloss-chip" }, p[0] + " = " + p[1])));
           linesWrap.append(gl);
         }
       });
-      // moraal staat nu los, ná de vragen
     }
-    drawFableLines();
-    textCard.append(linesWrap);
-
+    textCard.append(fragCount, linesWrap);
     if (f.linesSimple) {
       const toggleBtn = h("button", { class: "btn-simple-toggle" }, "📖 Te moeilijk? Lees de makkelijkere versie");
-      toggleBtn.addEventListener("click", function() {
+      toggleBtn.addEventListener("click", function () {
         fableSimple = !fableSimple;
+        if (fableSimple) readSet(fid, "simpel", true);
         toggleBtn.textContent = fableSimple ? "↩️ Terug naar de originele tekst" : "📖 Te moeilijk? Lees de makkelijkere versie";
         toggleBtn.classList.toggle("is-back", fableSimple);
         drawFableLines();
       });
       textCard.append(toggleBtn);
     }
+    drawFableLines();
+    tijdens.append(textCard);
 
-    view.append(textCard);
+    // Monitoren: leestips als checklist (open)
+    const tips = h("div", { class: "activity-card leestips-check" },
+      h("h3", {}, "🧭 Houd in de gaten: lukt het lezen?"),
+      h("p", { class: "read-hint" }, "Vink aan wat je hebt gedaan als je iets niet snapte."),
+      readChecks(fid, "tips", READ_TIPS));
+    tijdens.append(tips);
 
-    view.append(buildFableVocab(f));
-    view.append(buildFableQuiz(f));
+    if (strats.list.indexOf("Q") !== -1) {
+      tijdens.append(h("div", { class: "activity-card" }, h("h3", {}, "❓ Bedenk een vraag voor een klasgenoot"),
+        readField("Jouw vraag over de tekst (Waarom…? Hoe…? Wat…? — geen ja/nee-vraag)", readTextarea(fid, "vraag", "bv. Waarom zegt de vos dat…", update)),
+        readField("Jouw antwoord op je eigen vraag", readTextarea(fid, "vraagAntw", "Het antwoord staat in de zin…", update))));
+    }
+    if (strats.list.indexOf("M") !== -1) {
+      const m = h("div", { class: "activity-card" }, h("h3", {}, "🗺️ Leesschema"), h("p", { class: "read-hint" }, "Zet de belangrijkste informatie uit de fabel in het schema. Dit schema kun je straks gebruiken in je schrijfwerkplaats."));
+      const grid = h("div", { class: "read-map" });
+      READ_MAP_FIELDS.forEach((mf) => grid.append(readField(mf[1], readTextarea(fid, "map:" + mf[0], mf[2], update))));
+      m.append(grid);
+      tijdens.append(m);
+    }
+    tijdens.append(buildFableVocab(f));
+    tijdens.append(buildFableQuiz(f));
 
-    // Moraal onthullen ná de vragen
-    const moraalCard = h("div", { class: "activity-card moraal-card" },
-      h("h3", {}, "💡 Wat is de moraal?"),
-      h("p", { class: "moraal-intro" }, "Je hebt de fabel gelezen en de vragen beantwoord. Wat is volgens jou de boodschap van dit verhaal?"));
+    /* ── FASE 3: evaluatie ── */
+    const na = h("div", { class: "read-na" }, h("h3", { class: "read-fase-kop" }, "3️⃣ Na het lezen — terugkijken"));
+    tijdens.append(na);
+
+    const verwachtingQuote = h("blockquote", { class: "read-quote-own" });
+    na.append(h("div", { class: "activity-card" }, h("h3", {}, "🔍 Klopte je verwachting?"),
+      h("p", { class: "read-hint" }, "Dit verwachtte je vóór het lezen:"), verwachtingQuote,
+      readChoice(fid, "klopt", ["Ja", "Deels", "Nee"], update),
+      readField("Waarom wel of niet? Welke zin uit de tekst laat dat zien?", readTextarea(fid, "kloptWaarom", "", update))));
+
+    // eigen moraal vóór de echte moraal
     const moraalReveal = h("div", { class: "moraal-reveal" },
       h("div", { class: "fable-moral" },
         h("button", { class: "bw-speak", title: "Voorlezen", onClick: () => speak(f.moral.fr) }, "🔊"),
         h("strong", {}, "Morale : "),
         h("span", { class: "fable-fr" }, f.moral.fr),
-        h("div", { class: "moral-nl" }, "→ " + f.moral.nl)));
-    moraalReveal.style.display = "none";
+        h("div", { class: "moral-nl" }, "→ " + f.moral.nl)),
+      h("p", { class: "read-hint" }, "Vergelijk: lijkt jouw moraal op die van La Fontaine?"));
     const revealBtn = h("button", { class: "btn btn-gold" }, "🔓 Onthul de echte moraal");
-    revealBtn.addEventListener("click", function() {
-      moraalReveal.style.display = "block";
-      revealBtn.style.display = "none";
+    const shown = !!readGet(fid, "moraalGezien");
+    moraalReveal.style.display = shown ? "block" : "none";
+    if (shown) revealBtn.style.display = "none";
+    revealBtn.addEventListener("click", function () {
+      if (!filled(readGet(fid, "moraal"))) return;
+      readSet(fid, "moraalGezien", true);
+      moraalReveal.style.display = "block"; revealBtn.style.display = "none";
     });
-    moraalCard.append(revealBtn, moraalReveal);
-    view.append(moraalCard);
+    na.append(h("div", { class: "activity-card moraal-card" }, h("h3", {}, "💡 Wat is de moraal?"),
+      readField("Wat is volgens jou de les van deze fabel? Schrijf het eerst zelf op.", readTextarea(fid, "moraal", "Volgens mij leert deze fabel dat…", update)),
+      revealBtn, moraalReveal));
+
+    // vergelijken met de klas (tweetallen)
+    const klasCard = h("div", { class: "activity-card" }, h("h3", {}, "👥 Vergelijk met je klasgenoten"));
+    const klasBody = h("div", {});
+    klasCard.append(klasBody,
+      readField("Vergelijk jouw sleutelfragmenten met die van een klasgenoot (of met de klas hierboven). Waarom koos jij deze zinnen — of juist niet?", readTextarea(fid, "vergelijk", "Ik koos … omdat …", update)));
+    na.append(klasCard);
+    function drawKlas(data) {
+      klasBody.innerHTML = "";
+      const mine = readGet(fid, "frag") || [];
+      if (!data) {
+        klasBody.append(h("p", { class: "read-hint" }, "Bespreek je sleutelfragmenten met je buurman of buurvrouw."));
+        return;
+      }
+      const anderen = data.filter((d) => !(profile && d.uid && d.uid === profile.uid) && Array.isArray((d.answers || {})["read:" + fid + ":frag"]));
+      if (!anderen.length) {
+        klasBody.append(h("p", { class: "read-hint" }, "Nog geen klasgenoten die deze fabel hebben gelezen. Bespreek je sleutelfragmenten met je buurman of buurvrouw."));
+      } else {
+        klasBody.append(h("p", { class: "read-hint" }, "Zo markeerden " + anderen.length + " klasgeno(o)t(en) de sleutelfragmenten. ✏️ = jouw keuze."));
+        f.lines.forEach((l, li) => {
+          const n = anderen.filter((d) => d.answers["read:" + fid + ":frag"].indexOf(li) !== -1).length;
+          const pct = Math.round(n / anderen.length * 100);
+          klasBody.append(h("div", { class: "klas-frag" },
+            h("div", { class: "kf-zin" }, (mine.indexOf(li) !== -1 ? "✏️ " : "") + l.fr),
+            h("div", { class: "kf-bar" }, h("i", { style: "width:" + pct + "%" })),
+            h("span", { class: "kf-pct" }, pct + "%")));
+        });
+      }
+      if (strats.list.indexOf("Q") !== -1) {
+        const vragen = data.filter((d) => !(profile && d.uid && d.uid === profile.uid)).map((d) => ({ naam: d.name, v: (d.answers || {})["read:" + fid + ":vraag"] })).filter((x) => filled(x.v)).slice(0, 5);
+        if (vragen.length) {
+          const ul = h("ul", { class: "klas-vragen" });
+          vragen.forEach((x) => ul.append(h("li", {}, h("strong", {}, x.naam + ": "), x.v)));
+          klasBody.append(h("h4", {}, "❓ Vragen van klasgenoten"), ul,
+            readField("Kies één vraag en beantwoord hem:", readTextarea(fid, "klasvraag", "Vraag van … — mijn antwoord: …", update)));
+        }
+      }
+    }
+    drawKlas(null);
+    if (classCode && typeof fbLoadAllProgress === "function") {
+      klasBody.append(h("p", { class: "read-hint" }, "Klas laden…"));
+      fbLoadAllProgress(classCode).then(drawKlas).catch(() => drawKlas(null));
+    }
+
+    // evaluatievragen
+    na.append(h("div", { class: "activity-card" }, h("h3", {}, "🪞 Kijk terug op hoe je las"),
+      readField("1. Welk doel had je bij het lezen?", readChoice(fid, "doel", ["De fabel begrijpen en de moraal vinden", "Nieuwe Franse woorden leren", "Weet ik niet zo goed"], update)),
+      readField("2. Wat heb je gedaan om de tekst te begrijpen?", readChecks(fid, "gedaan", READ_DONE_OPTS, update)),
+      readField("3. Is het gelukt?", readChoice(fid, "gelukt", ["Ja", "Deels", "Nee"], update)),
+      readField("4. Hoe weet je dat? Wat kun je nu navertellen of uitleggen?", readTextarea(fid, "hoeWeet", "Ik weet het omdat ik…", update)),
+      readField("Bij welke andere tekst zou jij deze strategie ook kunnen gebruiken? (mag ook bij een ander vak)", readTextarea(fid, "transfer", "", update))));
+
+    const klaarBox = h("div", { style: "text-align:center;margin:10px 0" });
+    na.append(klaarBox);
+    function checkKlaar() {
+      klaarBox.innerHTML = "";
+      const alles = voorKlaar() && tijdensKlaar() && naKlaar();
+      if (alles && !readGet(fid, "klaar")) {
+        readSet(fid, "klaar", true);
+        progress.feathers += 5; save(LS.progress, progress); syncBoard(); refreshChrome();
+        toast("🪶 +5 veren — leesroutine van « " + f.titleFr + " » voltooid!");
+      }
+      if (readGet(fid, "klaar")) klaarBox.append(h("span", { class: "status-pill done" }, "✓ Leesroutine voltooid"));
+      else klaarBox.append(h("p", { class: "read-hint" }, "Vul alle drie de fasen in om de leesroutine af te ronden (+5 veren)."));
+    }
 
     if (f.challenge && f.challenge.length) {
       const ch = buildFableChallenge(f);
       const lv = abilityLevel();
       if (lv.key === "uitdaging") { ch.open = true; ch.prepend(h("div", { class: "adapt-note" }, "🔴 Uitdaging-route: deze extra vragen staan voor jou open!")); }
       else if (lv.key === "steun") ch.prepend(h("div", { class: "adapt-note steun" }, "🟢 Geen zorgen — deze extra uitdaging is optioneel."));
-      view.append(ch);
+      tijdens.append(ch);
     }
-
-    view.append(h("div", { style: "text-align:center;margin-top:16px" },
+    tijdens.append(h("div", { style: "text-align:center;margin-top:16px" },
       h("button", { class: "btn btn-royal", onClick: () => go("atelier") }, "✒️ Ga naar het schrijfatelier")));
+
+    if (readGet(fid, "gestart") && voorKlaar()) openTijdens(); else tijdens.style.display = "none";
+    update();
   }
 
   function buildFableVocab(f) {
