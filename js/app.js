@@ -1423,6 +1423,32 @@
 
     const tracker = h("div", { class: "step-tracker" });
     const host = h("div", {});
+    // Docentmodus: vrij navigeren tussen stappen en hoofdstukken, optioneel met antwoorden zichtbaar
+    const teacher = isTeacher();
+    let toonAntwoorden = teacher && load("flf_teacher_answers", false);
+    const docBar = h("div", { class: "teacher-bar" });
+    function drawDocBar() {
+      if (!teacher) return;
+      docBar.innerHTML = "";
+      const vorige = CHAPTERS[CHAPTERS.indexOf(ch) - 1], volgende = CHAPTERS[CHAPTERS.indexOf(ch) + 1];
+      const prevBtn = h("button", { class: "btn btn-ghost small" }, cur > 0 ? "◀ Vorige stap" : (vorige ? "◀ Vorig hoofdstuk" : "◀"));
+      prevBtn.disabled = cur === 0 && !vorige;
+      prevBtn.addEventListener("click", () => {
+        if (cur > 0) { cur--; drawTracker(); drawStep(); }
+        else if (vorige) go("chapter", vorige.num);
+      });
+      const nextBtn = h("button", { class: "btn btn-royal small" }, cur < ch.steps.length - 1 ? "Volgende stap ▶" : (volgende ? "Volgend hoofdstuk ▶" : "▶"));
+      nextBtn.disabled = cur === ch.steps.length - 1 && !volgende;
+      nextBtn.addEventListener("click", () => {
+        if (cur < ch.steps.length - 1) { cur++; drawTracker(); drawStep(); host.scrollIntoView({ behavior: "smooth", block: "start" }); }
+        else if (volgende) go("chapter", volgende.num);
+      });
+      const ant = h("label", { class: "teacher-toggle" }, h("input", { type: "checkbox" }), " 🔑 Toon antwoorden");
+      ant.querySelector("input").checked = toonAntwoorden;
+      ant.querySelector("input").addEventListener("change", (e) => { toonAntwoorden = e.target.checked; save("flf_teacher_answers", toonAntwoorden); drawTracker(); drawStep(); });
+      docBar.append(h("span", { class: "teacher-bar-label" }, "👩‍🏫 Docentmodus — vrij navigeren · stap " + (cur + 1) + "/" + ch.steps.length), prevBtn, nextBtn, ant);
+    }
+    if (teacher) { cur = 0; view.append(docBar); }
     view.append(tracker, host);
 
     function drawTracker() {
@@ -1437,7 +1463,8 @@
     function drawStep() {
       host.innerHTML = "";
       const step = ch.steps[cur];
-      const done = isStepDone(ch.id, cur);
+      const done = isStepDone(ch.id, cur) || toonAntwoorden;
+      drawDocBar();
       const onDone = () => {
         const wasNew = completeStep(ch, cur);
         drawTracker();
@@ -1528,7 +1555,7 @@
       let answeredCount = 0;
       const checkWrap = h("div", { class: "read-check" });
       const weitBtn = h("button", { class: "btn btn-gold big block", style: "margin-top:16px" }, "Verder ✒️");
-      weitBtn.disabled = true;
+      weitBtn.disabled = !isTeacher(); // docent mag altijd door
       weitBtn.addEventListener("click", function() { onDone(); });
 
       step.check.forEach(function(q) {
@@ -3341,8 +3368,8 @@
     }
     function update() {
       drawFases();
-      startBtn.disabled = !voorKlaar();
-      revealBtn.disabled = !filled(readGet(fid, "moraal"));
+      startBtn.disabled = !voorKlaar() && !isTeacher();
+      revealBtn.disabled = !filled(readGet(fid, "moraal")) && !isTeacher();
       revealBtn.textContent = revealBtn.disabled ? "🔒 Schrijf eerst je eigen moraal" : "🔓 Onthul de echte moraal";
       verwachtingQuote.textContent = "« " + (readGet(fid, "verwachting") || "…") + " »";
       checkKlaar();
@@ -3463,8 +3490,8 @@
     moraalReveal.style.display = shown ? "block" : "none";
     if (shown) revealBtn.style.display = "none";
     revealBtn.addEventListener("click", function () {
-      if (!filled(readGet(fid, "moraal"))) return;
-      readSet(fid, "moraalGezien", true);
+      if (!filled(readGet(fid, "moraal")) && !isTeacher()) return;
+      if (!isTeacher()) readSet(fid, "moraalGezien", true);
       moraalReveal.style.display = "block"; revealBtn.style.display = "none";
     });
     na.append(h("div", { class: "activity-card moraal-card" }, h("h3", {}, "💡 Wat is de moraal?"),
@@ -3546,7 +3573,8 @@
     tijdens.append(h("div", { style: "text-align:center;margin-top:16px" },
       h("button", { class: "btn btn-royal", onClick: () => go("atelier") }, "✒️ Ga naar het schrijfatelier")));
 
-    if (readGet(fid, "gestart") && voorKlaar()) openTijdens(); else tijdens.style.display = "none";
+    if (isTeacher() || (readGet(fid, "gestart") && voorKlaar())) openTijdens(); else tijdens.style.display = "none";
+    if (isTeacher()) voor.prepend(h("p", { class: "doc-note" }, "👩‍🏫 Docentmodus: alle fasen staan open. Leerlingen zien de tekst pas na de drie oriëntatievragen."));
     update();
   }
 

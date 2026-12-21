@@ -1549,3 +1549,9 @@ body.focus-mode .global-progress {
 .read-map-show{padding:8px 12px;border-top:1px dashed var(--parchment-dark);line-height:1.5}
 .quiz-read{background:rgba(255,255,255,.45);border-radius:12px;padding:8px 10px;margin:6px 0 10px}
 @media (max-width:600px){.klas-frag{grid-template-columns:1fr 70px 40px}}
+
+/* ===================== DOCENTMODUS: vrij navigeren ===================== */
+.teacher-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(58,44,109,.92);color:#fff;border:2px solid var(--gold);border-radius:14px;padding:10px 14px;margin:0 0 12px;position:sticky;top:8px;z-index:20}
+.teacher-bar-label{font-weight:800;margin-right:auto}
+.teacher-bar .btn[disabled]{opacity:.4;cursor:default}
+.teacher-toggle{display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:999px}
