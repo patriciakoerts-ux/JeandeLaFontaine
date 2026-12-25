@@ -129,6 +129,40 @@ window.INTRO_STANDAARD = {
     ]
   },
 
+  /* ---------------------------------------------------------------- CAMUS */
+  camus: {
+    eindTitel: "Schrijf een dag uit je leven in de stijl van Camus",
+    eindTaak: "Aan het eind schrijf jij in het Frans een korte tekst over één dag of één moment uit je eigen leven — zoals Albert Camus het in L'Étranger zou doen: in de ik-vorm, in korte zinnen en in de passé composé, met de zon, de hitte of het geluid om je heen. En met één moment waarop jij anders reageerde dan de anderen van je verwachtten.",
+    eisen: [
+      "Je tekst begint met een dag of moment (bijv. « Aujourd'hui, … »).",
+      "Je schrijft in de ik-vorm en in de passé composé, in korte zinnen.",
+      "Je beschrijft minstens één zintuig: wat je ziet, hoort of voelt.",
+      "Er is een moment waarop jij anders reageert dan de groep verwacht (« Tout le monde …, mais moi, je … »).",
+      "Je schrijft ± 80–100 woorden in het Frans."
+    ],
+    voorbeeld: {
+      titel: "Voorbeeld: « Aujourd'hui, la fête de ma cousine »",
+      tekst: "Aujourd'hui, j'ai pris le bus pour aller chez ma tante. Il faisait chaud. Dans le bus, une femme parlait au téléphone. Je n'ai rien dit.\nDans le jardin, tout le monde dansait et riait. Moi, j'ai regardé les nuages. Ma tante m'a demandé : « Tu ne danses pas ? » J'ai dit non. Elle n'a pas compris. Ça m'était égal.\nLe soleil brûlait mes bras. Le soir, je suis rentré. J'étais fatigué, mais calme.",
+      link: "",
+      uitleg: "Waarom is dit goed? Begint met « Aujourd'hui » · korte zinnen · passé composé · zintuigen (warmte, de zon op je armen) · het étranger-moment (iedereen danst, hij kijkt naar de wolken) · weinig uitleg. Dit is een voorbeeld: jij kiest je eigen dag en je eigen moment."
+    },
+    route: {
+      ca1: "Je leert wie Albert Camus was: een arme jongen uit Algiers die de Nobelprijs won.",
+      ca2: "Je beleeft het Algiers van 1942 — zon, zee, twee werelden — en verzamelt details voor je eigen tekst.",
+      ca3: "Je leest het begin van L'Étranger (naverteld) en ziet hoe Meursault anders reageert dan anderen verwachten: het hart van jouw tekst.",
+      ca3b: "Je leest als een schrijver: korte zinnen, passé composé en de zon als personage — de stijl die jij straks gebruikt.",
+      ca4: "Je volgt het proces en ontdekt de grote vraag: wie is hier de vreemdeling?",
+      ca5: "Je bekijkt een voorbeeld, schrijft je eigen tekst in het Schrijfatelier en krijgt feedback van de leescommissie.",
+      ca6: "Je publiceert je tekst, kijkt terug en haalt je certificaat."
+    },
+    app: [
+      "Open de Leerreis: daar staan alle hoofdstukken. Werk ze in volgorde af.",
+      "In de belevenissen ontdek je Algiers met Camus zelf als gids.",
+      "Lees het verhaal van L'Étranger (naverteld in eenvoudig Frans) met woordhulp; schrijf je tekst in het Schrijfatelier.",
+      "Verdien veren en kijk op de Ranglijst. Bij 📋 Klaswerk vind je de planning en lever je in."
+    ]
+  },
+
   /* ---------------------------------------------------------- MONTESQUIEU */
   montesquieu: {
     eindTitel: "Schrijf je eigen « lettre persane » in het Frans",

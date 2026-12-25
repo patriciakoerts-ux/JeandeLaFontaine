@@ -2711,6 +2711,7 @@
       if (c.t === "veld") return !!(velden[c.k] || "").trim();
       if (c.t === "dialoog") return /[«»"“”]|—\s/.test(story);
       if (c.t === "vraag") return /\?|!/.test(story);
+      if (c.t === "kort") { const zinnen = story.split(/[.!?…]+/).map((z) => z.trim()).filter(Boolean); if (!zinnen.length) return false; const gem = zinnen.reduce((n, z) => n + z.split(/\s+/).length, 0) / zinnen.length; return gem <= (c.max || 12); }
       return false;
     }
     const sterk = [], beter = [];
