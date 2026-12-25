@@ -9,6 +9,7 @@
   /* ---------------- actief thema ---------------- */
   const TH = window.ACTIVE_THEMA;
   const THEMA_IS_LF = TH.id === "lafontaine";
+  if (window.Onderzoek) Object.keys(window.THEMA_PAKKETTEN || {}).forEach(function (k) { Onderzoek.vulAan(THEMA_PAKKETTEN[k].chapters); });
   // rijke thema's: foto's/gravures altijd heel tonen (niet bijsnijden), La Fontaine blijft zoals het was
   try { document.documentElement.classList.toggle("thema-rijk", !THEMA_IS_LF); } catch (e) {}
   const CHAPTERS = TH.chapters;
@@ -1267,6 +1268,24 @@
 
     document.getElementById("btn-refresh-leerlingen").addEventListener("click", laadLeerlingen);
     laadLeerlingen();
+
+    // ── Onderzoek: terugblikken per hoofdstuk ─────────────
+    if (window.Onderzoek) {
+      const ozCard = h("div", { class: "db-card", style: "margin-top:28px" });
+      const ozBody = h("div", {});
+      const metNamen = h("input", { type: "checkbox" });
+      const ozInfo = (namen) => ({ metNamen: namen, themaVan: (code) => KLAS_THEMA[code] || "lafontaine", titelVan: (t, chId) => { const P = THEMA_PAKKETTEN[t]; const c = P && (P.chapters || []).find((x) => x.id === chId); return c ? "H" + c.num + " " + c.title : chId; } });
+      const ozLaad = () => (typeof fbLoadAllProgress === "function" ? fbLoadAllProgress(gekozenKlas || null) : Promise.resolve([]));
+      ozCard.append(
+        h("h2", { style: "color:var(--royal);margin:0 0 6px" }, "📊 Onderzoek — terugblik per hoofdstuk"),
+        h("p", { style: "font-size:.9rem;color:var(--ink-soft);margin:0 0 10px" }, "Aan het eind van elk hoofdstuk vullen leerlingen dezelfde korte terugblik in (5 stellingen, wat hielp, één open vraag). Hier zie je de gemiddelden per hoofdstuk en download je alles als CSV voor Excel. Gebruikt de klas uit het filter hierboven."),
+        h("div", { style: "display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px" },
+          h("button", { class: "btn btn-royal small", onClick: () => { ozBody.innerHTML = "<p style='font-style:italic'>Laden…</p>"; ozLaad().then((d) => { ozBody.innerHTML = ""; ozBody.append(Onderzoek.samenvatting(d || [], ozInfo(false))); }).catch(() => { ozBody.textContent = "Kon de data niet laden."; }); } }, "📊 Toon samenvatting"),
+          h("button", { class: "btn btn-gold small", onClick: () => { ozLaad().then((d) => { const n = (d || []).length; Onderzoek.download("onderzoek_" + (gekozenKlas || "alle-klassen") + "_" + new Date().toISOString().slice(0, 10) + ".csv", Onderzoek.csv(d || [], ozInfo(metNamen.checked))); toast("⬇️ Export gemaakt (" + n + " leerlingen)"); }); } }, "⬇️ Download CSV"),
+          h("label", { style: "font-size:.85rem;display:flex;gap:6px;align-items:center" }, metNamen, "namen in de export (anders L01, L02… — beter voor de AVG)")),
+        ozBody);
+      view.append(ozCard);
+    }
   }
 
   /* ── Docent: voortgangsdetails per leerling ─────────────── */
@@ -2459,6 +2478,7 @@
   RENDER.reflect = function (step, ch, idx, done) {
     const card = h("div", { class: "activity-card" }, h("h3", {}, step.title), h("p", {}, step.intro));
     const areas = [];
+    const ozBlok = (window.Onderzoek && Onderzoek.isLaatsteReflect(ch, idx)) ? Onderzoek.blok({ chId: ch.id, answers: progress.answers, schrijver: (TH.auteur && TH.auteur.naam ? TH.auteur.naam.replace(/\s*\(.*\)/, "") : "Jean de La Fontaine"), bewaar: function () { save(LS.progress, progress); scheduleFbSync(); } }) : null;
     step.questions.forEach((q, qi) => {
       const key = ch.id + ":" + idx + ":r" + qi;
       const ta = h("textarea", { class: "textarea-input", placeholder: "Jouw antwoord..." }, progress.answers[key] || "");
@@ -2467,9 +2487,11 @@
       card.append(h("div", { class: "field-block" }, h("label", {}, (qi + 1) + ". " + q), ta));
       areas.push(ta);
     });
+    if (ozBlok) card.append(ozBlok.node);
     if (!done) {
       const btn = h("button", { class: "btn btn-gold big block", onClick: () => {
         if (areas.some((a) => a.value.trim().length < 2)) { toast("Vul eerst alle vragen in ✍️"); return; }
+        if (ozBlok && !ozBlok.compleet()) { toast("Vul ook de korte terugblik in: alle stellingen (1–5) en wat je hielp 📊"); return; }
         const wasNew = completeStep(ch, idx); btn.replaceWith(h("div", { style: "text-align:center" }, h("span", { class: "status-pill done" }, "✓ Opgeslagen"))); maybeAdvance(ch, idx, wasNew);
       } }, "Opslaan in portfolio ✓");
       card.append(btn);
