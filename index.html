@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=6" />
+  <link rel="stylesheet" href="css/style.css?v=15" />
 </head>
 <body>
   <!-- ===================== ONBOARDING ===================== -->
@@ -59,6 +59,7 @@
         <button class="nav-btn" data-nav="dashboard">📊 Dashboard</button>
         <button class="nav-btn" data-nav="leaderboard">🏆 Ranglijst</button>
         <button class="nav-btn" data-nav="klastips">💬 Klastips</button>
+        <button class="nav-btn" data-nav="klaswerk">📋 Klaswerk</button>
       </nav>
       <div class="player-chip" data-nav="dashboard" title="Jouw profiel">
         <span id="chip-streak" class="chip-streak hidden" title="Aantal keer meteen goed op rij">🔥 0</span>
@@ -113,10 +114,15 @@
   <!-- Firebase (compat — geen build-stap nodig) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <script src="js/firebase.js?v=8"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="js/firebase.js?v=9"></script>
+  <script src="js/klaswerk.js?v=4"></script>
+  <script src="js/intro-standaard.js?v=1"></script>
+  <script src="js/intro.js?v=1"></script>
 
   <script src="js/data.js?v=5"></script>
   <script src="js/data-fr.js?v=4"></script>
-  <script src="js/app.js?v=12"></script>
+  <script src="js/oefenteksten.js?v=2"></script>
+  <script src="js/app.js?v=18"></script>
 </body>
 </html>

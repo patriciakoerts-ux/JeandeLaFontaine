@@ -74,20 +74,21 @@
      mag de klassen-ranglijst resetten. De autorisatie wordt op DIT apparaat
      bewaard (localStorage). Andere laptops zonder de code kunnen niet resetten.
      Wijzig TEACHER_PIN in je eigen geheime code. */
-  const TEACHER_PIN = "docent-2027";
+  const TEACHER_PIN = null; // de docentcode staat niet meer in de app maar in de Firebase-regels
   const isTeacher = () => load(LS.teacher, null) === "granted";
-  function grantTeacherAccess() {
-    const pin = window.prompt("Docentcode invoeren om dit apparaat te machtigen voor het resetten van de ranglijst:");
-    if (pin == null) return;
-    if (pin.trim() === TEACHER_PIN) {
-      save(LS.teacher, "granted");
-      toast("✅ Docentmodus geactiveerd op dit apparaat.");
-      refreshDocentNav();
-      go("docentbeheer");
-    } else {
-      toast("❌ Onjuiste docentcode.");
+  /* Docent inloggen: met een eigen docentaccount (klaswerk.js). Alleen als Firebase Auth
+     niet geladen is, valt de app terug op de oude docentcode. */
+  function teacherLogin(onOk) {
+    if (window.Klaswerk && window.Klaswerk.available()) {
+      window.Klaswerk.openLogin(function () { save(LS.teacher, "granted"); refreshDocentNav(); if (onOk) onOk(); });
+      return;
     }
+    window.alert("Docent-inloggen lukt nu niet: Firebase is niet geladen. Controleer je internetverbinding en probeer het opnieuw.");
   }
+  function grantTeacherAccess() {
+    teacherLogin(function () { toast("✅ Docentmodus geactiveerd."); refreshDocentNav(); go("docentbeheer"); });
+  }
+
 
   const defaultProgress = () => ({ feathers: 0, badges: [], stepsDone: {}, answers: {}, product: null, streak: 0, ability: 0, routeLock: null, collection: { mots: [], animaux: [], morales: [], idees: [] } });
 
@@ -570,6 +571,7 @@
     else if (name === "intro") renderIntro(view);
     else if (name === "klastips") renderKlastips(view);
     else if (name === "docentbeheer") renderDocentBeheer(view);
+    else if (name === "klaswerk") renderKlaswerk(view);
   }
 
   /* =========================================================
@@ -584,15 +586,28 @@
     };
   }
 
+  /* Intro volgens « hele taak eerst »: zie js/intro.js en js/intro-standaard.js */
   function renderIntro(view) {
+    if (!window.Intro || !window.INTRO_STANDAARD) return renderIntroOud(view);
+    window.Intro.render(view, {
+      thema: "lafontaine",
+      classCode: classCode,
+      chapters: CHAPTERS,
+      gidsImg: "img/jean_portrait.jpg",
+      speak: speak,
+      go: go,
+      bewerk: isTeacher() ? function () { localStorage.setItem("kw_tab", "intro"); go("klaswerk"); } : null
+    });
+  }
+  function renderIntroOud(view) {
     const saved = load(LS_INTRO, null);
     const data = saved || introDefaults();
 
     // helper: woordchip fr = nl
     function woordChip(fr, nl) {
-      return h("span", { class: "intro-chip" },
-        h("strong", {}, fr),
-        h("span", {}, " = " + nl));
+      return h("button", { class: "intro-chip", type: "button", title: "Luister", onClick: function () { speak(fr, "fr-FR"); } },
+        h("span", { class: "intro-chip-fr" }, "🔊 " + fr),
+        h("span", { class: "intro-chip-nl" }, nl));
     }
 
     // --- DOCENT: bewerken knop ---
@@ -615,6 +630,7 @@
     const s1 = h("div", { class: "activity-card intro-section" });
     s1.append(h("h2", { class: "intro-h2" }, "🪶 Jean de La Fontaine"));
     data.jean.split("\n").forEach(function(zin) { if (zin.trim()) s1.append(h("p", { class: "intro-fr" }, zin)); });
+    s1.append(h("div", { class: "intro-chips-kop" }, "📖 Woorden om te onthouden — klik om te luisteren"));
     const chips1 = h("div", { class: "intro-chips" });
     chipsGet().forEach(function(p) { chips1.append(woordChip(p[0], p[1])); });
     s1.append(chips1);
@@ -830,6 +846,13 @@
     // ── Klassen beheer ─────────────────────────────────────
     const klassenCard = h("div", { class: "db-card", style: "margin-bottom:28px" });
     klassenCard.append(h("h2", { style: "color:var(--royal);margin:0 0 14px" }, "🏫 Klassen beheren"));
+    if (window.Klaswerk && window.Klaswerk.available()) {
+      const kwUser = window.Klaswerk.user();
+      klassenCard.append(h("div", { class: "kw-accountbalk", style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:10px;background:#efe8fb;margin-bottom:14px;font-size:.92rem" },
+        h("span", {}, kwUser ? "👤 Ingelogd als " + window.Klaswerk.naam() + " (" + (kwUser.email || "") + "). Je ziet hieronder alleen jouw klassen." : "Je bent niet ingelogd met een docentaccount."),
+        h("button", { class: "btn btn-ghost small", style: "margin-left:auto", onClick: function () { go("klaswerk"); } }, "📋 Naar Klaswerk"),
+        kwUser ? h("button", { class: "btn btn-ghost small", onClick: async function () { await window.Klaswerk.logout(); } }, "Uitloggen") : null));
+    }
 
     // Nieuwe klas aanmaken
     const nieuweKlasWrap = h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px" });
@@ -895,6 +918,28 @@
     }
     laadKlassen();
     view.append(klassenCard);
+
+    // ── Klassen van vóór de docentaccounts: claimen ─────────
+    if (window.Klaswerk && window.Klaswerk.user() && typeof fbGetUnclaimedClasses === "function") {
+      const claimCard = h("div", { class: "db-card", style: "margin-bottom:28px" });
+      view.append(claimCard);
+      fbGetUnclaimedClasses().then(function (vrij) {
+        if (!vrij.length) { claimCard.remove(); return; }
+        claimCard.append(h("h2", { style: "color:var(--royal);margin:0 0 6px" }, "📌 Klassen zonder eigenaar"),
+          h("p", { style: "font-size:.9rem;color:var(--ink-soft);margin:0 0 12px" }, "Deze klassen zijn gemaakt vóór de docentaccounts. Claim alleen je éigen klassen: daarna zie alleen jij ze en kun jij er klaswerk voor klaarzetten."));
+        vrij.forEach(function (k) {
+          const b = h("button", { class: "btn btn-gold small", style: "margin-left:auto" }, "📌 Dit is mijn klas");
+          b.addEventListener("click", async function () {
+            if (!confirm("Klas " + (k.klasNaam || k.code) + " (" + k.code + ") claimen als jouw klas?")) return;
+            b.disabled = true;
+            try { await window.Klaswerk.claimKlas(k.code, k); toast("📌 " + k.code + " is nu jouw klas."); go("docentbeheer"); }
+            catch (e) { toast("Claimen mislukt: " + (e.message || e)); b.disabled = false; }
+          });
+          claimCard.append(h("div", { style: "display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--parchment,#fdf6e3);border-radius:10px;margin-bottom:8px;flex-wrap:wrap" },
+            h("span", { style: "font-weight:700;color:var(--royal)" }, k.klasNaam || k.code), h("code", {}, k.code), h("span", { style: "color:var(--ink-soft);font-size:.85rem" }, k.docentNaam || ""), b));
+        });
+      });
+    }
 
     function sectie(titel, uitleg, fields) {
       const card = h("div", { class: "activity-card", style: "margin-bottom:20px" });
@@ -3206,7 +3251,7 @@
           h("div", { class: "fable-cardbody" },
             h("h3", {}, f.emoji + " " + f.titleFr),
             h("p", { class: "fable-nl" }, "« " + f.titleNl + " »"),
-            h("span", { class: "fable-level" }, "lezen · luisteren · oefenen" + (f.challenge ? " · ⭐ extra uitdaging" : "")))));
+            h("span", { class: "fable-level" }, (f.oefen ? "✏️ Oefentekst (vereenvoudigd) · " : (f.auteur ? f.auteur + " · " : "")) + "lezen · luisteren · oefenen" + (f.challenge ? " · ⭐ extra uitdaging" : "")))));
       });
     }
     view.append(filterRow, grid);
@@ -3267,6 +3312,7 @@
     { ico: "🧠", tip: "Ik vraag mezelf steeds af: wie doet wat, en waarom?" }
   ];
   function readStratsFor(f) {
+    if (f.oefen) return f.level === "B1" ? { focus: "Q", list: ["S", "Q"] } : { focus: "S", list: ["S"] };
     const i = FABLES.indexOf(f);
     if (i < 2) return { focus: "S", list: ["S"] };
     if (i < 4) return { focus: "Q", list: ["S", "Q"] };
@@ -3342,6 +3388,8 @@
         h("h2", {}, f.emoji + " " + f.titleFr),
         h("p", { class: "hero-sub" }, "« " + f.titleNl + " »"),
         h("span", { class: "fable-lvlbadge " + levelInfo(f.level).cls, style: "display:inline-block;margin:2px 0 8px" }, levelInfo(f.level).label),
+        f.oefen ? h("span", { class: "oef-badge" }, "✏️ Oefentekst") : null,
+        f.oefen && f.auteur ? h("p", { class: "oef-bron" }, "📚 " + f.auteur) : null,
         h("br"),
         h("button", { class: "btn btn-gold small", onClick: () => speak(f.lines.map((l) => l.fr).join(" ")) }, "🔊 Lees de hele fabel voor"))));
 
@@ -3400,7 +3448,7 @@
     strats.list.forEach((k) => tijdens.append(stratCard(k, k === strats.focus)));
 
     // tekst met glossen + sleutelfragmenten
-    const textCard = h("div", { class: "activity-card" }, h("h3", {}, "📖 De fabel (met Franse woordhulp)"));
+    const textCard = h("div", { class: "activity-card" }, h("h3", {}, f.oefen ? "📖 De oefentekst (met Franse woordhulp)" : "📖 De fabel (met Franse woordhulp)"));
     const fragCount = h("p", { class: "frag-count" });
     let fableSimple = false;
     const linesWrap = h("div", { class: "fable-lines-wrap" });
@@ -3466,6 +3514,7 @@
     }
     tijdens.append(buildFableVocab(f));
     tijdens.append(buildFableQuiz(f));
+    tijdens.append(...buildOefenExtra(f));
 
     /* ── FASE 3: evaluatie ── */
     const na = h("div", { class: "read-na" }, h("h3", { class: "read-fase-kop" }, "3️⃣ Na het lezen — terugkijken"));
@@ -3611,6 +3660,83 @@
     });
     host.append(done);
   }
+
+  /* =========================================================
+     OEFENTEKSTEN — extra oefenvormen (js/oefenteksten.js):
+     juist/onjuist · woorden zoeken in de tekst · schrijfopdracht
+     ========================================================= */
+  const oefNorm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[’`]/g, "'").replace(/^(le |la |les |l'|un |une |des |du |de la |de l')/, "").replace(/[.!?,;:«»"]/g, "").replace(/\s+/g, " ").trim();
+  function oefSet(fid, k, v) { progress.answers["oef:" + fid + ":" + k] = v; save(LS.progress, progress); scheduleFbSync(); }
+  const oefGet = (fid, k) => progress.answers["oef:" + fid + ":" + k];
+  function buildOefenExtra(f) {
+    const out = [];
+    if (f.waarOnwaar && f.waarOnwaar.length) {
+      const card = h("div", { class: "activity-card oef-card" }, h("h3", {}, "✅❌ Juist of onjuist?"),
+        h("p", { class: "read-hint" }, "Lees de zin en kies: klopt dit volgens de tekst?"));
+      f.waarOnwaar.forEach((it, i) => {
+        const fb = h("div", { class: "oef-fb" });
+        const rij = h("div", { class: "oef-wo" }, h("div", { class: "oef-zin" }, (i + 1) + ". " + it.s));
+        const knoppen = h("div", { class: "oef-knoppen" });
+        function kies(antw) {
+          const goed = antw === !!it.juist;
+          oefSet(f.id, "wo" + i, antw ? "J" : "O");
+          fb.className = "oef-fb " + (goed ? "goed" : "fout");
+          fb.textContent = (goed ? "✔️ Goed! " : "✖️ Niet goed. Het is " + (it.juist ? "juist" : "onjuist") + ". ") + (it.uitleg || "");
+          knoppen.querySelectorAll("button").forEach((b) => b.classList.toggle("gekozen", b.dataset.a === (antw ? "J" : "O")));
+        }
+        ["J", "O"].forEach((a) => { const b = h("button", { class: "btn btn-ghost small", "data-a": a }, a === "J" ? "Juist" : "Onjuist"); b.addEventListener("click", () => kies(a === "J")); knoppen.append(b); });
+        rij.append(knoppen, fb);
+        card.append(rij);
+        const was = oefGet(f.id, "wo" + i); if (was) kies(was === "J");
+      });
+      out.push(card);
+    }
+    if (f.woordzoeken && f.woordzoeken.length) {
+      const card = h("div", { class: "activity-card oef-card" }, h("h3", {}, "🔎 Woorden zoeken"),
+        h("p", { class: "read-hint" }, "Zoek in de tekst het Franse woord (of de woorden) voor… Typ het over. Accenten mag je vergeten."));
+      f.woordzoeken.forEach((it, i) => {
+        const nl = it[0], goedSet = it.slice(1).map(oefNorm);
+        const inp = h("input", { class: "text-input", placeholder: "In de tekst staat…", style: "max-width:260px" });
+        const fb = h("span", { class: "oef-fb-inline" });
+        let pogingen = 0;
+        function check(stil) {
+          const ok = goedSet.indexOf(oefNorm(inp.value)) !== -1;
+          if (!inp.value.trim()) { fb.textContent = ""; return; }
+          if (ok) { fb.className = "oef-fb-inline goed"; fb.textContent = "✔️ « " + it[1] + " »"; oefSet(f.id, "wz" + i, inp.value); inp.disabled = true; return; }
+          if (stil) return;
+          pogingen++;
+          fb.className = "oef-fb-inline fout";
+          fb.textContent = pogingen >= 2 ? "Het antwoord is « " + it[1] + " »." : "✖️ Nog niet. Zoek nog eens in de tekst.";
+        }
+        const knop = h("button", { class: "btn btn-ghost small" }, "Check");
+        knop.addEventListener("click", () => check(false));
+        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") check(false); });
+        card.append(h("div", { class: "oef-wz" }, h("span", { class: "oef-nl" }, (i + 1) + ". « " + nl + " » ="), inp, knop, fb));
+        const was = oefGet(f.id, "wz" + i); if (was) { inp.value = was; check(true); }
+      });
+      out.push(card);
+    }
+    if (f.schrijf) {
+      const s = f.schrijf;
+      const card = h("div", { class: "activity-card oef-card oef-schrijf" }, h("h3", {}, "✍️ Schrijfopdracht"), h("p", {}, s.opdracht));
+      if (s.hulp && s.hulp.length) {
+        const hulp = h("div", { class: "oef-hulp" }, h("strong", {}, "💬 Je mag deze zinnen gebruiken:"));
+        s.hulp.forEach((z) => hulp.append(h("button", { class: "gloss-chip", title: "Klik om toe te voegen", onClick: () => { ta.value = (ta.value ? ta.value.replace(/\s*$/, " ") : "") + z; ta.dispatchEvent(new Event("input")); ta.focus(); } }, "+ " + z)));
+        card.append(hulp);
+      }
+      const ta = h("textarea", { class: "textarea-input", placeholder: "Schrijf hier in het Frans…", style: "min-height:110px" });
+      ta.value = oefGet(f.id, "schrijf") || "";
+      const teller = h("div", { class: "read-hint", style: "text-align:right" });
+      const tel = () => { const n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0; teller.textContent = n + " woorden" + (s.min ? " (doel: minstens " + s.min + ")" : "") + (s.min && n >= s.min ? " ✔️" : ""); };
+      ta.addEventListener("input", () => { oefSet(f.id, "schrijf", ta.value); tel(); });
+      tel();
+      card.append(ta, teller, h("p", { class: "read-hint" }, "💾 Je tekst wordt vanzelf bewaard. Wil je hem inleveren? Kopieer hem naar 📋 Klaswerk."));
+      out.push(card);
+    }
+    return out;
+  }
+
   function buildFableQuiz(f) {
     const card = h("div", { class: "activity-card" }, h("h3", {}, "❓ Begrijp je de fabel?"));
     appendQuizQuestions(card, f.quiz, "fquiz:" + f.id + ":");
@@ -4768,6 +4894,28 @@
   initFocusLauncher();
 
   // Docent-nav knop tonen indien ingelogd
+  /* ── Klaswerk (planning, rubrics, video's, inleveren) ── */
+  function renderKlaswerk(view) {
+    if (!window.Klaswerk) { view.append(h("div", { class: "activity-card" }, "Klaswerk is niet geladen.")); return; }
+    window.Klaswerk.render(view, {
+      classCode: classCode,
+      profile: profile,
+      docentLogin: function () { teacherLogin(function () { go("klaswerk"); }); },
+      naarBeheer: function () { go("docentbeheer"); },
+      naUitloggen: function () { go("klaswerk"); }
+    });
+  }
+  window.__kwToast = function (m) { toast(m); };
+  if (window.Klaswerk && window.Klaswerk.available()) {
+    window.Klaswerk.onChange(function (docent) {
+      // Docentmodus volgt het docentaccount: uitgelogd = geen docentmodus meer
+      if (docent) save(LS.teacher, "granted"); else localStorage.removeItem(LS.teacher);
+      try { refreshDocentNav(); } catch (e) {}
+      if (!docent && currentRoute && currentRoute.name === "docentbeheer") go("map");
+      if (currentRoute && currentRoute.name === "klaswerk") go("klaswerk");
+    });
+  }
+
   function refreshDocentNav() {
     const existing = document.getElementById("nav-docentbeheer");
     if (!existing) {
@@ -4777,18 +4925,8 @@
       btn.dataset.nav = "docentbeheer";
       btn.textContent = "🛠️ Beheer";
       btn.addEventListener("click", () => {
-        if (isTeacher()) {
-          go("docentbeheer");
-        } else {
-          const pin = window.prompt("Docentwachtwoord:");
-          if (pin === null) return;
-          if (pin.trim() === TEACHER_PIN) {
-            save(LS.teacher, "granted");
-            go("docentbeheer");
-          } else {
-            window.alert("❌ Verkeerd wachtwoord.");
-          }
-        }
+        if (isTeacher()) go("docentbeheer");
+        else teacherLogin(function () { go("docentbeheer"); });
       });
       const nav = document.querySelector(".topnav");
       if (nav) nav.append(btn);
@@ -4876,19 +5014,14 @@
     input.focus();
 
     scherm.querySelector("#kc-docent-link").addEventListener("click", () => {
-      const pin = window.prompt("Voer het docentwachtwoord in:");
-      if (pin === null) return;
-      if (pin.trim() === TEACHER_PIN) {
-        save(LS.teacher, "granted");
+      teacherLogin(function () {
         scherm.remove();
         $("#screen-onboarding").classList.remove("active");
         $("#app-shell").classList.remove("hidden");
         showBanqueLauncher();
         refreshDocentNav();
         go("docentbeheer");
-      } else {
-        window.alert("❌ Verkeerd wachtwoord.");
-      }
+      });
     });
   }
 

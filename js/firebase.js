@@ -40,14 +40,30 @@ async function _schrijfKlassenDoc(klassen) {
   await _db.collection("leaderboard").doc(_KLASSEN_DOC).set({ klassen });
 }
 
-async function fbCreateClass(code, docentNaam, klasNaam) {
+/* Docentaccounts (klaswerk.js): is er een docent ingelogd? */
+function _kwDocent() { return (typeof window !== "undefined" && window.Klaswerk && window.Klaswerk.available() && window.Klaswerk.user()) || null; }
+
+async function fbCreateClass(code, docentNaam, klasNaam, thema) {
   const klassen = await _leesKlassenDoc();
+  if (klassen[code]) throw new Error("De code " + code + " is al in gebruik. Kies een andere code.");
+  if (window.Klaswerk && window.Klaswerk.available() && !_kwDocent()) throw new Error("Log eerst in met je docentaccount.");
+  if (_kwDocent() && (!docentNaam || docentNaam === "Docent")) docentNaam = window.Klaswerk.naam();
+  if (_kwDocent()) await window.Klaswerk.claimKlas(code, { klasNaam: klasNaam || code, docentNaam: docentNaam || "Docent" });
   klassen[code] = {
     code,
     docentNaam: docentNaam || "Docent",
     klasNaam: klasNaam || code,
+    thema: thema || "lafontaine",
     created: Date.now()
   };
+  await _schrijfKlassenDoc(klassen);
+}
+
+/** Docent: kies het thema (schrijver) van een klas. Klassen zonder thema gebruiken La Fontaine. */
+async function fbSetClassThema(code, thema) {
+  const klassen = await _leesKlassenDoc();
+  if (!klassen[code]) throw new Error("Klas niet gevonden");
+  klassen[code].thema = thema;
   await _schrijfKlassenDoc(klassen);
 }
 
@@ -82,15 +98,36 @@ async function fbValidateClass(code) {
 async function fbGetAllClasses() {
   try {
     const klassen = await _leesKlassenDoc();
-    return Object.values(klassen).sort((a, b) => (b.created || 0) - (a.created || 0));
+    let lijst = Object.values(klassen);
+    // Ingelogde docent: alleen de eigen klassen
+    if (_kwDocent()) {
+      const eigen = await window.Klaswerk.eigenKlassen();
+      const codes = new Set(eigen.map(k => k.code));
+      lijst = lijst.filter(k => codes.has(k.code));
+    }
+    return lijst.sort((a, b) => (b.created || 0) - (a.created || 0));
   } catch (e) {
     console.warn("fbGetAllClasses fout:", e);
     return [];
   }
 }
 
+/** Klassen van vóór de docentaccounts die nog geen eigenaar hebben (om te claimen). */
+async function fbGetUnclaimedClasses() {
+  try {
+    const klassen = await _leesKlassenDoc();
+    const uit = [];
+    for (const k of Object.values(klassen)) {
+      const d = await _db.collection("klassen").doc(k.code).get();
+      if (!d.exists) uit.push(k);
+    }
+    return uit.sort((a, b) => (b.created || 0) - (a.created || 0));
+  } catch (e) { console.warn("fbGetUnclaimedClasses fout:", e); return []; }
+}
+
 async function fbDeleteClass(code) {
   try {
+    if (_kwDocent()) await window.Klaswerk.verwijderKlasData(code);
     // Verwijder klas uit registry
     const klassen = await _leesKlassenDoc();
     delete klassen[code];

@@ -1555,3 +1555,112 @@ body.focus-mode .global-progress {
 .teacher-bar-label{font-weight:800;margin-right:auto}
 .teacher-bar .btn[disabled]{opacity:.4;cursor:default}
 .teacher-toggle{display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:999px}
+
+/* ===================== THEMA-PAKKETTEN ===================== */
+.thema-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.thema-kaart{background:var(--parchment,#fdf6e3);border:2px solid var(--parchment-dark);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.thema-kaart.actief{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,59,.25)}
+.thema-emoji{font-size:2rem}
+.thema-naam{font-weight:800;color:var(--royal)}
+.thema-niveau{font-size:.8rem;color:var(--ink-soft);font-weight:700}
+.thema-besch{font-size:.88rem;margin:0;flex:1}
+.thema-select{padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:.9rem}
+.thema-label{display:flex;align-items:center;gap:6px;font-size:.88rem;font-weight:700;color:var(--ink-soft)}
+.thumb-emoji{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--royal),var(--wine));min-height:140px}
+.thumb-emoji-ico{font-size:4rem;line-height:1}
+.fable-hero-img.thumb-emoji{border-radius:14px;min-height:160px}
+
+/* ---- thema's: schrijfstap & thema-atelier ---- */
+.compose-teller { margin: 6px 0 10px; font-size: .88rem; color: var(--ink-soft, #6b5a45); }
+.compose-model { background: #fff8f0; border: 1px solid var(--parchment-dark, #e3d3b6); border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: .92rem; line-height: 1.5; }
+.compose-model p { margin: 0; }
+
+/* ---- thema's: tijdreis-verhaal & fotospeur ---- */
+.verhaal-stage { background: #fffaf1; border: 1px solid var(--parchment-dark, #e3d3b6); border-radius: 12px; padding: 14px 16px; margin-top: 10px; }
+.verhaal-place { font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; color: #8a6a2a; font-weight: 700; margin-bottom: 8px; }
+.verhaal-img { margin: 0 0 10px; }
+.verhaal-img img { width: 100%; max-height: 340px; object-fit: cover; border-radius: 10px; display: block; }
+.verhaal-img figcaption, .fs-credit { font-size: .75rem; color: #7d6b55; margin-top: 4px; }
+.verhaal-text { font-size: 1.02rem; line-height: 1.6; margin-bottom: 10px; }
+.verhaal-speech { display: flex; gap: 12px; align-items: flex-start; margin: 10px 0; }
+.verhaal-speech .mini-avatar { flex: 0 0 64px; width: 64px; height: 64px; }
+.verhaal-speech .mini-avatar img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+.verhaal-bubble { background: #fff; border: 1px solid #e6d7bb; border-radius: 12px; padding: 8px 12px; flex: 1; }
+.verhaal-fr { font-style: italic; margin: 4px 0; font-size: 1.05rem; }
+.verhaal-nl { margin: 2px 0; color: #6b5a45; font-size: .9rem; }
+.verhaal-woorden { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.verhaal-woorden .chip { cursor: pointer; }
+.verhaal-choices { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.verhaal-ask { font-weight: 700; margin: 0 0 2px; }
+.verhaal-choice { text-align: left; white-space: normal; }
+.verhaal-choice.correct { background: #d8efd5 !important; border-color: #5a9a52 !important; }
+.verhaal-choice.wrong { background: #f6dcd8 !important; border-color: #b8544a !important; }
+.verhaal-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.verhaal-count { font-size: .8rem; color: #8a7a63; margin-left: auto; }
+.fs-wrap { position: relative; margin-top: 10px; border-radius: 12px; overflow: hidden; }
+.fs-img { width: 100%; display: block; }
+.fs-spot { position: absolute; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fff; background: rgba(201, 163, 63, .85); box-shadow: 0 0 0 0 rgba(201, 163, 63, .7); animation: fsPulse 2s infinite; cursor: pointer; font-size: 1rem; }
+.fs-spot.found { background: rgba(90, 154, 82, .9); animation: none; }
+@keyframes fsPulse { 0% { box-shadow: 0 0 0 0 rgba(201, 163, 63, .7); } 70% { box-shadow: 0 0 0 14px rgba(201, 163, 63, 0); } 100% { box-shadow: 0 0 0 0 rgba(201, 163, 63, 0); } }
+.fs-card { background: #fffaf1; border: 1px solid #e3d3b6; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+.fs-card p { margin: 6px 0 0; }
+
+/* Rijke thema's (Proust, Verne, Montesquieu): echte foto's en gravures nooit afsnijden — hoofd en lichaam blijven zichtbaar */
+html.thema-rijk .verhaal-img img,
+html.thema-rijk .imm-cardimg,
+html.thema-rijk .narrative-figure img,
+html.thema-rijk .tour-photo img,
+html.thema-rijk .fable-hero-img img { object-fit: contain; object-position: center; background: #2b2118; }
+html.thema-rijk .verhaal-img img { width: 100%; height: auto; max-height: 420px; }
+html.thema-rijk .imm-cardimg { max-height: 280px; }
+html.thema-rijk .fable-thumb img { object-fit: cover; object-position: center 15%; }
+/* schrijversportretten zijn staand: gezicht bovenin houden */
+html.thema-rijk .verhaal-speech .mini-avatar img[src*="auteur_"] { object-position: center 12%; }
+
+/* =========================================================
+   INTRO-PAGINA (alle thema's)
+   ========================================================= */
+.intro-hero{display:flex;align-items:center;gap:22px;margin:6px 0 22px;padding:18px 22px;border-radius:var(--radius);background:linear-gradient(135deg,rgba(58,44,109,.92),rgba(43,33,25,.92));box-shadow:var(--shadow);border:2px solid var(--gold-deep)}
+.intro-portrait{width:112px;height:112px;border-radius:50%;object-fit:cover;object-position:center 20%;border:4px solid var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.35);flex:0 0 auto;background:var(--cream)}
+.intro-title{font-family:var(--font-script);color:var(--gold-light);font-size:2.3rem;margin:0;line-height:1.1;letter-spacing:.5px}
+.intro-subtitle{color:#f2e6c9;font-family:var(--font-serif);font-style:italic;font-size:1.15rem;margin:4px 0 0}
+.intro-section{margin-bottom:18px}
+.intro-h2{font-family:var(--font-ui);color:var(--royal);font-size:1.35rem;margin:0 0 12px}
+.intro-h2-nl{color:var(--ink-soft);font-weight:600}
+.intro-about{display:block}
+.intro-about.met-foto{display:grid;grid-template-columns:1fr 170px;gap:22px;align-items:start}
+.intro-about-txt{min-width:0}
+.intro-fr{font-family:var(--font-serif);font-size:1.12rem;line-height:1.55;color:var(--ink);margin:0 0 8px}
+.intro-auteur{margin:0;text-align:center}
+.intro-auteur img{display:block;width:170px;height:215px;object-fit:cover;object-position:center top;border-radius:12px;border:3px solid var(--gold);box-shadow:var(--shadow-sm);background:var(--cream)}
+.intro-auteur figcaption{font-family:var(--font-ui);font-size:.8rem;color:var(--ink-soft);margin-top:6px;line-height:1.3}
+.intro-chips-kop{font-family:var(--font-ui);font-weight:800;font-size:.82rem;letter-spacing:.3px;color:var(--gold-deep);text-transform:uppercase;margin:16px 0 8px;padding-top:12px;border-top:1px dashed var(--parchment-dark)}
+.intro-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.intro-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:9px 12px;border-radius:12px;background:var(--cream);border:1.5px solid var(--parchment-dark);box-shadow:0 2px 6px rgba(40,25,10,.08);cursor:pointer;font:inherit;transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease}
+.intro-chip:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 6px 14px rgba(40,25,10,.16)}
+.intro-chip-fr{font-family:var(--font-ui);font-weight:800;color:var(--royal);font-size:.98rem}
+.intro-chip-nl{font-family:var(--font-ui);color:var(--ink-soft);font-size:.88rem}
+.intro-stap{display:flex;align-items:center;gap:14px;padding:10px 12px;margin:8px 0;border-radius:12px;background:var(--cream);border:1px solid var(--parchment-dark)}
+.intro-stap-num{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold-light),var(--gold));color:var(--ink);font-weight:900;font-family:var(--font-ui);font-size:1.15rem;box-shadow:0 2px 6px rgba(40,25,10,.2)}
+.intro-stap-body{flex:1;min-width:0}
+.intro-big{text-align:center;margin:24px 0 10px;padding:22px;border-radius:var(--radius);background:linear-gradient(135deg,rgba(58,44,109,.9),rgba(43,33,25,.9));border:2px solid var(--gold-deep);box-shadow:var(--shadow)}
+.intro-fin{display:block;font-family:var(--font-script);color:var(--gold-light);font-size:1.6rem;margin-bottom:6px}
+.intro-big p{color:#f2e6c9;margin:0 0 14px;font-family:var(--font-ui)}
+@media (max-width:640px){
+  .intro-hero{flex-direction:column;text-align:center;padding:16px}
+  .intro-about.met-foto{grid-template-columns:1fr}
+  .intro-auteur img{margin:0 auto;width:150px;height:190px}
+  .intro-chips{grid-template-columns:1fr 1fr}
+}
+
+.oef-card .oef-wo{padding:10px 0;border-bottom:1px dashed var(--parchment-dark)}
+.oef-card .oef-zin{font-weight:600;margin-bottom:6px}
+.oef-knoppen{display:flex;gap:8px;flex-wrap:wrap}
+.oef-knoppen .gekozen{outline:3px solid var(--gold);}
+.oef-fb{margin-top:6px;font-size:.92rem}.oef-fb.goed,.oef-fb-inline.goed{color:#2e7d32;font-weight:700}.oef-fb.fout,.oef-fb-inline.fout{color:#b03a2e;font-weight:700}
+.oef-wz{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed var(--parchment-dark)}
+.oef-nl{min-width:200px;font-weight:600}
+.oef-hulp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}
+.oef-hulp .gloss-chip{cursor:pointer;border:none}
+.oef-badge{display:inline-block;background:#2e7d32;color:#fff;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:800;margin-left:6px;font-family:var(--font-ui)}
+.oef-bron{font-size:.85rem;opacity:.8;margin:4px 0 6px;font-style:italic}

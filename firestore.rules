@@ -1,0 +1,113 @@
+rules_version = '2';
+// Firestore-beveiligingsregels — Jean de La Fontaine app + Klaswerk
+// Plakken in: Firebase-console → Firestore Database → Regels → Publiceren.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- hulpfuncties ----------
+    // Docent = ingelogd met e-mail/wachtwoord ÉN goedgekeurd met de docentcode
+    function isDocent() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && exists(/databases/$(database)/documents/docenten/$(request.auth.uid));
+    }
+    function eigenaarVan(code) {
+      return isDocent()
+        && exists(/databases/$(database)/documents/klassen/$(code))
+        && get(/databases/$(database)/documents/klassen/$(code)).data.ownerUid == request.auth.uid;
+    }
+
+    // ---------- DOCENTCODE ----------
+    // Hier staat de docentcode. Wil je een andere code? Verander alleen de tekst tussen de
+    // aanhalingstekens en klik op Publiceren. Leerlingen kunnen deze regels niet zien.
+    function docentCode() {
+      return 'docent-2027';
+    }
+
+    // Stap 1 bij « Ik ben docent »: de app vraagt dit document op met de ingevulde code.
+    // Dat mag alleen als de code klopt — zo controleert Firebase de code, niet de app.
+    match /docentcode/{poging} {
+      allow get: if poging == docentCode();
+      allow list, write: if false;
+    }
+
+    // ---------- goedgekeurde docenten ----------
+    // Alleen aan te maken door de docent zelf, en alleen met de juiste docentcode.
+    match /docenten/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && request.resource.data.keys().hasOnly(['code', 'naam', 'email', 'created'])
+        && request.resource.data.code == docentCode();
+      allow update, delete: if false;
+    }
+
+    // ---------- bestaande onderdelen (werken zonder inloggen, zoals voorheen) ----------
+    match /leaderboard/{doc} {
+      allow read, write: if true;
+    }
+    match /leerling_voortgang/{doc} {
+      allow read, write: if true;
+    }
+    match /peertips/{doc} {
+      allow read, write: if true;
+    }
+
+    // ---------- klassen: wie is eigenaar? ----------
+    // Iedereen mag een klas opzoeken (leerlingen voeren de klascode in).
+    // Alleen een ingelogde docent kan een klas op eigen naam zetten;
+    // daarna kan alleen die docent hem wijzigen of verwijderen.
+    match /klassen/{code} {
+      allow get: if true;
+      allow list: if isDocent() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isDocent()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.code == code;
+      allow update: if isDocent()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if isDocent() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // ---------- klasmateriaal: planning, rubrics, video's, opdrachten ----------
+    match /klasmateriaal/{code} {
+      allow read: if true;                       // leerlingen van de klas lezen mee
+      allow write: if eigenaarVan(code);         // alleen de eigen docent
+    }
+
+    // ---------- inleveringen ----------
+    // Document-id = KLASCODE__opdrachtId__leerlingId (leerlingId is een lange willekeurige code).
+    // - Een leerling kan alleen zijn eigen inlevering ophalen (op id), niet een lijst van de klas.
+    // - Alleen de docent van de klas kan alle inleveringen van de klas opvragen.
+    // - Leerlingen kunnen de beoordeling niet aanpassen; de docent kan alleen de beoordeling aanpassen.
+    match /inleveringen/{id} {
+      function leerlingVelden() {
+        return ['classCode', 'opdrachtId', 'uid', 'naam', 'tekst', 'link', 'ingeleverd', 'bijgewerkt', 'versie'];
+      }
+      function geldigeInlevering() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(leerlingVelden())
+          && id == d.classCode + '__' + d.opdrachtId + '__' + d.uid
+          && d.tekst is string && d.tekst.size() <= 20000
+          && d.link is string && d.link.size() <= 2000
+          && d.naam is string && d.naam.size() <= 80
+          && exists(/databases/$(database)/documents/klassen/$(d.classCode));
+      }
+
+      allow get: if true;
+      allow list: if eigenaarVan(resource.data.classCode);
+
+      allow create: if geldigeInlevering();
+      allow update: if
+        // leerling levert een nieuwe versie in (zolang er nog geen beoordeling is)
+        (!('beoordeling' in resource.data) && geldigeInlevering()
+          && request.resource.data.classCode == resource.data.classCode
+          && request.resource.data.uid == resource.data.uid)
+        // docent van de klas geeft een beoordeling (verder niets wijzigen)
+        || (eigenaarVan(resource.data.classCode)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['beoordeling']));
+      allow delete: if eigenaarVan(resource.data.classCode);
+    }
+  }
+}

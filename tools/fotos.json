@@ -1,0 +1,37 @@
+{
+  "_uitleg": "Echte, rechtenvrije foto's van Wikimedia Commons voor de thema's. 'file' = exacte bestandsnaam op Commons; anders 'zoek' = zoekterm (eerste goede treffer). Doel = pad in het project.",
+  "fotos": [
+    {"doel": "img/foto/pr_haussmann.jpg", "zoek": "boulevard Haussmann 1900 photograph Paris"},
+    {"doel": "img/foto/pr_kamer.jpg", "file": "Chambre de Marcel Proust -Musée Carnavalet- Paris.jpg"},
+    {"doel": "img/foto/pr_illiers_kerk.jpg", "file": "Illiers-Combray.jpg"},
+    {"doel": "img/foto/pr_leonie_huis.jpg", "file": "Maison Tante Léonie.jpg"},
+    {"doel": "img/foto/pr_leonie_keuken.jpg", "zoek": "Maison de tante Léonie cuisine Illiers-Combray"},
+    {"doel": "img/foto/pr_leonie_kamer.jpg", "file": "Maison de Tante Léonie à Illiers-Combray.jpg"},
+    {"doel": "img/foto/pr_madeleines.jpg", "zoek": "madeleines cakes Commercy"},
+    {"doel": "img/foto/pr_pre_catelan.jpg", "file": "\"La barrière blanche\" du \"parc de Tansonville\" Proust Le Pré Catelan Illiers-Combray Eure-et-Loir France.jpg"},
+    {"doel": "img/foto/pr_loir.jpg", "zoek": "Loir Illiers-Combray rivière"},
+    {"doel": "img/foto/pr_aubepines.jpg", "zoek": "Crataegus monogyna flowers hawthorn blossom"},
+    {"doel": "img/foto/ve_amiens_huis.jpg", "file": "Amiens Maison Jules Verne 1.jpg"},
+    {"doel": "img/foto/ve_werkkamer.jpg", "file": "Amiens Machine volante de la tourelle chez Jules Verne.jpg"},
+    {"doel": "img/foto/ve_reform_club.jpg", "file": "ReformClubLobby.jpg"},
+    {"doel": "img/foto/ve_india_trein.jpg", "zoek": "Great Indian Peninsula Railway 19th century train photograph"},
+    {"doel": "img/foto/ve_olifant.jpg", "zoek": "Elephas maximus indicus elephant India"},
+    {"doel": "img/foto/ve_londen_1870.jpg", "zoek": "Pall Mall London 1870s photograph"},
+    {"doel": "img/foto/ve_stoomschip.jpg", "zoek": "steamship 1870s photograph paddle steamer ocean"},
+    {"doel": "img/foto/mo_labrede.jpg", "file": "Château de la Brède.JPG"},
+    {"doel": "img/foto/mo_labrede_bieb.jpg", "zoek": "Château de La Brède bibliothèque Montesquieu"},
+    {"doel": "img/foto/mo_isfahan_plein.jpg", "file": "Iran - Isfahan - Naghshe Jahan Square - panoramio.jpg"},
+    {"doel": "img/foto/mo_isfahan_moskee.jpg", "zoek": "Sheikh Lotfollah Mosque dome interior"},
+    {"doel": "img/foto/mo_pontneuf.jpg", "zoek": "Pont Neuf painting 18th century Paris Raguenet"},
+    {"doel": "img/foto/mo_salon.jpg", "file": "Anicet-Charles-Gabriel Lemonnier - In the Salon of Madame Geoffrin in 1755 - WGA12652.jpg"},
+    {"doel": "img/foto/mo_procope.jpg", "zoek": "Café Procope Paris"}
+  ],
+  "illustraties": [
+    {"doel": "img/personages/ve_fogg.jpg", "file": "'Around the World in Eighty Days' by Neuville and Benett 04.jpg", "_note": "originele gravure 1872 (Phileas Fogg) — bijsnijden tot portret"},
+    {"doel": "img/foto/ve_pari.jpg", "file": "'Around the World in Eighty Days' by Neuville and Benett 06.jpg"}
+  ],
+  "panoramas_360": [
+    {"doel": "img/pano/proust_combray.jpg", "file": "Illiers-Combray - View from Marcel Proust garden.jpg", "_note": "6532x3266 = 2:1, mogelijk equirectangulair — controleren"},
+    {"doel": "img/pano/mont_ispahan.jpg", "zoek": "Naqsh-e Jahan Square 360 equirectangular"}
+  ]
+}
