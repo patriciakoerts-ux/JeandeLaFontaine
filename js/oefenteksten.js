@@ -167,7 +167,7 @@
   /* ================================================================ VERNE */
   OEF.verne = [
     {
-      id: "oef_pont", oefen: true, level: "A1", emoji: "🌉",
+      id: "oef_pont", img: "img/foto/ve_illu_42.jpg", imgCredit: "Alphonse de Neuville / Léon Benett (1872) · Public domain", oefen: true, level: "A1", emoji: "🌉",
       auteur: "Naar: Jules Verne, Le Tour du monde en quatre-vingts jours, chap. XXVIII — vereenvoudigd",
       titleFr: "Le pont de Medicine-Bow", titleNl: "De brug van Medicine-Bow",
       predict: { scenario: "Phileas Fogg en Passepartout reizen met de trein door Amerika. Plotseling stopt de trein: de brug over de rivier is kapot.", v: "Wat zou jij doen: wachten, lopen, of toch over de brug rijden?" },
@@ -238,7 +238,7 @@
       }
     },
     {
-      id: "oef_suez", oefen: true, level: "B1", emoji: "🕵️",
+      id: "oef_suez", img: "img/foto/ve_illu_13.jpg", imgCredit: "Alphonse de Neuville / Léon Benett (1872) · Public domain", oefen: true, level: "B1", emoji: "🕵️",
       auteur: "Naar: Jules Verne, Le Tour du monde en quatre-vingts jours, chap. VI — vereenvoudigd",
       titleFr: "Le détective Fix à Suez", titleNl: "Detective Fix in Suez",
       predict: { scenario: "In Londen is er geld gestolen uit de Bank van Engeland. Een Engelse detective wacht in de haven van Suez (Egypte) op een schip uit Europa.", v: "Wie zou de detective verdenken? En waarom juist in Suez?" },
@@ -274,7 +274,7 @@
       }
     },
     {
-      id: "oef_henrietta", oefen: true, level: "B1", emoji: "🔥",
+      id: "oef_henrietta", img: "img/foto/ve_illu_34.jpg", imgCredit: "Alphonse de Neuville / Léon Benett (1872) · Public domain", oefen: true, level: "B1", emoji: "🔥",
       auteur: "Naar: Jules Verne, Le Tour du monde en quatre-vingts jours, chap. XXXIII — vereenvoudigd",
       titleFr: "Phileas Fogg brûle son bateau", titleNl: "Phileas Fogg verbrandt zijn schip",
       predict: { scenario: "Fogg steekt de Atlantische Oceaan over op het stoomschip de Henrietta. Hij moet op tijd in Londen zijn, maar de steenkool raakt op.", v: "Wat kan Fogg doen als er geen brandstof meer is, midden op zee?" },
@@ -314,7 +314,7 @@
   /* ================================================================ PROUST */
   OEF.proust = [
     {
-      id: "oef_eglise", oefen: true, level: "A1", emoji: "⛪",
+      id: "oef_eglise", img: "img/foto/pr_illiers_kerk.jpg", imgCredit: "Illiers-Combray met de kerk Saint-Jacques — Oxxo · CC BY-SA 3.0", oefen: true, level: "A1", emoji: "⛪",
       auteur: "Naar: Marcel Proust, Du côté de chez Swann, « Combray » II (de kerk van Combray) — vereenvoudigd",
       titleFr: "Combray, de loin", titleNl: "Combray, van ver",
       predict: { scenario: "Elk jaar met Pasen gaat de jongen met zijn familie met de trein naar het dorpje Combray. Wat ziet hij als eerste uit het raam?", v: "Wat zie jij als eerste als je in jouw dorp of stad aankomt?" },
@@ -348,7 +348,7 @@
       }
     },
     {
-      id: "oef_leonie", oefen: true, level: "A2", emoji: "🪟",
+      id: "oef_leonie", img: "img/foto/pr_leonie_keuken.jpg", imgCredit: "Het huis van tante Léonie — Tristram5 · CC BY-SA 4.0", oefen: true, level: "A2", emoji: "🪟",
       auteur: "Naar: Marcel Proust, Du côté de chez Swann, « Combray » II (tante Léonie) — vereenvoudigd",
       titleFr: "Tante Léonie à sa fenêtre", titleNl: "Tante Léonie bij haar raam",
       predict: { scenario: "De oude tante Léonie komt nooit meer uit bed. Toch weet ze alles wat er in het dorp gebeurt.", v: "Hoe kan iemand die nooit buiten komt alles weten?" },
@@ -383,7 +383,7 @@
       }
     },
     {
-      id: "oef_aubepines", oefen: true, level: "B1", emoji: "🌸",
+      id: "oef_aubepines", img: "img/foto/pr_aubepines.jpg", imgCredit: "Bloeiende meidoorn — Ввласенко · CC BY-SA 3.0", oefen: true, level: "B1", emoji: "🌸",
       auteur: "Naar: Marcel Proust, Du côté de chez Swann, « Combray » II (de meidoorns) — vereenvoudigd",
       titleFr: "Les aubépines", titleNl: "De meidoorns",
       predict: { scenario: "Op een wandeling langs het landgoed van meneer Swann blijft de jongen staan bij een haag vol bloeiende meidoorns. Hij kan er niet genoeg van krijgen.", v: "Heb jij ooit iets moois gezien of geroken dat je niet in woorden kon vangen?" },
@@ -419,7 +419,7 @@
       }
     },
     {
-      id: "oef_clochers", oefen: true, level: "B1", emoji: "🐔",
+      id: "oef_clochers", img: "img/foto/pr_pre_catelan.jpg", imgCredit: "Het pad naar « Tansonville », Illiers-Combray — Le Passant · CC BY-SA 4.0", oefen: true, level: "B1", emoji: "🐔",
       auteur: "Naar: Marcel Proust, Du côté de chez Swann, « Combray » II (de torens van Martinville) — vereenvoudigd",
       titleFr: "Les clochers de Martinville", titleNl: "De torens van Martinville",
       predict: { scenario: "De jongen droomt ervan schrijver te worden, maar hij heeft nooit een idee. Op een dag rijdt hij in de koets van de dokter en ziet hij in de verte drie kerktorens.", v: "Waar krijg jij je beste ideeën: op de fiets, onder de douche, in de trein…?" },
@@ -459,7 +459,7 @@
   /* ================================================================ MONTESQUIEU */
   OEF.montesquieu = [
     {
-      id: "oef_cafe", oefen: true, level: "A1", emoji: "☕",
+      id: "oef_cafe", img: "img/foto/mo_procope.jpg", imgCredit: "Le Procope, Parijs — Jean-Marie Hullot · CC BY-SA 2.0", oefen: true, level: "A1", emoji: "☕",
       auteur: "Naar: Montesquieu, Lettres persanes, lettre XXXVI — vereenvoudigd",
       titleFr: "Les cafés de Paris", titleNl: "De cafés van Parijs",
       predict: { scenario: "De Perzische reiziger Usbek ontdekt in Parijs een nieuwe plek waar veel mensen samenkomen: het café.", v: "Wat doen mensen volgens jou in een café in 1713?" },
@@ -493,7 +493,7 @@
       }
     },
     {
-      id: "oef_theatre", oefen: true, level: "A2", emoji: "🎭",
+      id: "oef_theatre", img: "img/foto/mo_martin_p_92_93.jpg", imgCredit: "Charles Martin, illustratie bij de Lettres persanes · Public domain", oefen: true, level: "A2", emoji: "🎭",
       auteur: "Naar: Montesquieu, Lettres persanes, lettre XXVIII — vereenvoudigd",
       titleFr: "Rica au théâtre", titleNl: "Rica in het theater",
       predict: { scenario: "De Pers Rica gaat voor het eerst naar het theater in Parijs. Maar hij weet niet goed waar hij moet kijken…", v: "Wat zou een buitenlander vreemd vinden aan een voorstelling of een concert bij ons?" },
@@ -528,7 +528,7 @@
       }
     },
     {
-      id: "oef_decisionnaire", oefen: true, level: "B1", emoji: "🤓",
+      id: "oef_decisionnaire", img: "img/foto/mo_salon.jpg", imgCredit: "A.C.G. Lemonnier, het salon van Madame Geoffrin (1812) · Public domain", oefen: true, level: "B1", emoji: "🤓",
       auteur: "Naar: Montesquieu, Lettres persanes, lettre LXXII — vereenvoudigd",
       titleFr: "L'homme qui savait tout", titleNl: "De man die alles wist",
       predict: { scenario: "Rica is op een feestje in Parijs. Daar ontmoet hij een man die over alles een mening heeft — zelfs over Perzië, waar Rica zelf vandaan komt.", v: "Ken jij iemand die overal alles van denkt te weten? Hoe reageer jij dan?" },
@@ -564,7 +564,7 @@
       }
     },
     {
-      id: "oef_academie", oefen: true, level: "B1", emoji: "📚",
+      id: "oef_academie", img: "img/academie.jpg", imgCredit: "Het Institut de France, Parijs", oefen: true, level: "B1", emoji: "📚",
       auteur: "Naar: Montesquieu, Lettres persanes, lettre LXXIII — vereenvoudigd",
       titleFr: "L'Académie française", titleNl: "De Académie française",
       predict: { scenario: "De Académie française bestaat nog steeds: 40 leden die de Franse taal bewaken en een woordenboek maken. Rica kijkt er in 1715 met verbaasde ogen naar.", v: "Wat denk je: is het nuttig dat een groep mensen bepaalt hoe een taal moet zijn?" },

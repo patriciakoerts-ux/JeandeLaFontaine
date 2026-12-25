@@ -1650,10 +1650,19 @@
     const questionArea = h("div", { class: "perspective-questions hidden" });
     card.append(optWrap, questionArea);
 
-    if (done) {
-      card.append(h("div", { style: "text-align:center;margin-top:14px" }, h("span", { class: "status-pill done" }, "✓ Voltooid")));
-      return card;
+    // vrij kiezen: leerlingen mogen elke rol bekijken, ook na afronden
+    const gezienKey = "persp:" + ch.id + ":" + idx;
+    const gezien = new Set((progress.answers && progress.answers[gezienKey]) || []);
+    let klaar = !!done;
+    const hint = h("p", { class: "read-hint", style: "margin:6px 0 10px" });
+    function drawHint() {
+      const n = step.options.length;
+      hint.textContent = klaar
+        ? "✓ Voltooid — je mag gerust nog een andere rol bekijken (" + gezien.size + "/" + n + " bekeken)."
+        : "Kies een rol. Je kunt daarna altijd nog een andere rol kiezen" + (gezien.size ? " (" + gezien.size + "/" + n + " bekeken)." : ".");
     }
+    drawHint();
+    card.insertBefore(hint, optWrap);
 
     step.options.forEach(function(opt) {
       const optCard = h("div", { class: "perspective-card" },
@@ -1661,19 +1670,26 @@
         h("div", { class: "perspective-fr" }, opt.fr),
         h("div", { class: "perspective-desc" }, opt.desc)
       );
+      if (gezien.has(opt.id || opt.label)) optCard.classList.add("bekeken");
       optCard.addEventListener("click", function() {
-        if (chosen) return;
+        if (chosen === opt) return;
         chosen = opt;
         optWrap.querySelectorAll(".perspective-card").forEach(function(c) {
           c.classList.toggle("selected", c === optCard);
-          c.classList.toggle("dimmed", c !== optCard);
+          c.classList.remove("dimmed");
         });
         buildQuestions(opt);
         questionArea.classList.remove("hidden");
+        questionArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
       optWrap.append(optCard);
     });
 
+    function optCard_markeer(opt) {
+      const i = step.options.indexOf(opt);
+      const c = optWrap.querySelectorAll(".perspective-card")[i];
+      if (c) c.classList.add("bekeken");
+    }
     function buildQuestions(opt) {
       questionArea.innerHTML = "";
       const roleTag = h("div", { class: "perspective-role-tag" }, "Jouw rol: " + opt.label);
@@ -1697,9 +1713,17 @@
               qBlock.append(exp);
               answered++;
               if (answered === opt.questions.length) {
-                const finBtn = h("button", { class: "btn btn-gold big block", style: "margin-top:16px" }, "Voltooid ✒️");
-                finBtn.addEventListener("click", function() { onDone(mistakes); });
-                questionArea.append(finBtn);
+                gezien.add(opt.id || opt.label);
+                if (progress.answers) { progress.answers[gezienKey] = [...gezien]; save(LS.progress, progress); }
+                optCard_markeer(opt);
+                drawHint();
+                if (klaar) {
+                  questionArea.append(h("p", { class: "read-hint", style: "margin-top:12px" }, "👀 Klik hierboven op een andere rol om ook door zijn of haar ogen te kijken."));
+                } else {
+                  const finBtn = h("button", { class: "btn btn-gold big block", style: "margin-top:16px" }, "Voltooid ✒️");
+                  finBtn.addEventListener("click", function() { klaar = true; onDone(mistakes); });
+                  questionArea.append(finBtn, h("p", { class: "read-hint", style: "margin-top:8px;text-align:center" }, "…of kies eerst nog een andere rol hierboven."));
+                }
               }
             } else {
               mistakes++;

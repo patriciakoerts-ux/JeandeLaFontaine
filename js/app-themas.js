@@ -246,6 +246,8 @@
     if (isTeacher()) return true;            // docent navigeert vrij; leerlingen houden de vergrendeling
     const idx = CHAPTERS.findIndex(c => String(c.num) === String(num));
     if (idx <= 0) return true;
+    // al begonnen (bijv. vóórdat er een hoofdstuk tussen kwam)? dan blijft het open
+    if (Object.keys(progress.stepsDone || {}).some((k) => progress.stepsDone[k] && k.split(":")[0] === CHAPTERS[idx].id)) return true;
     return chapterDone(CHAPTERS[idx - 1]);
   }
   const CH_IDS = new Set(CHAPTERS.map((c) => c.id));
@@ -282,8 +284,9 @@
         showModal("🎖️", "Badge verdiend!", "<p>Je hebt de badge <strong>" + b.icon + " " + b.name + "</strong> behaald!</p>" + extra);
       }, 500);
       // Pauzeherinnering na elk afgerond hoofdstuk (ADHD-vriendelijk)
-      if (["ch2","ch4","ch6"].includes(ch.id)) {
-        pendingFeedbackCh = ch.id;
+      const fbKey = FEEDBACK_CHAPTERS[ch.id] ? ch.id : ("ch" + ch.num);
+      if (FEEDBACK_CHAPTERS[fbKey]) {
+        pendingFeedbackCh = fbKey;
       } else {
         setTimeout(() => showPauzeReminder(), 2200);
       }
@@ -1626,7 +1629,7 @@
   }
 
   function shortType(s) {
-    return ({ narrative: "Intro", quiz: "Quiz", order: "Tijdlijn", match: "Koppel", hotspots: "Zoek", tour: "Belevenis", reflect: "Reflectie", writer: "Schrijf", compose: "Schrijf", atelierstap: "Schrijf", verhaal: "Tijdreis", fotospeur: "Speur", commission: "Commissie", product: "Publiceer", escape: "Escape", certificate: "Certificaat" })[s.type] || "Stap";
+    return ({ narrative: "Intro", quiz: "Quiz", order: "Tijdlijn", match: "Koppel", hotspots: "Zoek", tour: "Belevenis", reflect: "Reflectie", writer: "Schrijf", compose: "Schrijf", atelierstap: "Schrijf", verhaal: "Tijdreis", fotospeur: "Speur", commission: "Commissie", product: "Publiceer", escape: "Escape", certificate: "Certificaat", perspective: "Keuzepad", sort: "Sorteer", peertip: "Tip" })[s.type] || "Stap";
   }
 
   function showChapterComplete(ch) {
@@ -1749,10 +1752,19 @@
     const questionArea = h("div", { class: "perspective-questions hidden" });
     card.append(optWrap, questionArea);
 
-    if (done) {
-      card.append(h("div", { style: "text-align:center;margin-top:14px" }, h("span", { class: "status-pill done" }, "✓ Voltooid")));
-      return card;
+    // vrij kiezen: leerlingen mogen elke rol bekijken, ook na afronden
+    const gezienKey = "persp:" + ch.id + ":" + idx;
+    const gezien = new Set((progress.answers && progress.answers[gezienKey]) || []);
+    let klaar = !!done;
+    const hint = h("p", { class: "read-hint", style: "margin:6px 0 10px" });
+    function drawHint() {
+      const n = step.options.length;
+      hint.textContent = klaar
+        ? "✓ Voltooid — je mag gerust nog een andere rol bekijken (" + gezien.size + "/" + n + " bekeken)."
+        : "Kies een rol. Je kunt daarna altijd nog een andere rol kiezen" + (gezien.size ? " (" + gezien.size + "/" + n + " bekeken)." : ".");
     }
+    drawHint();
+    card.insertBefore(hint, optWrap);
 
     step.options.forEach(function(opt) {
       const optCard = h("div", { class: "perspective-card" },
@@ -1760,19 +1772,26 @@
         h("div", { class: "perspective-fr" }, opt.fr),
         h("div", { class: "perspective-desc" }, opt.desc)
       );
+      if (gezien.has(opt.id || opt.label)) optCard.classList.add("bekeken");
       optCard.addEventListener("click", function() {
-        if (chosen) return;
+        if (chosen === opt) return;
         chosen = opt;
         optWrap.querySelectorAll(".perspective-card").forEach(function(c) {
           c.classList.toggle("selected", c === optCard);
-          c.classList.toggle("dimmed", c !== optCard);
+          c.classList.remove("dimmed");
         });
         buildQuestions(opt);
         questionArea.classList.remove("hidden");
+        questionArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
       optWrap.append(optCard);
     });
 
+    function optCard_markeer(opt) {
+      const i = step.options.indexOf(opt);
+      const c = optWrap.querySelectorAll(".perspective-card")[i];
+      if (c) c.classList.add("bekeken");
+    }
     function buildQuestions(opt) {
       questionArea.innerHTML = "";
       const roleTag = h("div", { class: "perspective-role-tag" }, "Jouw rol: " + opt.label);
@@ -1796,9 +1815,17 @@
               qBlock.append(exp);
               answered++;
               if (answered === opt.questions.length) {
-                const finBtn = h("button", { class: "btn btn-gold big block", style: "margin-top:16px" }, "Voltooid ✒️");
-                finBtn.addEventListener("click", function() { onDone(mistakes); });
-                questionArea.append(finBtn);
+                gezien.add(opt.id || opt.label);
+                if (progress.answers) { progress.answers[gezienKey] = [...gezien]; save(LS.progress, progress); }
+                optCard_markeer(opt);
+                drawHint();
+                if (klaar) {
+                  questionArea.append(h("p", { class: "read-hint", style: "margin-top:12px" }, "👀 Klik hierboven op een andere rol om ook door zijn of haar ogen te kijken."));
+                } else {
+                  const finBtn = h("button", { class: "btn btn-gold big block", style: "margin-top:16px" }, "Voltooid ✒️");
+                  finBtn.addEventListener("click", function() { klaar = true; onDone(mistakes); });
+                  questionArea.append(finBtn, h("p", { class: "read-hint", style: "margin-top:8px;text-align:center" }, "…of kies eerst nog een andere rol hierboven."));
+                }
               }
             } else {
               mistakes++;
@@ -2637,7 +2664,67 @@
     };
   }
 
+  /* ---- generieke commissie voor de andere thema's (data in TH.commissie) ---- */
+  function themaCommissie(step, ch, idx, done) {
+    const C = TH.commissie || {};
+    const a = progress.answers || {};
+    const story = (a["atelier:story"] || "").toString().trim();
+    const velden = {};
+    Object.keys(a).forEach((k) => { if (k.indexOf("atelier:") === 0) { const v = a[k]; velden[k.slice(8)] = Array.isArray(v) ? v.join(" ") : (typeof v === "string" ? v : ""); } });
+    const alles = Object.keys(velden).map((k) => velden[k]).join(" ").toLowerCase();
+    const nWoorden = story ? story.split(/\s+/).filter(Boolean).length : 0;
+    const card = h("div", { class: "activity-card commission" }, h("h3", {}, (C.icoon || "⚜️") + " " + step.title));
+    card.append(jeanSay(C.intro || ["Welkom bij de commissie. Je bent geen leerling die een opdracht maakt — je bent een <strong>schrijver die feedback krijgt</strong>.", "Vier lezers bekijken jouw tekst. De pen blijft van jou!"]));
+    if (!story) {
+      card.append(h("div", { class: "commission-empty" },
+        h("p", {}, "De commissie kan nog niets beoordelen — je hebt in het atelier nog geen tekst geschreven."),
+        h("button", { class: "btn btn-gold", onClick: () => go("atelier") }, "✒️ Ga eerst je tekst schrijven")));
+      return card;
+    }
+    card.append(h("div", { class: "commission-fable" }, h("strong", {}, "📜 " + (C.tekstNaam || "Jouw tekst")), h("div", { class: "cf-line" }, story.length > 260 ? story.slice(0, 260) + "…" : story), h("div", { class: "cf-line" }, "✍️ " + nWoorden + " woorden")));
+    function test(c) {
+      if (c.t === "woorden") return nWoorden >= (c.n || 40);
+      if (c.t === "bevat") return (c.w || []).some((w) => alles.indexOf(String(w).toLowerCase()) !== -1);
+      if (c.t === "aantal") return (c.w || []).filter((w) => alles.indexOf(String(w).toLowerCase()) !== -1).length >= (c.n || 2);
+      if (c.t === "veld") return !!(velden[c.k] || "").trim();
+      if (c.t === "dialoog") return /[«»"“”]|—\s/.test(story);
+      if (c.t === "vraag") return /\?|!/.test(story);
+      return false;
+    }
+    const sterk = [], beter = [];
+    (C.reviewers || []).forEach((r) => {
+      const items = (r.checks || []).map((c) => { const ok = test(c); if (ok) sterk.push(c.ok); else beter.push(c.tip); return h("li", {}, (ok ? "✅ " : "💡 ") + (ok ? c.ok : c.tip)); });
+      card.append(h("div", { class: "reviewer" },
+        h("div", { class: "rev-head" }, h("span", { class: "rev-ico" }, r.icon), h("div", {}, h("div", { class: "rev-name" }, r.name), h("div", { class: "rev-sub" }, r.sub))),
+        h("div", { class: "rev-body" }, r.intro ? h("p", { html: r.intro }) : null, h("ul", { class: "coach-list" }, items), r.vraag ? h("p", { class: "read-hint" }, "🤔 " + r.vraag) : null)));
+    });
+    if (!sterk.length) sterk.push("Je bent begonnen — de eerste versie staat er, dat is de moeilijkste stap!");
+    if (!beter.length) beter.push(C.extraTip || "Voeg nog één verrassende zin of een nieuwe Franse uitdrukking toe.");
+    card.append(h("div", { class: "amelioration" },
+      h("h3", {}, "🎯 Mon plan d'amélioration"),
+      h("div", { class: "plan-block plan-sterk" }, h("strong", {}, "1. Dit is al sterk aan jouw tekst:"), h("ul", {}, sterk.map((x) => h("li", {}, x)))),
+      h("div", { class: "plan-block plan-beter" }, h("strong", {}, "2. Dit kun je verbeteren:"), h("ul", {}, beter.map((x) => h("li", {}, x)))),
+      h("div", { class: "plan-block plan-stap" }, h("strong", {}, "3. Eén concrete stap voor je volgende versie:"), h("p", {}, "👉 " + beter[0]))));
+    const key = ch.id + ":" + idx + ":plan";
+    const ta = h("textarea", { class: "textarea-input", placeholder: "Wat neem je mee naar je volgende versie? (jouw eigen woorden)" });
+    ta.value = progress.answers[key] || "";
+    ta.addEventListener("input", () => { progress.answers[key] = ta.value; save(LS.progress, progress); scheduleFbSync(); });
+    card.append(h("div", { class: "field-block", style: "margin-top:14px" }, h("label", {}, "✍️ Mijn verbeterplan in eigen woorden:"), ta));
+    card.append(h("div", { style: "text-align:center;margin:8px 0" }, h("button", { class: "btn btn-ghost small", onClick: () => go("atelier") }, "✒️ Terug naar het atelier om te verbeteren")));
+    if (!done) {
+      const btn = h("button", { class: "btn btn-gold big block", onClick: () => {
+        if (ta.value.trim().length < 5) { toast("Schrijf kort op wat je meeneemt ✍️"); return; }
+        const wasNew = completeStep(ch, idx);
+        btn.replaceWith(h("div", { style: "text-align:center" }, h("span", { class: "status-pill done" }, "✓ Feedback ontvangen")));
+        maybeAdvance(ch, idx, wasNew);
+      } }, "Ik ga mijn tekst verbeteren ✒️");
+      card.append(btn);
+    } else card.append(h("div", { style: "text-align:center" }, h("span", { class: "status-pill done" }, "✓ Feedback ontvangen — jij blijft de schrijver!")));
+    return card;
+  }
+
   RENDER.commission = function (step, ch, idx, done) {
+    if (!THEMA_IS_LF && TH.commissie) return themaCommissie(step, ch, idx, done);
     const f = readStudentFable();
     const card = h("div", { class: "activity-card commission" }, h("h3", {}, "⚜️ " + step.title));
     card.append(jeanSay(["Welkom bij de <strong>Commission Royale</strong>, mon élève. Je bent geen leerling die een opdracht maakt — je bent een <strong>schrijver die feedback krijgt</strong>.", "Vier lezers uit verschillende tijden bekijken jouw fabel. Zo ontdek je wat al sterk is en wat je nog mooier kunt maken. De pen blijft van jou!"]));
@@ -3637,6 +3724,7 @@
         h("span", { class: "fable-lvlbadge " + levelInfo(f.level).cls, style: "display:inline-block;margin:2px 0 8px" }, levelInfo(f.level).label),
         f.oefen ? h("span", { class: "oef-badge" }, "✏️ Oefentekst") : null,
         f.oefen && f.auteur ? h("p", { class: "oef-bron" }, "📚 " + f.auteur) : null,
+        f.imgCredit ? h("p", { class: "oef-bron" }, "📷 " + f.imgCredit) : null,
         h("br"),
         h("button", { class: "btn btn-gold small", onClick: () => speak(f.lines.map((l) => l.fr).join(" ")) }, T("leesVoor", "🔊 Lees de hele fabel voor")))));
 

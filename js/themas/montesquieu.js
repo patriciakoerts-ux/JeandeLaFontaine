@@ -1,6 +1,6 @@
 /* =========================================================
    THEMA — Montesquieu · Lettres persanes
-   Niveau: havo 4–5 / vwo (A2–B1).
+   Niveau: havo 3–5 (A1–B1): originele brieven A2–B1, oefenteksten A1–B1.
    Leesteksten = ORIGINELE fragmenten uit de Lettres persanes (1721, rechtenvrij),
    gecontroleerd tegen Wikisource en schoolbronnen. Spelling gemoderniseerd
    (bv. « étaient » i.p.v. « étoient »); weglatingen staan als […].
@@ -12,7 +12,7 @@ THEMA_PAKKETTEN.montesquieu = {
   naam: "Montesquieu — Lettres persanes",
   kort: "Montesquieu",
   emoji: "✉️",
-  niveau: "havo 4–5 / vwo (A2–B1)",
+  niveau: "havo 3–5 (A1–B1)",
   beschrijving: "Twee Perzen bekijken Parijs en schrijven brieven naar huis — met de échte zinnen van Montesquieu: « Comment peut-on être Persan ? », de koning-tovenaar, de mode en de fabel van de Troglodieten. Eindopdracht: je eigen « lettre persane » over jouw wereld.",
   features: { atelier: true, banque: true, groeipad: true, immersive: true },
   auteur: { naam: "Montesquieu (1689–1755)", img: "img/personages/auteur_montesquieu.jpg" },
@@ -21,8 +21,10 @@ THEMA_PAKKETTEN.montesquieu = {
     m1: { name: "Lezer van de Verlichting", icon: "💡" },
     m2: { name: "Reiziger uit Ispahan", icon: "🐪" },
     m3: { name: "Scherpe blik", icon: "👁️" },
+    m3b: { name: "Kenner van de Verlichting", icon: "☕" },
     m4: { name: "Satiricus", icon: "🎭" },
-    m5: { name: "Briefschrijver", icon: "✉️" }
+    m5: { name: "Briefschrijver", icon: "✉️" },
+    m6: { name: "Gepubliceerd briefschrijver", icon: "🏆" }
   },
   teksten: {
     titel: "Lettres persanes — Montesquieu",
@@ -37,7 +39,7 @@ THEMA_PAKKETTEN.montesquieu = {
     klascodeTitel: "Lettres persanes",
     kaartIntro: "Reis met Rica en Usbek van Ispahan naar Parijs. Voltooi elk hoofdstuk om het volgende te ontgrendelen.",
     tekstenKop: "📚 Brieven uit de « Lettres persanes »",
-    tekstenIntro: "Échte zinnen van Montesquieu (spelling gemoderniseerd), met woordhulp. Te moeilijk? Elke brief heeft een makkelijkere versie. Kies je niveau: 🟡 A2 of 🔴 B1.",
+    tekstenIntro: "Échte zinnen van Montesquieu (spelling gemoderniseerd), met woordhulp. Te moeilijk? Elke brief heeft een makkelijkere versie. Begin je net? Kies dan een ✏️ oefentekst: een vereenvoudigde brief (A1/A2). Kies je niveau: 🟢 A1, 🟡 A2 of 🔴 B1.",
     tekstKaart: "📖 De brief (origineel, met Franse woordhulp)",
     quizKop: "❓ Begrijp je de brief?",
     moraalKop: "💡 Wat bekritiseert Montesquieu?",
@@ -86,7 +88,7 @@ THEMA_PAKKETTEN.montesquieu = {
     "Welke zin van Montesquieu vond ik slim of grappig, en waarom?"
   ],
   banqueBuckets: {},
-  feedbackChapters: { ch2: "H2 — Comment peut-on être Persan ?", ch4: "H4 — Les Troglodytes", ch5: "H5 — Eindreflectie" },
+  feedbackChapters: { ch2: "H2 — Comment peut-on être Persan ?", ch4: "H4 — Les Troglodytes", ch6: "H6 — Eindreflectie" },
   videoCategories: [
     { id: "fragmenten", label: "Voorgelezen brieven", desc: "Brieven uit de « Lettres persanes », voorgelezen.", icon: "🎬" },
     { id: "uitleg", label: "Uitlegvideo's", desc: "Uitleg over Montesquieu, de Verlichting en satire.", icon: "🎓" },
@@ -174,6 +176,32 @@ THEMA_PAKKETTEN.montesquieu = {
     voorbeeld: "<p><strong>Rica à Usbek, à Ispahan</strong><br>Cher Usbek, je suis dans une école hollandaise depuis un mois. Tu ne le croirais pas : chaque jour, les élèves regardent un petit écran magique dans leur main. Ils ne se parlent pas, mais ils rient devant l'écran ! Une sonnerie sonne, et tout le monde court vers une autre salle. Chez nous, à Ispahan, on prend son temps. Je trouve cela très étrange. Comment peut-on vivre si vite ? Adieu.</p>",
     checklist: ["Mijn brief heeft een aanhef en een slot", "Ik beschrijf iets gewoons alsof ik het voor het eerst zie", "Ik vergelijk het met « chez nous »", "Er zit een (ironisch) oordeel of verborgen kritiek in", "Ik heb mijn tekst nog één keer overgelezen"],
     minWords: 50
+  },
+  commissie: {
+    icoon: "🕯️", tekstNaam: "Jouw lettre persane",
+    intro: ["Welkom in het <strong>salon van Madame de Lambert</strong>, waar Montesquieu zelf vaak kwam. Vanavond wordt jouw brief voorgelezen. Je bent geen leerling die een opdracht maakt — je bent een <strong>schrijver die feedback krijgt</strong>.", "Vier lezers geven hun mening. De pen blijft van jou!"],
+    reviewers: [
+      { icon: "👒", name: "1. Madame de Lambert, de salonvrouw", sub: "Zij let op vorm en stijl", intro: "Een brief begint en eindigt netjes, mon ami.",
+        checks: [
+          { t: "woorden", n: 50, ok: "Je brief is lang genoeg om voor te lezen in het salon.", tip: "Schrijf minstens 50 woorden: geef je lezer meer om over na te denken." },
+          { t: "bevat", w: ["mon cher", "ma chère", "cher ", "chère ", "mon ami", "mon amie"], ok: "Je brief heeft een aanhef aan een vriend.", tip: "Begin met een aanhef, bijvoorbeeld « Mon cher Ibben, »." }
+        ] },
+      { icon: "🐪", name: "2. Rica, de Perzische reiziger", sub: "Hij kijkt alles met vreemde ogen", intro: "Laat me iets gewoons zien alsof ik het nooit eerder zag!",
+        checks: [
+          { t: "bevat", w: ["étrange", "bizarre", "étonn", "incroyable", "curieux", "curieuse", "drôle", "ridicule", "extraordinaire", "je m'étonne"], ok: "Je laat je verbazing zien — de vreemde blik werkt.", tip: "Laat je verbazing zien: « C'est très étrange… », « Je m'étonne que… »" },
+          { t: "veld", k: "observation", ok: "Je beschrijft een concrete observatie.", tip: "Beschrijf in het atelier één ding heel precies, zonder de gewone naam te gebruiken (bijv. de smartphone = « un petit miroir noir »)." }
+        ] },
+      { icon: "🧐", name: "3. De censor van de koning (1721)", sub: "Hij zoekt kritiek tussen de regels", intro: "Ik lees wat je níet hardop zegt…",
+        checks: [
+          { t: "bevat", w: ["pourtant", "mais", "ils croient", "ils pensent", "on dit", "ils disent", "comme si"], ok: "Je kritiek zit slim verpakt — dat is echte ironie.", tip: "Verpak je kritiek met ironie: « Ils ont mille amis, et pourtant ils sont seuls. »" }
+        ], vraag: "Zou de censor jouw brief verbieden? Welke zin is het scherpst?" },
+      { icon: "🧑‍🎓", name: "4. De lezer van nu", sub: "Een Franse scholier van jouw leeftijd", intro: "Herken ik mijn eigen wereld?",
+        checks: [
+          { t: "bevat", w: ["école", "téléphone", "écran", "réseaux", "internet", "smartphone", "miroir", "professeur", "train", "magasin", "vélo", "message", "vidéo", "jeu", "mode", "cantine", "voiture"], ok: "Je beschrijft iets uit de wereld van nu.", tip: "Kies iets uit jouw wereld: l'école, le téléphone, les réseaux sociaux…" },
+          { t: "bevat", w: ["lune", "2026", "2025", "de groningue", "d'amsterdam", "à paris", "je t'écrirai", "adieu"], ok: "Je sluit af zoals Montesquieu: met plaats en datum of een groet.", tip: "Sluit af met plaats en (Perzische) datum, bijv. « De Groningue, le 12 de la lune de Saphar, 2026. »" }
+        ] }
+    ],
+    extraTip: "Voeg nog één zin toe waarin je iets gewoons beschrijft zonder de gewone naam te gebruiken."
   },
   immersive: {
     ch1: { title: "Het kasteel van La Brède", subtitle: "Waar Montesquieu werd geboren · Hoofdstuk 1", emoji: "💡", pano: "img/foto/flat_labrede.jpg", flat: true, startX: 0.5, ambient: "study",
@@ -369,6 +397,67 @@ THEMA_PAKKETTEN.montesquieu = {
       ]
     },
     {
+      id: "mo3b", num: "3b", badge: "m3b", emoji: "☕", title: "Paris au temps des Lumières", subtitle: "Cafés, salons, theater — Parijs rond 1721",
+      goal: "Beleef het Parijs van de Verlichting: de cafés, de salons, het theater en de Académie. Ontdek waarom Montesquieu juist dáár zijn spot op richt.",
+      steps: [
+        { type: "narrative", title: "Au théâtre",
+          jean: ["In 1715 sterft Lodewijk XIV, de Zonnekoning. Parijs haalt opgelucht adem: na het strenge hof van Versailles komt er een tijd van <strong>cafés, salons, theater en nieuwe ideeën</strong>. Dat noemen we later <strong>de Verlichting</strong> (les Lumières).",
+                 "Ik, Rica, ga natuurlijk ook naar het theater. Maar wat ik daar zie… Lees mijn échte woorden uit lettre XXVIII:"],
+          readText: "<p class=\"read-label\">📜 <em>Montesquieu, Lettres persanes (1721), lettre XXVIII — Rica à ***</em></p><blockquote class=\"read-quote\">« Aux deux côtés, on voit, dans de petits réduits qu'on nomme loges, des hommes et des femmes qui jouent ensemble des scènes muettes, à peu près comme celles qui sont en usage dans notre Perse. […] Il y a en bas une troupe de gens debout, qui se moquent de ceux qui sont en haut sur le théâtre, et ces derniers rient à leur tour de ceux qui sont en bas. »</blockquote><p class=\"read-label\">🔑 <em>un réduit</em> = een hokje · <em>les loges</em> = de loges (kleine balkons) · <em>des scènes muettes</em> = stomme toneelstukjes, zonder woorden · <em>debout</em> = staand · <em>se moquent de</em> = lachen uit · <em>à leur tour</em> = op hun beurt</p>",
+          readTextSimple: "<blockquote class=\"read-quote\">Au théâtre, les gens dans les loges se font des signes.<br>En bas, les gens debout se moquent des acteurs.<br>Et les acteurs rient des gens d'en bas !</blockquote>",
+          check: [
+            { v: "Wat doen de mensen in de loges volgens Rica?", options: ["Zelf een stil toneelstukje spelen", "Aandachtig naar het stuk kijken", "Slapen"], correct: 0 },
+            { v: "Wat is hier de ‘vreemde blik’?", options: ["Rica ziet het publiek als het échte toneelstuk", "Rica begrijpt geen Frans", "Rica wil acteur worden"], correct: 0 }
+          ] },
+        { type: "verhaal", title: "Tijdreis — Café Procope, 1721", intro: "Parijs, voorjaar 1721. Jij bent een jonge ober in het Café Procope, het oudste café van de stad. Iedereen praat over een geheimzinnig nieuw boek…", start: "a", nodes: {
+          a: { place: "Rue des Fossés-Saint-Germain · Café Procope", img: "img/foto/mo_procope.jpg", cap: "Le Procope bestaat nog steeds (foto uit 2010). — Beeld: Jean-Marie Hullot · CC BY-SA 2.0 · Wikimedia Commons", text: "Het ruikt naar koffie en kaarsvet. Aan marmeren tafeltjes zitten schrijvers, acteurs van de Comédie-Française aan de overkant, en studenten. Jij brengt kopjes koffie — een nieuwe, dure drank uit het Oosten.", woorden: [["le café", "de koffie / het café"], ["la tasse", "het kopje"], ["le serveur", "de ober"]], choices: [{ label: "☕ Breng koffie naar de tafel bij het raam", goto: "b" }] },
+          b: { place: "Aan een tafeltje bij het raam", speaker: { name: "Een Parijse heer", img: "img/personages/mo_parisien.jpg" }, fr: "Vous avez lu ce petit livre ? Les Lettres persanes ! On dit qu'il vient d'Amsterdam.", nl: "Heeft u dat boekje gelezen? De Lettres persanes! Ze zeggen dat het uit Amsterdam komt.", text: "Het boek heeft geen naam van een schrijver. Het is in het buitenland gedrukt: in Frankrijk zou de censuur het misschien verbieden.", woorden: [["le livre", "het boek"], ["on dit", "men zegt"]], choices: [{ label: "« Waarom staat er geen naam op? »", goto: "c" }, { label: "« Waar gaat het over? »", goto: "c2" }] },
+          c2: { place: "Aan het tafeltje", speaker: { name: "Een Parijse heer", img: "img/personages/mo_parisien.jpg" }, fr: "Deux Persans à Paris ! Ils se moquent de nous, de la mode, du roi, du pape… C'est très drôle !", nl: "Twee Perzen in Parijs! Ze lachen ons uit: de mode, de koning, de paus… Heel grappig!", choices: [{ label: "« Waarom staat er geen naam op? »", goto: "c" }] },
+          c: { place: "Aan het tafeltje", speaker: { name: "Een filosoof", img: "img/personages/mo_filosoof.jpg" }, fr: "Parce que c'est dangereux, mon garçon. Critiquer le roi et l'Église, ça peut mener en prison.", nl: "Omdat het gevaarlijk is, jongen. Kritiek op de koning en de Kerk kan je in de gevangenis brengen.", text: "Hij fluistert: « Ze zeggen dat het een rechter uit Bordeaux is. Een zekere… Montesquieu. »",
+            vraag: { q: "Waarom gebruikt de schrijver twee Perzen als ‘schrijvers’ van de brieven?", options: ["Zo kan hij kritiek geven zonder dat het lijkt alsof hij het zelf zegt", "Omdat hij zelf uit Perzië komt", "Omdat Perzisch makkelijker is"], answer: 0, explain: "De vreemde blik is een slimme vermomming: de Perzen zeggen wat een Fransman niet hardop mocht zeggen.", goto: "d" } },
+          d: { place: "Het café, laat op de avond", text: "Aan een andere tafel ontstaat ruzie: zijn de oude Griekse schrijvers zoals Homerus beter dan de schrijvers van nu? Iedereen roept door elkaar. Jij glimlacht: precies zulke discussies beschrijft Montesquieu in zijn brief over de cafés (lettre XXXVI).", end: true } } },
+        { type: "tour", title: "Belevenis — Waar Parijs nadenkt (en kletst)", intro: "Bezoek de plekken waar in de 18e eeuw over ideeën werd gepraat. Klik op ▶ Volgende.",
+          rooms: [
+            { img: "img/foto/mo_procope.jpg", name: "1. Le café Procope (1686)", fr: "le café", text: "Het oudste café van Parijs. Koffie was nieuw en modieus. In het café lees je kranten, speel je schaak en praat je over boeken en politiek — iedereen mag binnenkomen die kan betalen.", fact: "Later kwamen hier Voltaire, Diderot en zelfs Benjamin Franklin. · Beeld: Jean-Marie Hullot · CC BY-SA 2.0 · Wikimedia Commons" },
+            { img: "img/foto/mo_salon.jpg", name: "2. Le salon", fr: "het salon", text: "In de salons nodigen rijke vrouwen (les salonnières) schrijvers, wetenschappers en edelen uit voor gesprekken. Montesquieu kwam vaak in het salon van Madame de Lambert.", fact: "Dit schilderij (1812) toont het salon van Madame Geoffrin in 1755. · Beeld: Anicet Charles Gabriel Lemonnier · Public domain · Wikimedia Commons" },
+            { img: "img/foto/mo_martin_p_92_93.jpg", name: "3. Le théâtre et la mode", fr: "het theater en de mode", text: "In het theater kijken mensen vooral naar elkaar: wie zit waar, wie draagt wat? Mode verandert razendsnel — Rica schrijft dat een vrouw die zes maanden weg was, terugkomt alsof ze dertig jaar weg is geweest.", fact: "Illustratie bij de Lettres persanes. · Beeld: Charles Martin · Public domain · Wikimedia Commons" },
+            { img: "img/academie.jpg", name: "4. L'Académie française", fr: "de Franse Academie", text: "Veertig leden bewaken de Franse taal en werken aan een woordenboek. Rica vindt het een vreemde « rechtbank » die niemand respecteert (lettre LXXIII).", fact: "In 1721 vergaderde de Académie in het Louvre; dit gebouw (het Institut de France) is haar huis sinds 1805." },
+            { img: "img/louis14.jpg", name: "5. Après Louis XIV", fr: "na Lodewijk XIV", text: "In 1715 sterft de Zonnekoning na 72 jaar regeren. Zijn achterkleinzoon is pas vijf, dus regeert een regent. Er komt meer vrijheid, maar ook chaos: in 1720 stort een systeem van papiergeld in en raken veel mensen alles kwijt.", fact: "Montesquieu spot in de brieven ook met dat papiergeld. · Beeld: Hyacinthe Rigaud (1701) · Public domain · Wikimedia Commons" }
+          ] },
+        { type: "fotospeur", title: "Fotospeurtocht — Le Pont-Neuf", intro: "Dit is de Pont-Neuf in Parijs, geschilderd in de 18e eeuw. Hier kwam iedereen samen: verkopers, toeschouwers, nieuwtjesjagers. Zoek minstens vijf dingen.",
+          img: "img/foto/mo_pontneuf.jpg", credit: "Nicolas-Jean-Baptiste Raguenet, De Pont-Neuf en de Samaritaine (18e eeuw) — Public domain · Wikimedia Commons", needed: 5,
+          spots: [
+            { id: "samaritaine", x: 14, y: 42, label: "La Samaritaine", fr: "la pompe à eau", text: "Een gebouw met een waterpomp en een grote klok. Het pompte water uit de Seine voor de paleizen van de koning." },
+            { id: "pont", x: 40, y: 68, label: "De Pont-Neuf", fr: "le pont", text: "De drukste plek van Parijs. Op de brug verkochten mensen boeken, liedjes en nieuwtjes. Rica zou hier ogen tekortkomen." },
+            { id: "statue", x: 58, y: 57, label: "Het ruiterstandbeeld van Hendrik IV", fr: "la statue du roi", text: "Een standbeeld van een populaire koning. Koningen lieten zich overal in brons of steen zien — macht moest je zíen." },
+            { id: "maisons", x: 42, y: 50, label: "De huizen van de Île de la Cité", fr: "les maisons", text: "Hoge huizen dicht op elkaar. Rica schrijft dat Parijs « een stad in de lucht » is: huizen op elkaar gestapeld (lettre XXIV)." },
+            { id: "bateaux", x: 82, y: 88, label: "Vrachtboten op de Seine", fr: "les bateaux", text: "Hout, wijn en graan kwamen per boot de stad in. De Seine was de snelweg van Parijs." },
+            { id: "promeneurs", x: 33, y: 89, label: "Wandelaars op de kade", fr: "les promeneurs", text: "Wandelen en gezien worden: dat deden de Parijzenaars graag. Kijk maar naar de lange jurken en de hoeden." },
+            { id: "seine", x: 70, y: 72, label: "De Seine", fr: "la Seine", text: "De rivier dwars door Parijs. Er was geen kraanwater: waterdragers verkochten water uit de Seine op straat." }
+          ] },
+        { type: "perspective", title: "Keuzepad — Wie ben jij in Parijs, 1721?", intro: "Iedereen beleeft de nieuwe vrijheid anders. Kies een persoon en kijk door zijn of haar ogen.",
+          options: [
+            { id: "nouvelliste", label: "📰 Een nieuwtjesjager", fr: "le nouvelliste", desc: "Je zit elke dag in de tuin van de Tuilerieën en weet álles: oorlogen, ruzies, roddels — of je doet alsof.",
+              questions: [{ q: "Waarom zou Montesquieu om jou lachen?", options: ["Je praat overal over zonder er echt iets van te weten", "Je bent heel verlegen", "Je leest nooit"], answer: 0, explain: "Net als de ‘man die alles wist’ (lettre LXXII): veel praten, weinig weten." }] },
+            { id: "salonniere", label: "👒 Een salonvrouw", fr: "la salonnière", desc: "Elke dinsdag ontvang je schrijvers en geleerden in je huis. Jij bepaalt wie er mag komen en waarover gepraat wordt.",
+              questions: [{ q: "Waarom waren salons zo belangrijk voor de Verlichting?", options: ["Er werden nieuwe ideeën besproken en schrijvers leerden elkaar kennen", "Er werd alleen gedanst", "De koning vergaderde er"], answer: 0, explain: "Salons waren netwerken van ideeën — en vrouwen speelden er een hoofdrol, terwijl ze aan de universiteit niet mochten studeren." }] },
+            { id: "drukker", label: "🖨️ Een drukker in Amsterdam", fr: "l'imprimeur", desc: "Je drukt boeken die in Frankrijk misschien verboden zouden worden — zoals de Lettres persanes.",
+              questions: [{ q: "Waarom werden veel Franse boeken in Nederland gedrukt?", options: ["Er was in de Republiek minder censuur", "Papier was er gratis", "Fransen konden niet drukken"], answer: 0, explain: "De Nederlandse Republiek was een vrijhaven voor boeken die elders verboden waren." }] }
+          ] },
+        { type: "quiz", title: "Leesopdracht — L'homme qui savait tout", intro: "Lees de oefentekst (naar lettre LXXII). Rica is op een avond in een Parijs gezelschap, zoals in een salon.", readFable: "oef_decisionnaire",
+          summaryNl: "Rica ontmoet op een avond een man die over alles een mening heeft. Hij beslist in een kwartier over moraal, geschiedenis en natuurkunde. Als Rica over Perzië begint, spreekt de man hem tegen op basis van reisboeken. Rica besluit te zwijgen.",
+          questions: [
+            { q: "Over welk type salonbezoeker lacht Montesquieu hier?", options: ["Iemand die over alles een mening heeft maar niet luistert", "Iemand die nooit iets zegt", "Een buitenlander"], answer: 0, explain: "« Je n'ai jamais vu quelqu'un qui doute aussi peu. »" },
+            { q: "Waarom is het grappig dat de man Rica tegenspreekt over Perzië?", options: ["Rica komt zelf uit Perzië; de man kent het alleen uit boeken", "De man is zelf een Pers", "Rica liegt"], answer: 0, explain: "De ‘vreemde blik’ draait om: de buitenstaander weet het beter dan de Parijzenaar." },
+            { q: "Hoe reageert Rica?", options: ["Hij zwijgt — en dat is zijn kritiek", "Hij gaat schreeuwen", "Hij geeft de man gelijk"], answer: 0, explain: "Ironie: door te zwijgen laat Rica zien hoe absurd de man is." }
+          ] },
+        { type: "match", title: "Woordenschat — Les Lumières", intro: "Koppel het Franse woord aan de Nederlandse vertaling.", leftLabel: "Français", rightLabel: "Nederlands",
+          pairs: [{ left: "les Lumières", right: "de Verlichting" }, { left: "le café", right: "het koffiehuis" }, { left: "le salon", right: "het salon" }, { left: "la censure", right: "de censuur" }, { left: "le nouvelliste", right: "de nieuwtjesjager" }, { left: "se moquer de", right: "spotten met" }] },
+        { type: "reflect", title: "Jouw blik — Waar praat jij over ideeën?", intro: "Koppel de cultuur van de Verlichting aan de brieven en aan jezelf. Gebruik minstens één Frans woord uit dit hoofdstuk.",
+          questions: ["In 1721 praatte men over ideeën in cafés en salons. Waar doen mensen dat nu (online, op school, thuis)? Wat is hetzelfde, wat is anders?", "Montesquieu liet zijn boek anoniem in Amsterdam drukken uit angst voor censuur. Bestaat er nu ook censuur? Geef een voorbeeld.", "Welke plek uit dit hoofdstuk (café, salon, theater, Pont-Neuf) zou jij met « vreemde ogen » beschrijven in je eigen lettre persane? Waarom?"] }
+      ]
+    },
+    {
       id: "mo4", num: 4, badge: "m4", emoji: "🎭", title: "La mode et les Troglodytes", subtitle: "Spot en een fabel",
       goal: "Lees Rica's spot over de mode en Usbeks fabel over de Troglodieten: wat maakt een samenleving goed?",
       steps: [
@@ -416,21 +505,40 @@ THEMA_PAKKETTEN.montesquieu = {
           readText: "<blockquote class=\"read-quote\">« Il y avait dans ce pays deux hommes bien singuliers : ils avaient de l'humanité ; ils connaissaient la justice ; ils aimaient la vertu […]. »</blockquote><p class=\"read-label\">🔑 <em>singulier</em> = bijzonder · <em>l'humanité</em> = de menselijkheid · <em>la vertu</em> = de deugd</p>",
           check: [{ v: "Wat hadden de twee mannen?", options: ["Menselijkheid, rechtvaardigheid en deugd", "Veel geld", "Een leger"], correct: 0 }] },
         {"type": "verhaal", "title": "Tijdreis — Het café en jouw brief", "intro": "Parijs, een koffiehuis vol filosofen en schrijvers. Hier word jij zelf een briefschrijver.", "start": "a", "nodes": {"a": {"place": "Parijs · Café Procope", "img": "img/foto/mo_procope.jpg", "cap": "Café Procope in Parijs, het oudste café van de stad (1686). — Beeld: Jean-Marie Hullot from France · CC BY-SA 2.0 · Wikimedia Commons", "text": "Het ruikt naar koffie, toen nog een modieuze nieuwigheid. Aan elk tafeltje wordt gediscussieerd, gelezen, geschreven.", "speaker": {"name": "Een jonge filosoof", "img": "img/personages/mo_filosoof.jpg"}, "fr": "Vous avez lu les « Lettres persanes » ? Tout Paris en parle !", "nl": "Heeft u de Lettres persanes gelezen? Heel Parijs praat erover!", "woorden": [["le café", "de koffie / het café"], ["lire", "lezen"]], "choices": [{"label": "« Oui ! C'est très drôle. »", "goto": "b"}, {"label": "« Non, c'est quoi ? »", "goto": "b2"}]}, "b2": {"place": "Café Procope", "speaker": {"name": "Een jonge filosoof", "img": "img/personages/mo_filosoof.jpg"}, "fr": "Deux Persans regardent Paris. Et nous découvrons que nous sommes ridicules !", "nl": "Twee Perzen kijken naar Parijs. En wij ontdekken dat wíj belachelijk zijn!", "choices": [{"label": "Verder ▶", "goto": "b"}]}, "b": {"place": "Café Procope", "speaker": {"name": "Een jonge filosoof", "img": "img/personages/mo_filosoof.jpg"}, "fr": "Le secret : regarder sa propre ville comme un étranger. Tout devient bizarre !", "nl": "Het geheim: naar je eigen stad kijken als een vreemdeling. Alles wordt raar!", "vraag": {"q": "Wat is de 'truc' van een lettre persane?", "options": ["Iets gewoons beschrijven alsof je het voor het eerst ziet", "Zo veel mogelijk moeilijke woorden gebruiken", "Alleen over Perzië schrijven"], "answer": 0, "explain": "De vreemde blik maakt het gewone zichtbaar — en kritiseerbaar.", "goto": "c"}}, "c": {"place": "Café Procope", "speaker": {"name": "Rica", "img": "img/personages/mo_rica.jpg"}, "fr": "À toi ! Imagine : tu es un Persan dans TON école. Qu'est-ce qui est étrange ?", "nl": "Jouw beurt! Stel je voor: jij bent een Pers in JOUW school. Wat is daar raar?", "choices": [{"label": "📱 Iedereen staart naar een klein scherm", "goto": "d"}, {"label": "🔔 Een bel en iedereen rent naar een ander lokaal", "goto": "d"}, {"label": "👟 Iedereen draagt dezelfde schoenen", "goto": "d"}]}, "d": {"place": "Café Procope", "speaker": {"name": "Rica", "img": "img/personages/mo_rica.jpg"}, "fr": "Parfait ! Commence ta lettre : « Cher Usbek… »", "nl": "Perfect! Begin je brief: « Beste Usbek… »", "text": "Rica schuift je een vel papier en een ganzenveer toe. Schrijf je brief in het brievenatelier.", "end": true}}},
+        { type: "narrative", title: "Voorbeeld — zo ziet een sterke lettre persane eruit",
+          jean: ["Eerst de hele taak: zo kan een lettre persane van nu eruitzien. Lees het voorbeeld en kijk waarom het werkt.", "Jij kiest zelf wat je met « vreemde ogen » bekijkt!"],
+          readText: "<p class=\"read-label\">✉️ <em>Voorbeeld-eindproduct (geschreven voor deze les)</em></p><blockquote class=\"read-quote\"><strong>Rica à son ami Ibben, à Smyrne.</strong><br>Mon cher Ibben,<br>Je suis aux Pays-Bas depuis un mois. Les gens ici sont très étranges. Partout — dans le train, dans la rue et même à table — ils regardent un petit miroir noir qu'ils tiennent dans la main. Ils ne se parlent presque pas, mais ils envoient des messages à des amis qui sont très loin. Ils ont parfois mille « amis », et pourtant ils sont seuls.<br>Le matin, les jeunes vont dans une grande maison qu'on appelle « l'école ». Quand une cloche sonne, ils courent tous vers la porte, comme des oiseaux libérés.<br>Je t'écrirai bientôt d'autres choses étonnantes.<br><em>De Groningue, le 12 de la lune de Saphar, 2026.</em></blockquote><p class=\"read-label\">✅ <strong>Waarom is dit goed?</strong><br>① Aanhef aan een vriend (<em>Mon cher Ibben</em>) en slot met plaats en « Perzische » datum · ② iets gewoons beschreven alsof je het nooit eerder zag (de smartphone = <em>un petit miroir noir</em>) · ③ kritiek met ironie (<em>mille « amis », et pourtant ils sont seuls</em>) · ④ een vergelijking (<em>comme des oiseaux libérés</em>) · ⑤ tegenwoordige tijd · ⑥ woorden van Montesquieu (<em>étrange, étonnant</em>).</p>",
+          check: [
+            { v: "Wat is « un petit miroir noir »?", options: ["De smartphone, beschreven met vreemde ogen", "Een echte spiegel", "Een schoolbord"], correct: 0 },
+            { v: "Waar zit de kritiek in deze brief?", options: ["Mensen hebben duizend ‘vrienden’ en zijn toch alleen", "De trein is te laat", "Smyrne is ver weg"], correct: 0 }
+          ] },
         { type: "atelierstap", title: "Ma lettre persane — schrijf je brief in het atelier",
           intro: "Open het brievenatelier en kijk met vreemde ogen naar jouw wereld: je school, je stad of sociale media. Schrijf je lettre persane in het Frans (minimaal 50 woorden). Kom daarna hier terug en lever in.", knop: "Inleveren in mijn portfolio ✒️" },
+        { type: "commission", title: "Le salon de Madame de Lambert — ontdek hoe jouw brief wordt gelezen" },
         { type: "peertip", title: "Tip voor een klasgenoot", intro: "Je hebt een lettre persane geschreven. Geef één tip aan een klasgenoot.", prompt: "Mijn tip voor een goede lettre persane:", placeholder: "Bijv: Beschrijf iets heel normaals alsof je het nog nooit hebt gezien…" },
+      ]
+    },
+    {
+      id: "mo6", num: 6, badge: "m6", emoji: "🏆", title: "Publication", subtitle: "Presenteer je brief en kijk terug",
+      goal: "Publiceer je lettre persane, kijk terug op wat je over Montesquieu en de Verlichting hebt geleerd en haal je certificaat.",
+      steps: [
+        { type: "narrative", title: "Le grand final",
+          jean: ["Mijn reis door Parijs zit erop. Wat heb ik geleerd? Dat « vreemd » afhangt van wie er kijkt.",
+                 "Mijn beroemdste zin gaat eigenlijk over jou én over de Parijzenaars. Lees hem nog één keer:"],
+          readText: "<p class=\"read-label\">📜 <em>Lettres persanes, lettre XXX</em></p><blockquote class=\"read-quote\">« Ah ! ah ! Monsieur est Persan ? c'est une chose bien extraordinaire ! Comment peut-on être Persan ? »</blockquote><p class=\"read-label\">🤔 De Parijzenaars vinden Rica vreemd. Maar in de brieven is het juist Parijs dat vreemd blijkt. Jouw brief doet hetzelfde met jouw wereld.</p>",
+          check: [{ v: "Wat is de ironie van « Comment peut-on être Persan ? »", options: ["De Parijzenaars vinden een ander vreemd, maar zijn zelf het vreemdst", "Rica is echt heel vreemd", "Het is een vraag over aardrijkskunde"], correct: 0 }] },
         { type: "product", title: "Publicatie — Kies & upload je eindproduct",
           uitleg: "Kies in welke vorm je je lettre persane presenteert en upload je eindproduct (of een foto/screenshot ervan).",
           opties: [{ id: "brief", emoji: "✉️", name: "Handgeschreven brief" }, { id: "post", emoji: "📱", name: "Social-mediapost van Rica" }, { id: "podcast", emoji: "🎙️", name: "Voorgelezen brief" }, { id: "video", emoji: "🎬", name: "Video" }] },
-        { type: "reflect", title: "Eindreflectie", intro: "Denk na en schrijf je antwoorden op.",
-          questions: ["Wat heb je geleerd over kritiek geven met humor?", "Hoe lees jij nu een moeilijke Franse tekst anders dan aan het begin? Welke strategie neem je mee?"] },
+        { type: "reflect", title: "Zelfevaluatie & eindreflectie", intro: "Kijk terug op je reis door de brieven én de cultuur van de Verlichting.",
+          questions: ["Welke eis van het eindproduct lukte het best (aanhef en slot, iets gewoons met vreemde ogen, kritiek met humor, ± 100 woorden)? Geef een voorbeeldzin uit je eigen brief.", "Wat heb je geleerd over kritiek geven met humor — en over cafés, salons en censuur in de tijd van Montesquieu?", "Hoe lees jij nu een moeilijke Franse tekst anders dan aan het begin? Welke strategie neem je mee?"] },
         { type: "certificate", title: "Je eindcertificaat" }
       ]
     }
   ],
   texts: [
     {
-      id: "persan", level: "B1", emoji: "👘", titleFr: "Comment peut-on être Persan ?", titleNl: "Hoe kan men nou Pers zijn?", auteur: "Montesquieu, Lettres persanes, Lettre XXX (Rica à Ibben)",
+      id: "persan", img: "img/foto/mo_martin_p_92_93.jpg", imgCredit: "Charles Martin, illustratie bij de Lettres persanes · Public domain", level: "B1", emoji: "👘", titleFr: "Comment peut-on être Persan ?", titleNl: "Hoe kan men nou Pers zijn?", auteur: "Montesquieu, Lettres persanes, Lettre XXX (Rica à Ibben)",
       predict: { scenario: "Rica komt aan in Parijs, in zijn Perzische kleren. De Parijzenaars hebben nog nooit een Pers gezien.", v: "Hoe denk je dat de Parijzenaars reageren? En wat gebeurt er als Rica Franse kleren aantrekt?" },
       lines: [
         { fr: "Les habitants de Paris sont d'une curiosité qui va jusqu'à l'extravagance.", w: [["les habitants", "de inwoners"], ["la curiosité", "de nieuwsgierigheid"], ["l'extravagance", "het buitensporige"]] },
@@ -458,7 +566,7 @@ THEMA_PAKKETTEN.montesquieu = {
       challenge: [{ q: "Wie wordt hier eigenlijk bespot: Rica of de Parijzenaars?", options: ["De Parijzenaars", "Rica", "Niemand"], answer: 0, explain: "De satire is gericht op de oppervlakkige nieuwsgierigheid van Parijs." }]
     },
     {
-      id: "paris", level: "A2", emoji: "🏙️", titleFr: "Une ville bâtie en l'air", titleNl: "Een stad in de lucht", auteur: "Montesquieu, Lettres persanes, Lettre XXIV (Rica à Ibben)",
+      id: "paris", img: "img/foto/mo_pontneuf.jpg", imgCredit: "N.-J.-B. Raguenet, de Pont-Neuf (18e eeuw) · Public domain", level: "A2", emoji: "🏙️", titleFr: "Une ville bâtie en l'air", titleNl: "Een stad in de lucht", auteur: "Montesquieu, Lettres persanes, Lettre XXIV (Rica à Ibben)",
       predict: { scenario: "Rica is net een maand in Parijs. Hij schrijft zijn vriend in Perzië hoe de stad eruitziet.", v: "Wat zou een bezoeker uit Ispahan het eerste opvallen aan Parijs?" },
       lines: [
         { fr: "Nous sommes à Paris depuis un mois, et nous avons toujours été dans un mouvement continuel.", w: [["depuis un mois", "sinds een maand"], ["le mouvement continuel", "voortdurende beweging"]] },
@@ -485,7 +593,7 @@ THEMA_PAKKETTEN.montesquieu = {
       challenge: [{ q: "Waarom noemt Rica het lichaam van de Fransen « leur machine »?", options: ["Om grappig te overdrijven: ze bewegen als machines", "Omdat ze robots zijn", "Omdat ze in machines rijden"], answer: 0, explain: "Rica kijkt als een buitenstaander — dat maakt alles een beetje vreemd en komisch." }]
     },
     {
-      id: "magicien", level: "B1", emoji: "🎩", titleFr: "Le roi magicien", titleNl: "De koning-tovenaar", auteur: "Montesquieu, Lettres persanes, Lettre XXIV (Rica à Ibben)",
+      id: "magicien", img: "img/louis14.jpg", imgCredit: "Hyacinthe Rigaud, Lodewijk XIV (1701) · Public domain", level: "B1", emoji: "🎩", titleFr: "Le roi magicien", titleNl: "De koning-tovenaar", auteur: "Montesquieu, Lettres persanes, Lettre XXIV (Rica à Ibben)",
       predict: { scenario: "Rica beschrijft de koning van Frankrijk (Lodewijk XIV) en de paus. Maar hij doet dat op een heel vreemde manier: als « tovenaars ».", v: "Waarom zou Rica de koning een tovenaar noemen? Is dat een compliment?" },
       lines: [
         { fr: "Le roi de France est le plus puissant prince de l'Europe.", w: [["le plus puissant", "de machtigste"], ["le prince", "de vorst"]] },
@@ -511,7 +619,7 @@ THEMA_PAKKETTEN.montesquieu = {
       challenge: [{ q: "Waarom kon Montesquieu dit niet gewoon rechtstreeks schrijven?", options: ["Kritiek op koning en paus werd gecensureerd en kon gevaarlijk zijn", "Hij mocht niet schrijven", "Hij vond de koning aardig"], answer: 0, explain: "Daarom verscheen het boek zonder zijn naam, en spreekt een « Pers »." }]
     },
     {
-      id: "mode", level: "B1", emoji: "👗", titleFr: "Les caprices de la mode", titleNl: "De grillen van de mode", auteur: "Montesquieu, Lettres persanes, Lettre XCIX (Rica à Rhédi)",
+      id: "mode", img: "img/foto/mo_martin_page_de_garde.jpg", imgCredit: "Charles Martin, illustratie bij de Lettres persanes · Public domain", level: "B1", emoji: "👗", titleFr: "Les caprices de la mode", titleNl: "De grillen van de mode", auteur: "Montesquieu, Lettres persanes, Lettre XCIX (Rica à Rhédi)",
       predict: { scenario: "Rica kijkt naar de kleding en kapsels van de Parijzenaars. Elk seizoen is alles weer anders.", v: "Wat zou Rica vinden van hoe snel de mode verandert? Herken je dat?" },
       lines: [
         { fr: "Je trouve les caprices de la mode, chez les Français, étonnants.", w: [["les caprices", "de grillen"], ["étonnant", "verbazingwekkend"]] },
@@ -540,7 +648,7 @@ THEMA_PAKKETTEN.montesquieu = {
       challenge: [{ q: "Welk woord gebruikt Rica grappig voor een kapsel dat weer laag wordt?", options: ["« une révolution »", "« une mode »", "« un caprice »"], answer: 0, explain: "Een « revolutie » — alsof een kapsel een staatsgreep is!" }]
     },
     {
-      id: "troglodytes", level: "A2", emoji: "🏜️", titleFr: "Les Troglodytes", titleNl: "De Troglodieten", auteur: "Montesquieu, Lettres persanes, Lettre XI (Usbek à Mirza)",
+      id: "troglodytes", img: "img/paysans.jpg", imgCredit: "Louis Le Nain, Boerenfamilie (ca. 1642) · Public domain", level: "A2", emoji: "🏜️", titleFr: "Les Troglodytes", titleNl: "De Troglodieten", auteur: "Montesquieu, Lettres persanes, Lettre XI (Usbek à Mirza)",
       predict: { scenario: "Usbeks vriend vraagt: wat maakt mensen gelukkig — plezier, of deugd (goed doen)? Usbek antwoordt met een verhaal over een klein volk in Arabië.", v: "Wat denk je: wat gebeurt er met een volk waar iedereen alleen aan zichzelf denkt?" },
       lines: [
         { fr: "Il y avait en Arabie un petit peuple, appelé Troglodyte,", w: [["il y avait", "er was eens"], ["le peuple", "het volk"], ["appelé", "genaamd"]] },
@@ -563,7 +671,7 @@ THEMA_PAKKETTEN.montesquieu = {
       challenge: [{ q: "Wat is het verschil tussen deze fabel en de fabels van La Fontaine?", options: ["Hier zijn het mensen, geen dieren — maar het is ook een verhaal met een les", "Er is geen verschil", "Deze fabel is in versvorm"], answer: 0, explain: "Usbek gebruikt het genre van de fabel om een filosofische vraag te beantwoorden." }]
     },
     {
-      id: "vertueux", level: "B1", emoji: "🌟", titleFr: "Les Troglodytes vertueux", titleNl: "De deugdzame Troglodieten", auteur: "Montesquieu, Lettres persanes, Lettre XII (Usbek au même)",
+      id: "vertueux", img: "img/personages/mo_wijnboer.jpg", imgCredit: "De verliefde wijngaardenier (Rijksmuseum) · Public domain", level: "B1", emoji: "🌟", titleFr: "Les Troglodytes vertueux", titleNl: "De deugdzame Troglodieten", auteur: "Montesquieu, Lettres persanes, Lettre XII (Usbek au même)",
       predict: { scenario: "Bijna alle Troglodieten zijn ten onder gegaan door hun egoïsme. Maar twee mannen hebben het overleefd. Zij zijn anders…", v: "Wat denk je dat deze twee mannen anders doen? Lukt het hen een nieuw, beter volk te stichten?" },
       lines: [
         { fr: "Il y avait dans ce pays deux hommes bien singuliers : ils avaient de l'humanité ; ils connaissaient la justice ; ils aimaient la vertu […].", w: [["bien singuliers", "heel bijzonder"], ["l'humanité", "de menselijkheid"], ["la justice", "de rechtvaardigheid"], ["la vertu", "de deugd"]] },

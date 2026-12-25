@@ -76,13 +76,15 @@ window.INTRO_STANDAARD = {
       titel: "Voorbeeld: « Ma madeleine à moi »",
       tekst: "Ma madeleine à moi : l'odeur des crêpes\n\nHier, je suis entré dans la cuisine. Ma mère faisait des crêpes. Tout à coup, j'ai senti l'odeur du beurre chaud… et je n'étais plus dans la cuisine ! J'avais huit ans, j'étais chez ma grand-mère, à la campagne. Il pleuvait. Ma grand-mère chantait une vieille chanson, et mon frère et moi, nous mangions des crêpes au sucre près de la fenêtre. Je me sentais heureux et en sécurité.\n\nJ'avais oublié ce souvenir, mais une simple odeur l'a réveillé. Comme Marcel avec sa madeleine !",
       link: "",
-      uitleg: "Dit is een voorbeeld. Jouw herinnering is anders — kies iets wat jij écht hebt meegemaakt."
+      uitleg: "Waarom is dit goed? Het begint bij een zintuig (de geur van boter) · « tout à coup » springt naar vroeger · plek en mensen · een gevoel · passé composé voor nu, imparfait voor de herinnering. Dit is een voorbeeld: jouw herinnering is anders — kies iets wat jij écht hebt meegemaakt."
     },
     route: {
       pr1: "Je leert wie Marcel Proust was en waar zijn grote roman over gaat.",
       pr2: "Je ontdekt de plekken en mensen uit zijn herinneringen — zo leer je een plek en personen beschrijven.",
+      pr2b: "Je beleeft het Parijs van de Belle Époque — salons, boulevards, nieuwe techniek — en ziet hoe Proust die wereld met humor beschrijft.",
       pr3: "Je leest het madeleine-fragment en leert hoe een zintuig een herinnering wakker maakt: het hart van je eigen tekst.",
-      pr4: "Je schrijft je eigen madeleine-moment, stap voor stap in het Atelier.",
+      pr3b: "Je leest als een schrijver: je ontdekt de gereedschappen van Proust (zintuig, vergelijking, gevoel) die jij straks zelf gebruikt.",
+      pr4: "Je bekijkt een voorbeeld, schrijft je eigen madeleine-moment in het Atelier en krijgt feedback van het leescomité.",
       pr5: "Je presenteert je herinnering en kijkt terug op wat je hebt geleerd."
     },
     app: [
@@ -108,14 +110,16 @@ window.INTRO_STANDAARD = {
       titel: "Voorbeeld: een pagina uit een « carnet de voyage »",
       tekst: "Le 9 octobre 1872 — Suez\n\nCher carnet,\nCe matin, notre bateau, le Mongolia, est arrivé à Suez. Il fait très chaud ! Monsieur Fogg reste calme, comme toujours : il ne regarde même pas la ville. Passepartout et moi, nous descendons du bateau pour acheter des chemises et des chaussettes.\nAu port, un homme bizarre nous pose beaucoup de questions sur Monsieur Fogg. Il s'appelle Fix. Pourquoi est-il si curieux ? Je n'aime pas ça.\nCe soir, nous partons pour Bombay. Le voyage est encore très long… J'espère que nous ne serons pas en retard !",
       link: "",
-      uitleg: "Dit is een voorbeeld. Jij kiest zelf een andere plek, een ander vervoermiddel en een ander probleem."
+      uitleg: "Waarom is dit goed? Datum en plaats bovenaan · een echt detail uit 1872 (de boot, Suez) · een probleem (de vreemde man Fix) · een gevoel · een slot dat vooruitkijkt. Dit is een voorbeeld: jij kiest zelf een andere plek, een ander vervoermiddel en een ander probleem."
     },
     route: {
       ve1: "Je leert wie Jules Verne was en hoe reizen in de 19e eeuw ging.",
       ve2: "Je ontdekt hoe het avontuur begint: de weddenschap — de reden van jouw reis.",
+      ve2b: "Je beleeft de wereld van 1872 — stoomschepen, het Suezkanaal, de telegraaf — en verzamelt echte details voor je dagboek.",
       ve3: "Je volgt de route en leert de woorden voor vervoer, landen en tijd die je in je dagboek gebruikt.",
       ve4: "Je ziet hoe het verhaal afloopt en hoe Verne spanning maakt — handig voor het probleem in jouw dagboek.",
-      ve5: "Je schrijft je dagboekpagina, stap voor stap in het Reisatelier, en presenteert hem."
+      ve5: "Je bekijkt een voorbeeld, leert van Verne hoe je een scène opbouwt en schrijft je dagboekpagina in het Reisatelier. De redactie geeft je feedback.",
+      ve6: "Je publiceert je reisdagboek, kijkt terug en haalt je certificaat."
     },
     app: [
       "Open de Leerreis: daar staan alle etappes. Werk ze in volgorde af.",
@@ -140,14 +144,16 @@ window.INTRO_STANDAARD = {
       titel: "Voorbeeld: een « lettre persane » van nu",
       tekst: "Rica à son ami Ibben, à Smyrne.\n\nMon cher Ibben,\nJe suis aux Pays-Bas depuis un mois. Les gens ici sont très étranges. Partout — dans le train, dans la rue et même à table — ils regardent un petit miroir noir qu'ils tiennent dans la main. Ils ne se parlent presque pas, mais ils envoient des messages à des amis qui sont très loin. Ils ont parfois mille « amis », et pourtant ils sont seuls.\nLe matin, les jeunes vont dans une grande maison qu'on appelle « l'école ». Quand une cloche sonne, ils courent tous vers la porte, comme des oiseaux libérés.\nJe t'écrirai bientôt d'autres choses étonnantes.\n\nDe Groningue, le 12 de la lune de Saphar, 2026.",
       link: "",
-      uitleg: "Dit is een voorbeeld. Jij kiest zelf wat je met « vreemde ogen » bekijkt."
+      uitleg: "Waarom is dit goed? Aanhef en slot met plaats en datum · iets gewoons met vreemde ogen (de smartphone = « un petit miroir noir ») · kritiek met ironie (« mille amis, et pourtant ils sont seuls ») · een vergelijking met « comme ». Dit is een voorbeeld: jij kiest zelf wat je met « vreemde ogen » bekijkt."
     },
     route: {
       mo1: "Je leert wie Montesquieu was en waarom hij zijn kritiek in brieven van Perzen verstopte.",
       mo2: "Je leest de beroemdste brief en ziet hoe een buitenstaander de Parijzenaars bekijkt — precies wat jij straks doet.",
       mo3: "Je ontdekt hoe Rica met humor en ironie kritiek geeft: de toon van jouw brief.",
+      mo3b: "Je beleeft het Parijs van de Verlichting — cafés, salons, theater, censuur — en leest de brieven die daarover gaan.",
       mo4: "Je leest over mode en de Troglodieten en verzamelt ideeën: wat is er vreemd aan onze samenleving?",
-      mo5: "Je schrijft je eigen lettre persane, stap voor stap in het Brievenatelier."
+      mo5: "Je bekijkt een voorbeeld, schrijft je eigen lettre persane in het Brievenatelier en krijgt feedback in het salon van Madame de Lambert.",
+      mo6: "Je publiceert je brief, kijkt terug en haalt je certificaat."
     },
     app: [
       "Open de Leerreis: daar staan alle hoofdstukken. Werk ze in volgorde af.",

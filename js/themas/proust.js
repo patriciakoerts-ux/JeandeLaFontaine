@@ -11,7 +11,7 @@ THEMA_PAKKETTEN.proust = {
   naam: "Marcel Proust — op zoek naar de madeleine",
   kort: "Proust",
   emoji: "🧁",
-  niveau: "havo 3–4 (A2–B1)",
+  niveau: "havo 3–4 (A1–B1)",
   beschrijving: "Een ontdekkingstocht door Combray met de échte zinnen van Proust: het slapengaan, de toverlantaarn, tante Léonie, de aubépines en natuurlijk de madeleine. Eindopdracht: je eigen « madeleine-moment » in het Frans.",
   features: { atelier: true, banque: true, groeipad: true, immersive: true },
   auteur: { naam: "Marcel Proust (1871–1922)", img: "img/personages/auteur_proust.jpg" },
@@ -19,7 +19,9 @@ THEMA_PAKKETTEN.proust = {
   badges: {
     p1: { name: "Bezoeker van Marcel", icon: "🎩" },
     p2: { name: "Wandelaar van Combray", icon: "⛪" },
+    p2b: { name: "Flaneur van de Belle Époque", icon: "🗼" },
     p3: { name: "Speurder naar de madeleine", icon: "🧁" },
+    p3b: { name: "Lezer als een schrijver", icon: "🔍" },
     p4: { name: "Herinneringsschrijver", icon: "✒️" },
     p5: { name: "Meester van de tijd", icon: "⏳" }
   },
@@ -36,7 +38,7 @@ THEMA_PAKKETTEN.proust = {
     klascodeTitel: "À la recherche de la madeleine",
     kaartIntro: "Volg het spoor van Marcel naar Combray en naar de madeleine. Voltooi elk hoofdstuk om het volgende te ontgrendelen.",
     tekstenKop: "📚 Fragmenten uit « Du côté de chez Swann »",
-    tekstenIntro: "Échte zinnen van Proust, met woordhulp. Te moeilijk? Elk fragment heeft een makkelijkere versie. Kies je niveau: 🟢 A1, 🟡 A2 of 🔴 B1.",
+    tekstenIntro: "Échte zinnen van Proust, met woordhulp. Te moeilijk? Elk fragment heeft een makkelijkere versie. Begin je net? Kies dan een ✏️ oefentekst: een vereenvoudigd stuk uit de roman (A1/A2). Kies je niveau: 🟢 A1, 🟡 A2 of 🔴 B1.",
     tekstKaart: "📖 Het fragment (origineel, met Franse woordhulp)",
     quizKop: "❓ Begrijp je het fragment?",
     moraalKop: "💡 Wat is de kern?",
@@ -178,6 +180,33 @@ THEMA_PAKKETTEN.proust = {
     voorbeeld: "<p><strong>L'odeur de la crème solaire</strong><br>Aujourd'hui, je sens l'odeur de la crème solaire. Tout à coup, je suis très heureux, sans savoir pourquoi. Puis le souvenir arrive : c'est l'été, j'ai huit ans, je suis à la plage avec mon grand-père. Il fait chaud et nous mangeons une glace. C'est comme ma madeleine à moi.</p>",
     checklist: ["Ik noem een zintuig (geur, smaak of geluid)", "Ik beschrijf een gevoel (je suis heureux / triste / …)", "Ik vertel waar, wanneer en met wie de herinnering is", "Ik heb mijn tekst nog één keer overgelezen"],
     minWords: 40
+  },
+  commissie: {
+    icoon: "📚", tekstNaam: "Jouw madeleine-moment",
+    intro: ["Welkom bij het <strong>leescomité</strong>. In 1912 werd het manuscript van Proust door een uitgeverij nog afgewezen — nu lezen vier lezers jouw herinnering met de grootste aandacht. Je bent een <strong>schrijver die feedback krijgt</strong>.", "Zo ontdek je wat al sterk is en wat je nog beter kunt maken. De pen blijft van jou!"],
+    reviewers: [
+      { icon: "📖", name: "1. André Gide, lezer bij de NRF (1912)", sub: "Hij wees het boek van Proust eerst af — en kreeg daar spijt van", intro: "Deze keer lees ik héél goed…",
+        checks: [
+          { t: "woorden", n: 40, ok: "Je tekst is lang genoeg om je herinnering echt te laten voelen.", tip: "Schrijf minstens 40 woorden: neem de tijd voor je herinnering, zoals Proust." },
+          { t: "bevat", w: ["comme"], ok: "Je gebruikt een vergelijking met « comme » — echt Proust!", tip: "Voeg een vergelijking toe met « comme », bijv. « la maison était chaude comme un nid »." }
+        ] },
+      { icon: "🍲", name: "2. Françoise, de keukenmeid uit Combray", sub: "Zij ruikt en proeft alles", intro: "Ik wil het kunnen ruiken en proeven!",
+        checks: [
+          { t: "bevat", w: ["odeur", "goût", "senti", "sent ", "sentir", "entendu", "bruit", "son ", "musique", "chanson", "couleur", "doux", "douce", "chaud", "froid", "parfum", "saveur", "goûté"], ok: "Je begint bij een zintuig: een geur, smaak, geluid of gevoel.", tip: "Begin bij een zintuig: « l'odeur de… », « le goût de… », « le bruit de… »." },
+          { t: "veld", k: "lieu", ok: "Je kiest een duidelijke plek voor je herinnering.", tip: "Kies in het atelier een plek: waar was je toen?" }
+        ] },
+      { icon: "🛏️", name: "3. Tante Léonie, die vanuit haar raam alles ziet", sub: "Zij wil weten wíe er was en wat er gebeurde", intro: "Wie was erbij? En wat zag je precies?",
+        checks: [
+          { t: "bevat", w: ["mère", "père", "grand-mère", "grand-père", "frère", "sœur", "ami", "amie", "tante", "oncle", "cousin", "cousine", "famille", "maman", "papa", "mamie", "papi"], ok: "Er zijn mensen in je herinnering.", tip: "Noem de mensen uit je herinnering: ma grand-mère, mon ami…" },
+          { t: "bevat", w: ["tout à coup", "soudain", "je me souviens", "souvenir", "j'avais", "quand j'étais", "autrefois", "avant"], ok: "Je laat goed zien dat je terugspringt naar vroeger.", tip: "Laat de sprong naar vroeger zien: « Tout à coup… », « Je me souviens… », « J'avais huit ans… »." }
+        ] },
+      { icon: "🧑‍🎓", name: "4. De lezer van nu", sub: "Een Franse scholier van jouw leeftijd", intro: "Voel ik wat jij voelde?",
+        checks: [
+          { t: "bevat", w: ["heureux", "heureuse", "triste", "content", "contente", "peur", "nostalg", "sécurité", "calme", "joie", "ému", "émue", "seul", "seule", "fier", "fière"], ok: "Je schrijft welk gevoel de herinnering geeft.", tip: "Schrijf welk gevoel de herinnering geeft: « Je me sentais heureux / triste / en sécurité… »." },
+          { t: "bevat", w: ["étais", "était", "avais", "avait", "faisait", "pleuvait", "mangions", "jouais", "jouait"], ok: "Je gebruikt het imparfait voor de achtergrond van je herinnering.", tip: "Gebruik het imparfait voor de herinnering: « il faisait beau », « j'étais », « nous jouions »…" }
+        ], vraag: "Wat is het kleinste detail in jouw tekst? Proust zou er nog één aan toevoegen — welk?" }
+    ],
+    extraTip: "Voeg één heel klein detail toe dat alleen jij kent: een kleur, een geluid, een woord dat iemand zei."
   },
   immersive: {
     ch1: { title: "De kamer van Marcel", subtitle: "Zijn echte bed en kamerscherm · Musée Carnavalet · Hoofdstuk 1", emoji: "🎩", pano: "img/foto/flat_proustkamer.jpg", flat: true, startX: 0.4, ambient: "study",
@@ -352,6 +381,67 @@ THEMA_PAKKETTEN.proust = {
       ]
     },
     {
+      id: "pr2b", num: "2b", badge: "p2b", emoji: "🗼", title: "Paris, la Belle Époque", subtitle: "Salons, boulevards en nieuwe uitvindingen — rond 1900",
+      goal: "Beleef het Parijs van Proust rond 1900: de salons, de grote boulevards, de nieuwe techniek — en ontdek hoe die wereld in zijn roman terechtkomt.",
+      steps: [
+        { type: "narrative", title: "Le petit clan des Verdurin",
+          jean: ["Ik groeide op in <strong>Parijs</strong>, niet in Combray. Combray was voor de vakanties. In Parijs leefde ik in een wereld van <strong>salons</strong>: deftige avonden waar rijke mensen samenkwamen om te praten, muziek te luisteren en elkaar te bekijken.",
+                 "In mijn roman lach ik om zo'n salon: dat van <strong>Madame Verdurin</strong>. Lees hoe het tweede deel van <em>Du côté de chez Swann</em> begint:"],
+          readText: "<p class=\"read-label\">📜 <em>Du côté de chez Swann (1913), « Un amour de Swann » — de eerste zin</em></p><blockquote class=\"read-quote\">« Pour faire partie du « petit noyau », du « petit groupe », du « petit clan » des Verdurin, une condition était suffisante mais elle était nécessaire : il fallait adhérer tacitement à un Credo […]. »</blockquote><p class=\"read-label\">🔑 <em>faire partie de</em> = horen bij · <em>le petit clan</em> = het kleine groepje · <em>suffisante / nécessaire</em> = genoeg / nodig · <em>adhérer tacitement</em> = stilzwijgend instemmen · <em>un Credo</em> = een geloofsbelijdenis</p>",
+          readTextSimple: "<blockquote class=\"read-quote\">Les Verdurin ont un petit groupe d'amis.<br>Pour être dans ce groupe, il y a une règle :<br>il faut penser comme Madame Verdurin !</blockquote>",
+          check: [
+            { v: "Wat moet je doen om bij het « petit clan » te horen?", options: ["Hetzelfde denken als de Verdurins", "Veel geld betalen", "Piano spelen"], correct: 0 },
+            { v: "Waarom gebruikt Proust het woord « Credo » (geloofsbelijdenis)?", options: ["Hij lacht om de groep: het lijkt wel een geloof", "De Verdurins zijn priesters", "Het is een Latijnse les"], correct: 0 }
+          ] },
+        { type: "verhaal", title: "Tijdreis — Een avond in het salon, Parijs 1905", intro: "Parijs, 1905. Jij bent een jonge pianist die vanavond voor het eerst mag spelen in het salon van Madame Verdurin. Charles Swann komt ook…", start: "a", nodes: {
+          a: { place: "Een boulevard in Parijs, 's avonds", img: "img/foto/pr_haussmann.jpg", cap: "Grote warenhuizen aan de boulevard Haussmann, Parijs, april 1914. — Beeld: Agence Rol · Public domain · Gallica (BnF)", text: "De boulevards zijn breed en vol licht. Er rijden paardenkoetsen — en al een paar automobielen die toeteren. Jij loopt met je bladmuziek onder de arm naar het huis van de Verdurins.", woorden: [["le boulevard", "de brede laan"], ["l'automobile", "de auto"], ["la partition", "de bladmuziek"]], choices: [{ label: "🔔 Bel aan", goto: "b" }] },
+          b: { place: "Het salon van Madame Verdurin", speaker: { name: "Madame Verdurin", emoji: "👒" }, fr: "Ah, notre petit pianiste ! Entrez, entrez ! Ici, nous sommes entre amis : le petit clan !", nl: "Ah, ons pianistje! Kom binnen! Hier zijn we onder vrienden: het kleine clubje!", text: "Kroonluchters, fluwelen stoelen, bloemen. Iedereen lacht hard om elke grap van Madame Verdurin — ook als hij niet grappig is.", woorden: [["le salon", "de salon, ontvangstkamer"], ["entre amis", "onder vrienden"]], choices: [{ label: "🎹 Ga achter de piano zitten", goto: "c" }, { label: "👀 Kijk eerst rond", goto: "c2" }] },
+          c2: { place: "Het salon", text: "Je ziet een elegante heer, een beetje apart van de rest. « C'est Monsieur Swann », fluistert iemand. « Il connaît des princes et des duchesses ! » Madame Verdurin kijkt jaloers.", choices: [{ label: "🎹 Nu spelen", goto: "c" }] },
+          c: { place: "Bij de piano", speaker: { name: "Charles Swann", img: "img/personages/pr_swann.jpg" }, fr: "Cette petite phrase… je la connais ! Elle est si belle.", nl: "Dat kleine melodietje… dat ken ik! Het is zo mooi.", text: "Je speelt een sonate. Bij één kort melodietje sluit Swann zijn ogen. Proust noemt het in de roman « la petite phrase » van de componist Vinteuil.",
+            vraag: { q: "Waarom is dit salon een goed voorbeeld van de Belle Époque?", options: ["Rijke Parijzenaars ontmoeten elkaar om te praten, muziek te luisteren en gezien te worden", "Arbeiders vergaderen er over hun loon", "Het is een school voor pianisten"], answer: 0, explain: "Salons waren het sociale centrum van de rijke burgerij en adel in Parijs rond 1900.", goto: "d" } },
+          d: { place: "Buiten, laat in de nacht", text: "Om twee uur 's nachts loop je naar huis. In de verte rijdt de laatste tram. Je denkt aan Swann en aan de « petite phrase ». Later lees je dat Proust zelf ook zo'n salonbezoeker was — en dat hij alles wat hij zag in zijn boek stopte.", end: true } } },
+        { type: "tour", title: "Belevenis — In het Parijs van Marcel", intro: "Wandel door het Parijs van rond 1900. Klik op ▶ Volgende.",
+          rooms: [
+            { img: "img/foto/pr_haussmann.jpg", name: "1. Le boulevard Haussmann", fr: "de boulevard Haussmann", text: "Prefect Haussmann liet Parijs ombouwen met brede boulevards en hoge, chique gebouwen. Proust woonde van 1907 tot 1919 op nummer 102 van deze boulevard — vlak bij de grote warenhuizen.", fact: "Hier schreef hij een groot deel van zijn roman. · Beeld: Agence Rol (1914) · Public domain · Gallica (BnF)" },
+            { img: "img/foto/pr_kamer.jpg", name: "2. La chambre de liège", fr: "de kamer met kurk", text: "Proust was vaak ziek (astma) en had last van geluid. Hij liet de muren van zijn slaapkamer bekleden met kurk en schreef 's nachts in bed. Zijn echte bed staat nu in het museum Carnavalet in Parijs.", fact: "Hij sliep overdag en werkte 's nachts. · Beeld: Adoc · CC BY-SA 4.0 · Wikimedia Commons" },
+            { img: "img/personages/pr_swann.jpg", name: "3. Les bourgeois dans la rue", fr: "de burgers op straat", text: "Hoge hoeden, paraplu's, lange jassen: de rijke burgerij (la bourgeoisie) laat zich graag zien op de boulevards. Dit schilderij van Caillebotte is uit 1877 — Marcel was toen zes jaar.", fact: "In de roman lijkt Swann op zo'n elegante heer. · Beeld: Gustave Caillebotte · Public domain · Wikimedia Commons" },
+            { img: "img/personages/pr_papa.jpg", name: "4. La gare Saint-Lazare", fr: "het station", text: "Treinen brengen de Parijzenaars naar de zee en naar het platteland. In de roman droomt Marcel van de trein van 1 uur 22 naar Balbec, een badplaats aan zee.", fact: "Caillebotte schilderde de brug bij het station Saint-Lazare. · Beeld: Gustave Caillebotte · Public domain · Wikimedia Commons" },
+            { img: "img/personages/pr_celeste.jpg", name: "5. Le journal et le théâtrophone", fr: "de krant en de « theatertelefoon »", text: "Proust schreef artikelen voor de krant Le Figaro. Thuis had hij een théâtrophone: via de telefoonlijn kon hij vanuit bed live naar de opera luisteren — een soort streaming in 1911!", fact: "In 1900 ging ook de eerste metrolijn van Parijs open. · Beeld: Pierre-Auguste Renoir · Public domain · Wikimedia Commons" }
+          ] },
+        { type: "fotospeur", title: "Fotospeurtocht — De boulevard Haussmann in 1914", intro: "Deze foto is gemaakt in april 1914, een paar maanden nadat Proust zijn boek publiceerde — een paar honderd meter van zijn huis. Zoek minstens vijf dingen uit de Belle Époque.",
+          img: "img/foto/pr_haussmann.jpg", credit: "Agence Rol, boulevard Haussmann (1914) — Public domain · Gallica (BnF)", needed: 5,
+          spots: [
+            { id: "magasin", x: 31, y: 62, label: "Het warenhuis Galeries Lafayette", fr: "le grand magasin", text: "Grote warenhuizen waren nieuw: alles onder één dak, met vaste prijzen. De rijke Parijzenaars gingen er winkelen — en kijken." },
+            { id: "lampe", x: 50, y: 40, label: "Een straatlantaarn", fr: "le réverbère", text: "Parijs heette « la Ville Lumière »: de stad van het licht, met gas- en elektrische lampen op de boulevards." },
+            { id: "drapeaux", x: 70, y: 33, label: "Vlaggen en versiering", fr: "les drapeaux", text: "De gebouwen zijn versierd voor het bezoek van de Engelse koning en koningin. Een paar maanden later begint de Eerste Wereldoorlog — het einde van de Belle Époque." },
+            { id: "auto", x: 80, y: 76, label: "Automobielen", fr: "les automobiles", text: "Rond 1900 verschijnen de eerste auto's tussen de paardenkoetsen. Proust huurde zelf vaak een chauffeur." },
+            { id: "chapeau", x: 33, y: 79, label: "Heren met een hoed", fr: "le chapeau", text: "Niemand ging zonder hoed de straat op: een hoge hoed voor de rijken, een pet voor de arbeiders. Kleding liet zien bij welke klasse je hoorde." },
+            { id: "echafaudage", x: 67, y: 55, label: "Een steiger", fr: "l'échafaudage", text: "Parijs groeit en verandert voortdurend: oude straatjes maken plaats voor nieuwe gebouwen. Proust schrijft juist over wat verdwijnt." },
+            { id: "employee", x: 67, y: 86, label: "Een jonge vrouw met een schort", fr: "l'employée", text: "Niet iedereen op de boulevard was rijk: verkoopsters, koeriers en dienstmeisjes werkten lange dagen voor weinig geld." }
+          ] },
+        { type: "perspective", title: "Keuzepad — Wie ben jij in Parijs, 1900?", intro: "De Belle Époque was niet voor iedereen « belle ». Kies een persoon en kijk door zijn of haar ogen.",
+          options: [
+            { id: "salon", label: "👒 Een jonge vrouw uit de burgerij", fr: "une jeune bourgeoise", desc: "Je gaat naar salons, de opera en de warenhuizen. Maar studeren of werken mag je bijna niet.",
+              questions: [{ q: "Wat is voor jou het belangrijkst in het salon?", options: ["Gezien worden en de juiste mensen kennen", "Geld verdienen", "Hard werken"], answer: 0, explain: "In de salons draaide alles om status: wie ken je, wie nodigt jou uit? Proust laat zien hoe snobistisch dat kon zijn." }] },
+            { id: "bonne", label: "🧹 Een dienstmeisje", fr: "la bonne", desc: "Je komt van het platteland, zoals Françoise uit de roman. Je werkt van 's ochtends vroeg tot 's avonds laat in een rijk huis.",
+              questions: [{ q: "Waar woon jij, als dienstmeisje in een Parijs herenhuis?", options: ["In een klein kamertje onder het dak", "In het salon", "In een eigen huis"], answer: 0, explain: "Personeel sliep in de « chambres de bonne », kleine kamertjes op de bovenste verdieping." }] },
+            { id: "metro", label: "⛏️ Een arbeider bij de metro", fr: "l'ouvrier du métro", desc: "Je graaft de tunnels voor de nieuwe metro, die in 1900 opengaat voor de Wereldtentoonstelling.",
+              questions: [{ q: "Wat zie jij níet in de salons van de roman?", options: ["Het zware werk dat de moderne stad mogelijk maakt", "De mooie kleren", "De muziek"], answer: 0, explain: "Proust beschrijft vooral de wereld van de rijken; arbeiders komen in zijn roman weinig voor." }] }
+          ] },
+        { type: "match", title: "Woordenschat — Paris 1900", intro: "Koppel het Franse woord aan de Nederlandse vertaling.", leftLabel: "Français", rightLabel: "Nederlands",
+          pairs: [{ left: "le salon", right: "de ontvangstkamer, het salon" }, { left: "le boulevard", right: "de brede laan" }, { left: "le grand magasin", right: "het warenhuis" }, { left: "la bourgeoisie", right: "de (rijke) burgerij" }, { left: "la bonne", right: "het dienstmeisje" }, { left: "le métro", right: "de metro" }] },
+        { type: "quiz", title: "Quiz — De Belle Époque en de roman", intro: "Combineer wat je over Parijs rond 1900 hebt geleerd met de roman van Proust.",
+          questions: [
+            { q: "Wat betekent « la Belle Époque »?", options: ["De mooie tijd: ca. 1890–1914, vóór de Eerste Wereldoorlog", "De tijd van Lodewijk XIV", "De tijd na 1945"], answer: 0, explain: "Pas ná de oorlog gingen mensen terugkijken op die tijd als « mooi »." },
+            { q: "Waarom past « À la recherche du temps perdu » zo goed bij die tijd?", options: ["Proust beschrijft een wereld die door de oorlog verdween", "Het boek gaat over de oorlog zelf", "Het is een reisgids voor Parijs"], answer: 0, explain: "Zijn roman bewaart een verloren tijd — net als de madeleine een verloren herinnering." },
+            { q: "Hoe kijkt Proust naar het salon van Madame Verdurin?", options: ["Met humor en ironie: hij lacht om de snobs", "Met bewondering: het is zijn droom", "Hij noemt het niet"], answer: 0, explain: "« Le petit clan » met zijn eigen « Credo » is een grappige kritiek op groepsdruk." },
+            { q: "Welke uitvinding gebruikte Proust om vanuit bed naar de opera te luisteren?", options: ["De théâtrophone (via de telefoonlijn)", "De radio", "De grammofoon in de opera"], answer: 0, explain: "Een abonnement op de théâtrophone: live geluid via de telefoon." }
+          ] },
+        { type: "reflect", title: "Jouw blik — Salons toen en nu", intro: "Koppel de cultuur van 1900 aan het boek en aan jezelf. Gebruik minstens één Frans woord uit dit hoofdstuk.",
+          questions: ["Het « petit clan » heeft een eigen « Credo »: je moet hetzelfde denken om erbij te horen. Ken jij zo'n groep (online of op school)? Hoe werkt dat daar?", "Rijke Parijzenaars, dienstmeisjes en arbeiders leefden in dezelfde stad, maar in verschillende werelden. Wat zegt het dat Proust vooral over de rijken schrijft?", "Welk detail uit Parijs rond 1900 (een geluid, een geur, een plek) zou jij in een herinneringstekst gebruiken?"] }
+      ]
+    },
+    {
       id: "pr3", num: 3, badge: "p3", emoji: "🧁", title: "La madeleine", subtitle: "Een smaak maakt een herinnering wakker",
       goal: "Lees het beroemdste fragment van de Franse literatuur en begrijp « la mémoire involontaire ».",
       steps: [
@@ -391,6 +481,47 @@ THEMA_PAKKETTEN.proust = {
       ]
     },
     {
+      id: "pr3b", num: "3b", badge: "p3b", emoji: "🔍", title: "Lire comme un écrivain", subtitle: "De schrijfgeheimen van Proust ontdekken",
+      goal: "Analyseer hoe Proust schrijft: zintuigen, vergelijkingen met « comme » en een gevoel dat moeilijk te vangen is. Die technieken gebruik jij straks zelf.",
+      steps: [
+        { type: "narrative", title: "Les secrets de Marcel",
+          jean: ["Je hebt de madeleine gelezen. Nu kijken we <strong>als schrijver</strong>: hóé maak ik een herinnering voelbaar?",
+                 "Ik gebruik drie gereedschappen: ① een <strong>zintuig</strong> (geur, smaak, geluid), ② een <strong>vergelijking</strong> met « comme », ③ een <strong>gevoel</strong> dat ik eerst zelf niet begrijp. Kijk hoe ze in mijn échte zin samenwerken:"],
+          readText: "<p class=\"read-label\">📜 <em>Du côté de chez Swann (1913), het madeleine-fragment</em></p><blockquote class=\"read-quote\">« Ce goût, c'était celui du petit morceau de madeleine que le dimanche matin à Combray […] ma tante Léonie m'offrait après l'avoir trempé dans son infusion de thé ou de tilleul. »</blockquote><p class=\"read-label\">🔍 <strong>Ontleed de zin:</strong> ① zintuig = <em>ce goût</em> · ② de tijd = <em>le dimanche matin</em> · ③ de plek = <em>à Combray</em> · ④ de persoon = <em>ma tante Léonie</em> · ⑤ een detail = <em>trempé dans son infusion</em>. Eén smaak brengt plek, tijd én persoon terug!</p>",
+          check: [
+            { v: "Met welk zintuig begint de zin?", options: ["De smaak (ce goût)", "Het gehoor", "Het zicht"], correct: 0 },
+            { v: "Wat brengt de smaak allemaal terug?", options: ["Een tijd, een plek en een persoon", "Alleen een kleur", "Niets"], correct: 0 }
+          ] },
+        { type: "quiz", title: "Analyse — Les aubépines", intro: "Lees de oefentekst « Les aubépines » (vereenvoudigd uit Combray). Zoek de gereedschappen van Proust.", readFable: "oef_aubepines",
+          summaryNl: "Op het pad naar Swann ruikt de jongen bloeiende meidoorns. De geur doet hem denken aan de kerk in mei. Hoe langer hij kijkt, hoe minder hij zijn blije gevoel begrijpt. Dan ziet hij achter de haag Gilberte.",
+          questions: [
+            { q: "Welk zintuig speelt de hoofdrol?", options: ["Geur (le parfum)", "Smaak", "Gehoor"], answer: 0, explain: "« Leur parfum est doux et lourd »." },
+            { q: "Welke vergelijking gebruikt Proust?", options: ["« comme dans l'église au mois de mai »", "« comme un château de cartes »", "« comme des moutons »"], answer: 0, explain: "De geur van buiten wordt vergeleken met de kerk: twee herinneringen komen samen." },
+            { q: "Wat is het ‘moeilijke gevoel’ in deze tekst?", options: ["Hoe meer hij kijkt, hoe minder hij zijn vreugde begrijpt", "Hij is boos op zijn opa", "Hij is bang voor de bloemen"], answer: 0, explain: "« plus il regarde, moins il comprend » — typisch Proust." }
+          ] },
+        { type: "quiz", title: "Analyse — Les clochers de Martinville", intro: "Lees de oefentekst « Les clochers de Martinville ». Hier wordt de jongen zélf schrijver!", readFable: "oef_clochers",
+          summaryNl: "In het rijtuig van dokter Percepied ziet de jongen drie kerktorens die door de bochten lijken te bewegen. Hij voelt dat er iets verborgen zit, leent potlood en papier en schrijft een kort stuk. Hij is zo blij dat hij zingt als een kip die een ei heeft gelegd.",
+          questions: [
+            { q: "Wat zet de jongen aan het schrijven?", options: ["Iets wat hij ziet en dat hem raakt (de bewegende torens)", "Een opdracht van school", "Een brief van Gilberte"], answer: 0, explain: "Goed schrijven begint bij goed kijken." },
+            { q: "Welke grappige vergelijking staat aan het eind?", options: ["« comme une poule qui vient de pondre un œuf »", "« comme un roi »", "« comme la pluie »"], answer: 0, explain: "Proust lacht om zichzelf: schrijven voelt als een ei leggen!" },
+            { q: "Wat leer jij hiervan voor je eigen tekst?", options: ["Schrijf meteen op wat je voelt bij iets concreets", "Wacht tot je thuis bent en vergeet het detail", "Schrijf alleen over grote gebeurtenissen"], answer: 0, explain: "De jongen schrijft in het rijtuig, terwijl het gevoel nog vers is." }
+          ] },
+        { type: "sort", title: "Sorteeropdracht — De gereedschappen van Proust", intro: "Sleep elke zin naar het juiste gereedschap.", categories: ["Zintuig", "Vergelijking (comme)", "Gevoel"],
+          items: [
+            { text: "Leur parfum est doux et lourd", correct: "Zintuig" },
+            { text: "Ce goût, c'était celui du petit morceau de madeleine", correct: "Zintuig" },
+            { text: "comme une poule qui vient de pondre un œuf", correct: "Vergelijking (comme)" },
+            { text: "comme des moutons autour de la bergère", correct: "Vergelijking (comme)" },
+            { text: "il est si heureux qu'il se met à chanter", correct: "Gevoel" },
+            { text: "elles lui donnent tant de joie", correct: "Gevoel" }
+          ] },
+        { type: "match", title: "Woordenschat — Les mots du souvenir", intro: "Koppel de woorden die je nodig hebt voor je eigen herinnering.", leftLabel: "Français", rightLabel: "Nederlands",
+          pairs: [{ left: "je me souviens", right: "ik herinner me" }, { left: "l'odeur", right: "de geur" }, { left: "le goût", right: "de smaak" }, { left: "comme", right: "zoals, als" }, { left: "autrefois", right: "vroeger" }, { left: "tout à coup", right: "plotseling" }] },
+        { type: "reflect", title: "Reflectie — Jouw gereedschapskist", intro: "Je hebt geleerd lezen als een schrijver. Bereid je eigen tekst voor.",
+          questions: ["Welk zintuig gebruik jij voor je eigen « madeleine »? Schrijf het Franse woord op (l'odeur de…, le goût de…, le bruit de…).", "Bedenk een vergelijking met « comme » voor je herinnering (bijv. « la maison sentait comme… »).", "Welk gereedschap van Proust vond je het mooist, en waarom?"] }
+      ]
+    },
+    {
       id: "pr4", num: 4, badge: "p4", emoji: "✒️", title: "Ma madeleine à moi", subtitle: "Jouw eigen herinnering",
       goal: "Schrijf in het atelier je eigen « madeleine-moment »: een zintuig dat een herinnering wakker maakt.",
       steps: [
@@ -400,8 +531,16 @@ THEMA_PAKKETTEN.proust = {
           readText: "<p class=\"read-label\">📜 <em>Du côté de chez Swann (1913)</em></p><blockquote class=\"read-quote\">« Ce goût, c'était celui du petit morceau de madeleine que le dimanche matin à Combray […] ma tante Léonie m'offrait après l'avoir trempé dans son infusion de thé ou de tilleul. »</blockquote><p class=\"read-label\">🔑 <em>ce goût</em> = deze smaak · <em>le dimanche matin</em> = op zondagochtend · <em>trempé</em> = gedoopt · <em>le tilleul</em> = de lindebloesemthee</p>",
           check: [{ v: "Wie gaf Marcel vroeger een madeleine?", options: ["Tante Léonie", "Françoise", "Swann"], correct: 0 }] },
         {"type": "verhaal", "title": "Tijdreis — Op zoek naar jouw madeleine", "intro": "De grootmoeder van Marcel neemt jou mee door het huis in Combray. Zij weet hoe je herinneringen vindt. Daarna schrijf jij de jouwe.", "start": "a", "nodes": {"a": {"place": "Combray · de tuin, na de regen", "img": "img/foto/pr_pre_catelan.jpg", "cap": "« La barrière blanche » — het witte hek van het Pré-Catelan, het « park van Swann » in Illiers-Combray. — Beeld: Le Passant · CC BY-SA 4.0 · Wikimedia Commons", "speaker": {"name": "Grand-mère", "img": "img/personages/pr_grandmere.jpg"}, "fr": "Respire ! Tu sens l'odeur de la pluie sur la terre ?", "nl": "Adem in! Ruik je de regen op de aarde?", "text": "Grand-mère loopt altijd in de regen door de tuin, ook als de rest van de familie het raar vindt.", "woorden": [["respirer", "ademen"], ["la pluie", "de regen"], ["la terre", "de aarde"]], "choices": [{"label": "« Oui ! Ça sent comme… »", "goto": "b"}, {"label": "« Non, je ne sens rien. »", "goto": "b2"}]}, "b2": {"place": "De tuin", "speaker": {"name": "Grand-mère", "img": "img/personages/pr_grandmere.jpg"}, "fr": "Ferme les yeux. Encore une fois.", "nl": "Doe je ogen dicht. Nog een keer.", "choices": [{"label": "Ogen dicht… ▶", "goto": "b"}]}, "b": {"place": "De tuin", "speaker": {"name": "Grand-mère", "img": "img/personages/pr_grandmere.jpg"}, "fr": "Une odeur, un goût, une musique… ça ouvre une porte vers le passé.", "nl": "Een geur, een smaak, een liedje… dat opent een deur naar het verleden.", "vraag": {"q": "Volgens grand-mère kan een herinnering terugkomen door…", "options": ["een zintuig: geur, smaak of geluid", "hard nadenken", "een foto op je telefoon"], "answer": 0, "explain": "Precies: dat is la mémoire involontaire.", "goto": "c"}}, "c": {"place": "Combray · de oever van de Loir", "img": "img/foto/pr_loir.jpg", "cap": "De Loir bij Illiers — Prousts rivier « la Vivonne ». — Beeld: Benjamin Smith · CC BY-SA 4.0 · Wikimedia Commons", "speaker": {"name": "Grand-mère", "img": "img/personages/pr_grandmere.jpg"}, "fr": "Et toi ? Quel est ton souvenir ? Une odeur de crème solaire ? La soupe de ta grand-mère ?", "nl": "En jij? Wat is jouw herinnering? Een geur van zonnebrandcrème? De soep van je oma?", "choices": [{"label": "👃 Een geur", "goto": "d"}, {"label": "👅 Een smaak", "goto": "d"}, {"label": "🎵 Een liedje", "goto": "d"}]}, "d": {"place": "Combray", "speaker": {"name": "Grand-mère", "img": "img/personages/pr_grandmere.jpg"}, "fr": "Très bien. Écris-le en français : d'abord la sensation, puis l'émotion, puis le souvenir.", "nl": "Heel goed. Schrijf het in het Frans: eerst het zintuig, dan het gevoel, dan de herinnering.", "text": "Ze geeft je een schrift. Op de eerste bladzijde staat: <em>Mon souvenir</em>.", "end": true}}},
+        { type: "narrative", title: "Voorbeeld — zo ziet een sterk madeleine-moment eruit",
+          jean: ["Eerst de hele taak: zo kan een « madeleine-moment » eruitzien. Lees het voorbeeld en kijk waarom het werkt.", "Jouw herinnering is anders — kies iets wat jij écht hebt meegemaakt."],
+          readText: "<p class=\"read-label\">📓 <em>Voorbeeld-eindproduct (geschreven voor deze les)</em></p><blockquote class=\"read-quote\"><strong>Ma madeleine à moi : l'odeur des crêpes</strong><br>Hier, je suis entré dans la cuisine. Ma mère faisait des crêpes. Tout à coup, j'ai senti l'odeur du beurre chaud… et je n'étais plus dans la cuisine ! J'avais huit ans, j'étais chez ma grand-mère, à la campagne. Il pleuvait. Ma grand-mère chantait une vieille chanson, et mon frère et moi, nous mangions des crêpes au sucre près de la fenêtre. La maison était chaude comme un nid. Je me sentais heureux et en sécurité.<br>J'avais oublié ce souvenir, mais une simple odeur l'a réveillé. Comme Marcel avec sa madeleine !</blockquote><p class=\"read-label\">✅ <strong>Waarom is dit goed?</strong><br>① Het begint bij een zintuig (<em>l'odeur du beurre chaud</em>) · ② <em>tout à coup</em>: de sprong naar vroeger · ③ plek en mensen (<em>chez ma grand-mère</em>) · ④ een vergelijking met « comme » (<em>chaude comme un nid</em>) · ⑤ een gevoel (<em>heureux et en sécurité</em>) · ⑥ passé composé voor het moment nu (<em>j'ai senti</em>), imparfait voor de herinnering (<em>il pleuvait</em>) · ⑦ een slot dat terugverwijst naar Proust.</p>",
+          check: [
+            { v: "Welk zintuig maakt de herinnering wakker?", options: ["De geur van warme boter", "Het geluid van regen", "De kleur van de keuken"], correct: 0 },
+            { v: "Waarom staat « il pleuvait » in het imparfait?", options: ["Het beschrijft de achtergrond van de herinnering", "Het is een fout", "Het gebeurt morgen"], correct: 0 }
+          ] },
         { type: "atelierstap", title: "Mon souvenir — schrijf je madeleine-moment in het atelier",
           intro: "Open het atelier, kies je woorden en schrijf je herinnering in het Frans (minimaal 40 woorden). Kom daarna hier terug en lever je tekst in.", knop: "Inleveren in mijn portfolio ✒️" },
+        { type: "commission", title: "Le comité de lecture — ontdek hoe jouw herinnering wordt gelezen" },
         { type: "peertip", title: "Tip voor een klasgenoot", intro: "Je hebt je eigen madeleine-moment geschreven. Geef één tip aan een klasgenoot.", prompt: "Mijn tip om een herinnering op te schrijven:", placeholder: "Bijv: Kies eerst een geur die je echt kent, dan komt de herinnering vanzelf…" }
       ]
     },
@@ -424,7 +563,7 @@ THEMA_PAKKETTEN.proust = {
   ],
   texts: [
     {
-      id: "longtemps", level: "A2", emoji: "🕯️", titleFr: "Longtemps…", titleNl: "Lange tijd…", auteur: "Marcel Proust, Du côté de chez Swann (1913)",
+      id: "longtemps", img: "img/foto/pr_kamer.jpg", imgCredit: "De slaapkamer van Proust (Musée Carnavalet) — Adoc · CC BY-SA 4.0", level: "A2", emoji: "🕯️", titleFr: "Longtemps…", titleNl: "Lange tijd…", auteur: "Marcel Proust, Du côté de chez Swann (1913)",
       predict: { scenario: "Dit zijn de allereerste zinnen van een boek van ruim 3000 bladzijden. Een man vertelt over hoe hij vroeger in slaap viel.", v: "Waarom zou iemand een enorm boek beginnen met… slapengaan?" },
       lines: [
         { fr: "Longtemps, je me suis couché de bonne heure.", w: [["longtemps", "lange tijd"], ["je me suis couché", "ging ik naar bed"], ["de bonne heure", "vroeg"]] },
@@ -448,7 +587,7 @@ THEMA_PAKKETTEN.proust = {
       challenge: [{ q: "Waarom is de eerste zin zo beroemd?", options: ["Hij is heel eenvoudig, terwijl de rest van het boek heel lang en ingewikkeld is", "Omdat hij grappig is", "Omdat hij in het Engels is"], answer: 0, explain: "Een kort, rustig begin van een enorm boek — iedere Franse lezer kent het." }]
     },
     {
-      id: "baiser", level: "A2", emoji: "😘", titleFr: "Le baiser du soir", titleNl: "De nachtzoen", auteur: "Marcel Proust, Du côté de chez Swann (1913)",
+      id: "baiser", img: "img/foto/pr_leonie_huis.jpg", imgCredit: "Het huis van tante Léonie, Illiers-Combray — Tristram5 · CC BY-SA 4.0", level: "A2", emoji: "😘", titleFr: "Le baiser du soir", titleNl: "De nachtzoen", auteur: "Marcel Proust, Du côté de chez Swann (1913)",
       predict: { scenario: "Het is avond in Combray. De kleine Marcel moet naar bed, alleen, boven in zijn kamer. Beneden zitten zijn ouders.", v: "Waar zou Marcel naar uitkijken, of juist bang voor zijn?" },
       lines: [
         { fr: "Ma seule consolation, quand je montais me coucher, était que maman viendrait m'embrasser quand je serais dans mon lit.", w: [["ma seule consolation", "mijn enige troost"], ["je montais", "ik ging naar boven"], ["viendrait m'embrasser", "me een kus zou komen geven"], ["le lit", "het bed"]] },
@@ -473,7 +612,7 @@ THEMA_PAKKETTEN.proust = {
       challenge: [{ q: "Waarom is het geluid van de jurk al « douloureux » (pijnlijk)?", options: ["Omdat het betekent dat het korte moment bijna voorbij is", "Omdat de jurk lelijk is", "Omdat het hard is"], answer: 0, explain: "Het geluid kondigt de kus aan — én dus ook het afscheid." }]
     },
     {
-      id: "lanterne", level: "B1", emoji: "🏮", titleFr: "La lanterne magique", titleNl: "De toverlantaarn", auteur: "Marcel Proust, Du côté de chez Swann (1913)",
+      id: "lanterne", img: "img/foto/pr_lanterne_kamer.jpg", imgCredit: "Kamer in het huis van tante Léonie — Eric Houdas · CC BY-SA 4.0", level: "B1", emoji: "🏮", titleFr: "La lanterne magique", titleNl: "De toverlantaarn", auteur: "Marcel Proust, Du côté de chez Swann (1913)",
       predict: { scenario: "Omdat Marcel 's avonds zo verdrietig is, verzint zijn familie iets om hem af te leiden: een apparaatje dat gekleurde beelden op de muur van zijn kamer werpt.", v: "Denk je dat het werkt? Wordt Marcel er vrolijker van?" },
       lines: [
         { fr: "À Combray, tous les jours dès la fin de l'après-midi, longtemps avant le moment où il faudrait me mettre au lit […],", w: [["dès la fin de l'après-midi", "al vanaf het eind van de middag"], ["il faudrait", "het nodig zou zijn"], ["me mettre au lit", "me in bed leggen"]] },
@@ -498,7 +637,7 @@ THEMA_PAKKETTEN.proust = {
       challenge: [{ q: "Wat betekent « on coiffait ma lampe »?", options: ["Men zette (de lantaarn) op mijn lamp", "Men kamde mijn haar", "Men deed de lamp uit"], answer: 0, explain: "coiffer = (letterlijk) een hoofddeksel opzetten — de lantaarn werd als een hoed op de lamp gezet." }]
     },
     {
-      id: "madeleine", level: "B1", emoji: "🧁", titleFr: "La petite madeleine", titleNl: "De kleine madeleine", auteur: "Marcel Proust, Du côté de chez Swann (1913)",
+      id: "madeleine", img: "img/foto/pr_madeleines.jpg", imgCredit: "Madeleines de Commercy — Bernard Leprêtre · CC BY-SA 2.5", level: "B1", emoji: "🧁", titleFr: "La petite madeleine", titleNl: "De kleine madeleine", auteur: "Marcel Proust, Du côté de chez Swann (1913)",
       predict: { scenario: "Marcel is volwassen. Het is een koude winterdag en hij voelt zich moe en somber. Zijn moeder biedt hem thee aan — en een klein koekje in de vorm van een schelp.", v: "Wat denk je dat er gebeurt als Marcel het koekje in de thee proeft?" },
       lines: [
         { fr: "Il y avait déjà bien des années que, de Combray, tout ce qui n'était pas le théâtre et le drame de mon coucher, n'existait plus pour moi,", w: [["bien des années", "heel wat jaren"], ["le drame de mon coucher", "het drama van mijn slapengaan"], ["n'existait plus", "bestond niet meer"]] },
@@ -529,7 +668,7 @@ THEMA_PAKKETTEN.proust = {
       ]
     },
     {
-      id: "souvenir", level: "B1", emoji: "💭", titleFr: "Le souvenir", titleNl: "De herinnering", auteur: "Marcel Proust, Du côté de chez Swann (1913)",
+      id: "souvenir", img: "img/foto/pr_loir.jpg", imgCredit: "De Loir bij Illiers-Combray (de « Vivonne ») — Benjamin Smith · CC BY-SA 4.0", level: "B1", emoji: "💭", titleFr: "Le souvenir", titleNl: "De herinnering", auteur: "Marcel Proust, Du côté de chez Swann (1913)",
       predict: { scenario: "Marcel heeft net een heerlijk geluk gevoeld bij de thee met madeleine, maar hij weet niet waarom. Hij denkt na, en denkt na…", v: "Wat denk je dat Marcel zich plotseling herinnert?" },
       lines: [
         { fr: "Et tout d'un coup le souvenir m'est apparu.", w: [["tout d'un coup", "plotseling"], ["le souvenir", "de herinnering"], ["m'est apparu", "verscheen voor mij"]] },
@@ -554,7 +693,7 @@ THEMA_PAKKETTEN.proust = {
       challenge: [{ q: "Waarom zegt Marcel dat Combray uit zijn kopje komt? Dat kan toch niet echt?", options: ["Het is beeldspraak: de herinneringen komen door de smaak van de thee", "Hij droomt", "Er ligt een foto in het kopje"], answer: 0, explain: "Het is een metafoor: de smaak opent de deur naar het verleden." }]
     },
     {
-      id: "cotes", level: "B1", emoji: "🌸", titleFr: "Les deux côtés", titleNl: "De twee kanten", auteur: "Marcel Proust, Du côté de chez Swann (1913)",
+      id: "cotes", img: "img/foto/pr_pre_catelan2.jpg", imgCredit: "Park Pré Catelan, Illiers-Combray — Claurin · CC BY-SA 4.0", level: "B1", emoji: "🌸", titleFr: "Les deux côtés", titleNl: "De twee kanten", auteur: "Marcel Proust, Du côté de chez Swann (1913)",
       predict: { scenario: "In Combray maakt de familie van Marcel elke dag een wandeling. Er zijn twee routes, en ze gaan zelfs door verschillende deuren het huis uit!", v: "Welke twee wandelingen zouden het zijn, en wat verwacht je onderweg te ruiken of te zien?" },
       lines: [
         { fr: "Car il y avait autour de Combray deux « côtés » pour les promenades,", w: [["autour de", "rondom"], ["le côté", "de kant"], ["la promenade", "de wandeling"]] },

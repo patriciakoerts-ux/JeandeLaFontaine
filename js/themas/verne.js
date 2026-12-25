@@ -19,9 +19,11 @@ THEMA_PAKKETTEN.verne = {
   badges: {
     v1: { name: "Lezer van Verne", icon: "📚" },
     v2: { name: "Gokker van de Reform Club", icon: "🎩" },
+    v2b: { name: "Kenner van 1872", icon: "🚂" },
     v3: { name: "Wereldreiziger", icon: "🌍" },
     v4: { name: "Tijdreiziger", icon: "⏰" },
-    v5: { name: "Reisschrijver", icon: "✒️" }
+    v5: { name: "Reisschrijver", icon: "✒️" },
+    v6: { name: "Gepubliceerd reisschrijver", icon: "🏆" }
   },
   teksten: {
     titel: "Le Tour du monde en 80 jours — Jules Verne",
@@ -36,7 +38,7 @@ THEMA_PAKKETTEN.verne = {
     klascodeTitel: "Le Tour du monde en 80 jours",
     kaartIntro: "Reis mee met Phileas Fogg en Passepartout. Voltooi elke etappe om de volgende te ontgrendelen.",
     tekstenKop: "📚 Reisteksten uit de roman",
-    tekstenIntro: "Échte zinnen van Jules Verne, met woordhulp. Te moeilijk? Elke tekst heeft een makkelijkere versie. Kies je niveau: 🟢 A1, 🟡 A2 of 🔴 B1.",
+    tekstenIntro: "Échte zinnen van Jules Verne, met woordhulp. Te moeilijk? Elke tekst heeft een makkelijkere versie. De ✏️ oefenteksten zijn vereenvoudigde stukken uit de roman. Kies je niveau: 🟢 A1, 🟡 A2 of 🔴 B1.",
     tekstKaart: "📖 De tekst (origineel, met Franse woordhulp)",
     quizKop: "❓ Begrijp je de tekst?",
     moraalKop: "💡 Wat is de kern?",
@@ -85,7 +87,7 @@ THEMA_PAKKETTEN.verne = {
     "Welke zin van Jules Verne vond ik grappig of spannend, en waarom?"
   ],
   banqueBuckets: {},
-  feedbackChapters: { ch2: "H2 — Le pari", ch4: "H4 — Le jour perdu", ch5: "H5 — Eindreflectie" },
+  feedbackChapters: { ch2: "H2 — Le pari", ch4: "H4 — Le jour perdu", ch6: "H6 — Eindreflectie" },
   videoCategories: [
     { id: "fragmenten", label: "Verfilmingen & voorleesvideo's", desc: "Fragmenten uit « Le Tour du monde en 80 jours ».", icon: "🎬" },
     { id: "uitleg", label: "Uitlegvideo's", desc: "Uitleg over Jules Verne, de route en de datumgrens.", icon: "🎓" },
@@ -173,6 +175,32 @@ THEMA_PAKKETTEN.verne = {
     voorbeeld: "<p><strong>Le 9 octobre 1872 — Suez</strong><br>Aujourd'hui, nous sommes en Égypte. Il fait très chaud. Nous prenons le paquebot pour Bombay. Monsieur Fogg reste calme, comme toujours, mais moi, j'ai peur d'être en retard ! Un homme bizarre nous regarde… C'est peut-être un détective ? Demain, nous partons pour l'Inde. Quelle aventure !</p>",
     checklist: ["Mijn pagina begint met een datum en een plaats", "Ik noem een vervoermiddel en wat er gebeurt", "Er zit een probleem of verrassing in", "Ik schrijf hoe ik me voel", "Ik heb mijn tekst nog één keer overgelezen"],
     minWords: 40
+  },
+  commissie: {
+    icoon: "🗞️", tekstNaam: "Jouw dagboekpagina",
+    intro: ["Welkom bij de redactie van <strong>Le Temps</strong>, de krant waarin Jules Verne zijn verhaal in 1872 in stukjes publiceerde. Je bent geen leerling die een opdracht maakt — je bent een <strong>schrijver die feedback krijgt</strong>.", "Vier lezers bekijken jouw dagboekpagina. Zo ontdek je wat al sterk is en wat je nog beter kunt maken. De pen blijft van jou!"],
+    reviewers: [
+      { icon: "🖋️", name: "1. Pierre-Jules Hetzel, de uitgever (Parijs, 1872)", sub: "Uitgever van alle boeken van Jules Verne", intro: "Ik kijk of je pagina klaar is om te drukken.",
+        checks: [
+          { t: "woorden", n: 40, ok: "Je pagina is lang genoeg om in de krant te zetten.", tip: "Schrijf minstens 40 woorden — lezers van het feuilleton willen meer!" },
+          { t: "bevat", w: ["1872", "octobre", "novembre", "décembre", "le 2 ", "le 9 ", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"], ok: "Je begint met een datum — zoals een echt dagboek.", tip: "Begin met een datum en een plaats, bijvoorbeeld « Le 9 octobre 1872 — Suez »." }
+        ] },
+      { icon: "🧳", name: "2. Passepartout, je reisgenoot", sub: "Hij was erbij — klopt jouw verhaal?", intro: "Ik wil voelen dat ik weer op reis ben!",
+        checks: [
+          { t: "bevat", w: ["train", "bateau", "paquebot", "éléphant", "traîneau", "à pied", "gare", "port", "voiture", "chemin de fer", "vapeur"], ok: "Je vertelt hoe je reist.", tip: "Vertel hoe je reist: le train, le paquebot, l'éléphant…" },
+          { t: "bevat", w: ["peur", "content", "inquiet", "inquiète", "fatigué", "surpris", "calme", "heureux", "heureuse", "triste", "pressé", "courageux", "courageuse"], ok: "Je schrijft hoe je je voelt.", tip: "Schrijf één zin over je gevoel: « J'ai peur… », « Je suis content(e)… »" }
+        ] },
+      { icon: "🕵️", name: "3. Inspecteur Fix, de wantrouwige lezer", sub: "Hij leest alles heel nauwkeurig", intro: "Een goed verhaal heeft een geheim of een probleem…",
+        checks: [
+          { t: "bevat", w: ["tout à coup", "retard", "problème", "danger", "bizarre", "soudain", "mais", "malheureusement", "perdu"], ok: "Er zit spanning of een probleem in je pagina.", tip: "Voeg een probleem of verrassing toe: « Tout à coup… », « Nous sommes en retard ! »" },
+          { t: "dialoog", ok: "Je laat iemand praten — dat maakt je pagina levendig.", tip: "Laat een personage iets zeggen tussen « … », bijvoorbeeld Fogg of Fix." }
+        ] },
+      { icon: "🌍", name: "4. De cultuurlezer van nu", sub: "Kijkt of jouw dagboek echt in 1872 kan spelen", intro: "Ik let op de wereld van toen.",
+        checks: [
+          { t: "bevat", w: ["suez", "bombay", "calcutta", "hong kong", "hong-kong", "yokohama", "san francisco", "new york", "londres", "canal", "télégra", "vapeur", "inde", "japon", "égypte", "amérique", "chine", "colonie", "journal"], ok: "Je noemt een echte plek of uitvinding uit 1872.", tip: "Noem een echte plek of uitvinding van toen: le canal de Suez, le télégraphe, le paquebot…" }
+        ], vraag: "Zou een lezer in 1872 jouw pagina geloven? Staat er iets in dat toen nog niet bestond (een telefoon, een vliegtuig…)?" }
+    ],
+    extraTip: "Voeg één zin toe met een detail dat alleen in 1872 kon: een gaslantaarn, een telegram, een hoge hoed…"
   },
   immersive: {
     ch1: { title: "De werkkamer van Jules Verne", subtitle: "Amiens · echte foto uit ca. 1894 · Hoofdstuk 1", emoji: "📚", pano: "img/foto/flat_vernekamer.jpg", flat: true, startX: 0.3, ambient: "study",
@@ -338,6 +366,67 @@ THEMA_PAKKETTEN.verne = {
       ]
     },
     {
+      id: "ve2b", num: "2b", badge: "v2b", emoji: "🚂", title: "Le monde en 1872", subtitle: "Stoom, telegraaf — en een wereld die kleiner wordt",
+      goal: "Beleef de wereld van 1872: ontdek welke uitvindingen een reis in 80 dagen mogelijk maakten — en hoe Europeanen toen naar de rest van de wereld keken.",
+      steps: [
+        { type: "narrative", title: "Le calcul du Morning Chronicle",
+          jean: ["Waarom durft mijn meester te wedden? Omdat de wereld in 1872 ineens <strong>kleiner</strong> is geworden!",
+                 "In 1869 gingen het <strong>Suezkanaal</strong> en de spoorlijn dwars door <strong>Amerika</strong> open. De krant de <em>Morning Chronicle</em> rekende uit hoe snel je nu rond de wereld kunt. Dit zijn Vernes échte woorden:"],
+          readText: "<p class=\"read-label\">📜 <em>Le Tour du monde en quatre-vingts jours, chapitre III — de berekening in de krant</em></p><blockquote class=\"read-quote\">De Londres à Suez par le Mont-Cenis et Brindisi, railways et paquebots … 7 jours<br>De Suez à Bombay, paquebot … 13 jours<br>De Bombay à Calcutta, railway … 3 jours<br>De Calcutta à Hong-Kong (Chine), paquebot … 13 jours<br>De Hong-Kong à Yokohama (Japon), paquebot … 6 jours<br>De Yokohama à San Francisco, paquebot … 22 jours<br>De San Francisco à New York, railroad … 7 jours<br>De New York à Londres, paquebot et railway … 9 jours<br><strong>Total … 80 jours.</strong></blockquote><p class=\"read-label\">🔑 <em>le paquebot</em> = het passagiersschip · <em>le railway / railroad</em> = de spoorweg (Engels woord in een Franse tekst!) · <em>jours</em> = dagen</p>",
+          readTextSimple: "<blockquote class=\"read-quote\">Londres → Suez : train et bateau, 7 jours.<br>Suez → Bombay : bateau, 13 jours.<br>Bombay → Calcutta : train, 3 jours.<br>…<br>New York → Londres : bateau et train, 9 jours.<br><strong>Total : 80 jours.</strong></blockquote>",
+          check: [
+            { v: "Welke etappe duurt het langst?", options: ["Yokohama → San Francisco (22 dagen)", "Bombay → Calcutta (3 dagen)", "Londen → Suez (7 dagen)"], correct: 0 },
+            { v: "Waarom staan er Engelse woorden (railway, railroad) in de Franse tekst?", options: ["Het is een Engelse krant en de techniek kwam uit Engeland en Amerika", "Verne kon geen Frans", "Het is een fout"], correct: 0 }
+          ] },
+        { type: "verhaal", title: "Tijdreis — Het telegraafkantoor, Londen 1872", intro: "Londen, 3 oktober 1872. Jij bent een jonge telegrambezorger (un petit télégraphiste). De hele stad praat over de gekke weddenschap van meneer Fogg.", start: "a", nodes: {
+          a: { place: "Londen · Pall Mall, oktober 1872", img: "img/foto/ve_londen_1870.jpg", cap: "De Reform Club (links) en de Carlton Club aan Pall Mall, Londen, eind 19e eeuw. — Beeld: onbekend · Public domain · Wikimedia Commons", text: "Paardenkoetsen ratelen over de keien. Heren met hoge hoeden lopen naar hun club. Op het telegraafkantoor tikt een toestel: tik-tik-tak. Er komt een bericht binnen voor de Reform Club!", woorden: [["le télégramme", "het telegram"], ["la rue", "de straat"], ["le chapeau haut-de-forme", "de hoge hoed"]], choices: [{ label: "🏃 Breng het telegram meteen weg", goto: "b" }, { label: "📰 Lees eerst snel de krant", goto: "b2" }] },
+          b2: { place: "Op straat, bij een krantenjongen", text: "De krantenjongen roept: « Phileas Fogg — le tour du monde en quatre-vingts jours ! » Iedereen koopt de krant. Op de beurs wedden mensen al geld op Fogg: zal hij het halen?", woorden: [["le journal", "de krant"], ["parier", "wedden"]], choices: [{ label: "🏃 Nu snel naar de club!", goto: "b" }] },
+          b: { place: "De Reform Club, de hal", speaker: { name: "Monsieur Stuart", img: "img/personages/ve_stuart.jpg" }, fr: "Un télégramme ? Donnez-le-moi ! … Fogg est déjà à Paris. Incroyable !", nl: "Een telegram? Geef maar! … Fogg is al in Parijs. Ongelooflijk!", text: "Meneer Stuart geeft je een muntje. « Met de trein naar Dover, de boot naar Calais en dan weer de trein. In één nacht! »", choices: [{ label: "« Hoe weet u dat zo snel? »", goto: "c" }] },
+          c: { place: "De Reform Club", speaker: { name: "De telegrafist", emoji: "📡" }, fr: "Le télégraphe va plus vite que tous les trains du monde.", nl: "De telegraaf gaat sneller dan alle treinen van de wereld.", text: "Sinds 1870 loopt er zelfs een telegraafkabel onder de zee naar India. Een bericht naar Bombay is er in een paar uur — Fogg zelf doet er weken over.", woorden: [["le télégraphe", "de telegraaf"], ["le câble", "de kabel"], ["plus vite que", "sneller dan"]],
+            vraag: { q: "Waarom is de telegraaf later in het boek zo belangrijk voor inspecteur Fix?", options: ["Hij kan vanuit Suez een arrestatiebevel vragen in Londen", "Hij kan Fogg ermee bellen", "Hij stuurt er foto's mee"], answer: 0, explain: "Fix telegrafeert vanuit Suez naar de politie in Londen — het bericht reist veel sneller dan Fogg.", goto: "d" } },
+          d: { place: "Buiten, op Pall Mall", text: "Je loopt terug door de drukke straat. Treinen, stoomschepen, een kanaal door de woestijn, berichten door een kabel onder de zee… In 1872 wordt de wereld kleiner. En daarom kan meneer Fogg zijn weddenschap wagen.", end: true } } },
+        { type: "tour", title: "Belevenis — De machines van de reis", intro: "Welke uitvindingen maakten de reis van Fogg mogelijk? Klik op ▶ Volgende.",
+          rooms: [
+            { img: "img/foto/ve_stoomschip.jpg", name: "1. Le bateau à vapeur", fr: "het stoomschip", text: "Stoomschepen varen niet meer op de wind maar op steenkool. Ze varen op vaste dagen, volgens een dienstregeling — daarom kan de krant uitrekenen hoe lang de reis duurt.", fact: "Fogg betaalt kapiteins soms extra om sneller te varen. · Beeld: Lai Afong (jaren 1870) · Public domain · Wikimedia Commons" },
+            { img: "img/foto/ve_illu_13.jpg", name: "2. Le canal de Suez (1869)", fr: "het Suezkanaal", text: "Vroeger moest je om heel Afrika heen varen, of met kamelen door de woestijn. Sinds 1869 vaart een schip in één keer van de Middellandse Zee naar de Rode Zee.", fact: "Het kanaal werd gebouwd door een Franse onderneming, met tienduizenden Egyptische arbeiders. · Beeld: Alphonse de Neuville / Léon Benett (1872) · Public domain · Wikimedia Commons" },
+            { img: "img/foto/ve_illu_18.jpg", name: "3. Le chemin de fer en Inde", fr: "de spoorweg in India", text: "India is in 1872 een kolonie van het Britse Rijk. De Britten bouwen spoorlijnen, vooral voor hun eigen handel en leger. Fogg reist door India, maar hij kijkt bijna nergens naar.", fact: "In het boek bezoekt Fogg Bombay niet eens: hij gaat meteen naar het station. · Beeld: Alphonse de Neuville / Léon Benett (1872) · Public domain · Wikimedia Commons" },
+            { img: "img/foto/ve_illu_42.jpg", name: "4. Le chemin de fer transcontinental (1869)", fr: "de spoorlijn dwars door Amerika", text: "Van San Francisco naar New York in zeven dagen in plaats van maanden met de huifkar. De lijn werd gebouwd door duizenden arbeiders, onder wie veel Chinese en Ierse migranten.", fact: "Voor de inheemse volken van de prairie, zoals de Sioux, betekende de spoorlijn het verlies van hun land. · Beeld: Alphonse de Neuville / Léon Benett (1872) · Public domain · Wikimedia Commons" },
+            { img: "img/foto/ve_illu_06.jpg", name: "5. Le télégraphe et le journal", fr: "de telegraaf en de krant", text: "Nieuws reist nu per telegraaf. Kranten melden elke etappe van Fogg, en in Londen wordt er op de beurs op hem gewed. De hele wereld kijkt mee — een beetje zoals nu op sociale media.", fact: "Ook Vernes roman verscheen eerst in stukjes in de krant Le Temps (1872). · Beeld: Alphonse de Neuville / Léon Benett (1872) · Public domain · Wikimedia Commons" }
+          ] },
+        { type: "fotospeur", title: "Fotospeurtocht — Een straat in Londen", intro: "Dit is Pall Mall, de straat van de Reform Club, eind 19e eeuw. Zoek minstens vijf dingen uit de tijd van Fogg. Klik op de 🔍.",
+          img: "img/foto/ve_londen_1870.jpg", credit: "Reform Club and Carlton Club, Pall Mall (1896) — Public domain · Wikimedia Commons", needed: 5,
+          spots: [
+            { id: "porte", x: 13, y: 60, label: "De ingang van de Reform Club", fr: "l'entrée du club", text: "Hier stapte Fogg elke dag om half twaalf naar binnen — en op 21 december om kwart voor negen 's avonds." },
+            { id: "lampe", x: 9, y: 57, label: "Een gaslantaarn", fr: "le réverbère à gaz", text: "Elektrisch licht op straat bestond nog niet. Elke avond stak een lantaarnopsteker de gaslampen aan." },
+            { id: "carlton", x: 72, y: 45, label: "De Carlton Club", fr: "un autre club", text: "Pall Mall stond vol herenclubs. Vrouwen mochten er niet in — een club was een wereld voor rijke mannen." },
+            { id: "fiacre", x: 92, y: 72, label: "Een koetsier met zijn rijtuig", fr: "le fiacre et le cocher", text: "De taxi van 1872: een rijtuig met een paard. Passepartout neemt er een naar het station Charing Cross." },
+            { id: "charrette", x: 59, y: 78, label: "Een huifkar", fr: "la charrette", text: "Goederen gingen met paard en wagen door de stad. Auto's bestonden nog niet." },
+            { id: "chapeau", x: 35, y: 82, label: "Heren met een hoge hoed", fr: "le chapeau haut-de-forme", text: "Een echte gentleman, zoals Fogg, ging nooit zonder hoge hoed de straat op." },
+            { id: "robe", x: 76, y: 83, label: "Een vrouw in een lange jurk", fr: "la robe longue", text: "Vrouwen droegen lange, wijde jurken tot op de grond." }
+          ] },
+        { type: "perspective", title: "Keuzepad — Wie ben jij in 1872?", intro: "Niet iedereen beleefde de « kleinere wereld » op dezelfde manier. Kies een persoon en kijk door zijn of haar ogen.",
+          options: [
+            { id: "tel", label: "📡 Telegrafiste in Londen", fr: "la télégraphiste", desc: "Je werkt op het telegraafkantoor. Elke dag tik je berichten uit de hele wereld.",
+              questions: [{ q: "Wat verandert de telegraaf voor jou?", options: ["Nieuws van ver weg is er binnen een paar uur", "Brieven worden langzamer", "Je hoeft niet meer te lezen"], answer: 0, explain: "Voor het eerst reist nieuws veel sneller dan mensen." }] },
+            { id: "rail", label: "👷 Spoorwegarbeider in Amerika", fr: "l'ouvrier du chemin de fer", desc: "Je komt uit China en je hebt maandenlang rails gelegd in de bergen, in de sneeuw.",
+              questions: [{ q: "Wie zie je níet in het boek van Verne, maar was wel heel belangrijk?", options: ["De arbeiders die de spoorlijnen bouwden", "De kapitein van de boot", "Fogg zelf"], answer: 0, explain: "Fogg reist in een comfortabele trein; de mensen die de lijn met zwaar en gevaarlijk werk bouwden, blijven onzichtbaar." }] },
+            { id: "bombay", label: "🏙️ Inwoner van Bombay", fr: "un habitant de Bombay", desc: "Je woont in Bombay, een grote stad in India. Je land wordt bestuurd door de Britten.",
+              questions: [{ q: "Fogg gaat in Bombay meteen naar het station en bekijkt niets. Wat vind jij daarvan?", options: ["Hij ziet mijn land alleen als een etappe, niet als een plek met mensen en cultuur", "Hij is erg geïnteresseerd in India", "Hij woont zelf in Bombay"], answer: 0, explain: "Veel Europese reizigers keken toen zo naar landen buiten Europa. Verne laat het met humor zien: Fogg reist om de wereld, maar ziet er bijna niets van." }] }
+          ] },
+        { type: "match", title: "Woordenschat — De wereld van 1872", intro: "Koppel het Franse woord aan de Nederlandse vertaling.", leftLabel: "Français", rightLabel: "Nederlands",
+          pairs: [{ left: "le bateau à vapeur", right: "het stoomschip" }, { left: "le canal", right: "het kanaal" }, { left: "le chemin de fer", right: "de spoorweg" }, { left: "le télégraphe", right: "de telegraaf" }, { left: "le journal", right: "de krant" }, { left: "la colonie", right: "de kolonie" }] },
+        { type: "quiz", title: "Leesopdracht — Le détective Fix à Suez", intro: "Lees de oefentekst (naar hoofdstuk VI van de roman) en beantwoord de vragen. Let op wat je nu weet over de wereld van 1872!", readFable: "oef_suez",
+          summaryNl: "In de haven van Suez wacht detective Fix op het schip de Mongolia. Hij zoekt de dief die 55.000 pond uit de Bank van Engeland stal. Als Passepartout hem de weg vraagt en het paspoort van zijn meester laat zien, denkt Fix dat hij de dief heeft gevonden.",
+          questions: [
+            { q: "Waarom komt de Mongolia langs Suez?", options: ["Sinds 1869 is er het Suezkanaal naar India", "Suez ligt in Engeland", "De boot moet daar kolen laden voor Amerika"], answer: 0, explain: "Door het nieuwe kanaal is Suez de snelle weg van Europa naar India." },
+            { q: "Hoe kan Fix vanuit Suez snel contact opnemen met Londen?", options: ["Met de telegraaf", "Met een brief per boot", "Met de telefoon"], answer: 0, explain: "De telefoon bestond nog niet (1876). Fix gebruikt de telegraaf." },
+            { q: "Welke zin laat zien dat Fix op de buitenkant oordeelt?", options: ["« les grands voleurs ressemblent toujours à d'honnêtes gens »", "« Le consul doute »", "« la Mongolia doit arriver ce matin »"], answer: 0, explain: "Fix vindt juist dat een eerlijk uiterlijk verdacht is!" }
+          ] },
+        { type: "reflect", title: "Jouw blik — Een kleinere wereld", intro: "Koppel de cultuur van 1872 aan het boek en aan jezelf. Gebruik minstens één Frans woord uit dit hoofdstuk.",
+          questions: ["Welke uitvinding van 1869–1872 was volgens jou het belangrijkst voor Fogg? En welke uitvinding van nu maakt de wereld voor jóu kleiner?", "Fogg reist door India, maar kijkt nauwelijks rond. Wat zegt dat over hoe Europeanen in 1872 naar andere landen keken? Hoe wil jij als reiziger kijken?", "Welk detail uit 1872 (een plek, een uitvinding, kleding, een gewoonte) wil jij gebruiken in je eigen reisdagboek?"] }
+      ]
+    },
+    {
       id: "ve3", num: 3, badge: "v3", emoji: "🌍", title: "La route du monde", subtitle: "Treinen, boten — en een olifant",
       goal: "Volg de route rond de wereld en leer de woorden voor vervoer en landen.",
       steps: [
@@ -402,19 +491,50 @@ THEMA_PAKKETTEN.verne = {
           jean: ["Nu ben jij aan de beurt! Stel je voor: je reist mee met Fogg. Schrijf één pagina uit je <em>carnet de voyage</em>.",
                  "Gebruik de woorden van de reis: le train, le paquebot, la gare, en retard, à l'heure… In het reisatelier help ik je stap voor stap."] },
         {"type": "verhaal", "title": "Tijdreis — Aan boord, met je eigen dagboek", "intro": "Je staat aan dek van een stoomschip op de oceaan. Passepartout leert je hoe je een echt reisdagboek bijhoudt.", "start": "a", "nodes": {"a": {"place": "Aan dek van een paquebot · de Indische Oceaan", "img": "img/foto/ve_stoomschip.jpg", "cap": "Een stoomschip uit de jaren 1870 (foto van Lai Afong). — Beeld: Lai Afong · Public domain · Wikimedia Commons", "speaker": {"name": "Passepartout", "img": "img/personages/ve_passepartout.jpg"}, "fr": "Bonjour ! Tu écris dans ton carnet ? Montre-moi !", "nl": "Hallo! Schrijf jij in je schrift? Laat eens zien!", "text": "De zee is blauw, de schoorsteen rookt, meeuwen cirkelen boven het schip.", "woorden": [["le bateau", "de boot"], ["la mer", "de zee"], ["le carnet", "het schrift"]], "choices": [{"label": "📓 Laat je schrift zien", "goto": "b"}]}, "b": {"place": "Aan dek", "speaker": {"name": "Passepartout", "img": "img/personages/ve_passepartout.jpg"}, "fr": "D'abord, écris la date et le lieu. Par exemple : « Le 20 octobre 1872 — en mer ».", "nl": "Eerst de datum en de plaats. Bijvoorbeeld: « 20 oktober 1872 — op zee ».", "choices": [{"label": "✏️ Begrepen", "goto": "c"}]}, "c": {"place": "Aan dek", "speaker": {"name": "Inspecteur Fix", "img": "img/personages/ve_fix.jpg"}, "fr": "Hum… Qu'est-ce que vous écrivez là, jeune homme ?", "nl": "Hm… Wat schrijft u daar, jongeman?", "text": "Een man met een bolhoed komt verdacht dichtbij staan. Hij doet alsof hij de zee bekijkt.", "choices": [{"label": "« Mon journal de voyage, monsieur. »", "goto": "d"}, {"label": "« C'est un secret ! »", "goto": "d2"}]}, "d2": {"place": "Aan dek", "speaker": {"name": "Inspecteur Fix", "img": "img/personages/ve_fix.jpg"}, "fr": "Un secret ? Intéressant…", "nl": "Een geheim? Interessant…", "text": "Hij noteert iets in zijn eigen boekje. Passepartout fluistert: « Il est bizarre, ce monsieur Fix… »", "choices": [{"label": "Verder ▶", "goto": "e"}]}, "d": {"place": "Aan dek", "speaker": {"name": "Inspecteur Fix", "img": "img/personages/ve_fix.jpg"}, "fr": "Très bien. N'oubliez pas d'écrire ce qui se passe… et qui vous rencontrez.", "nl": "Heel goed. Vergeet niet op te schrijven wat er gebeurt… en wie je tegenkomt.", "choices": [{"label": "Verder ▶", "goto": "e"}]}, "e": {"place": "Aan dek", "speaker": {"name": "Passepartout", "img": "img/personages/ve_passepartout.jpg"}, "fr": "Un bon carnet de voyage : la date, le lieu, le transport, un problème… et ce que tu ressens !", "nl": "Een goed reisdagboek: datum, plaats, vervoer, een probleem… en wat je voelt!", "vraag": {"q": "Wat hoort volgens Passepartout NIET in een reisdagboek?", "options": ["De uitslag van een voetbalwedstrijd van volgend jaar", "De datum en de plaats", "Wat je voelt"], "answer": 0, "explain": "Je schrijft wat je nú meemaakt.", "goto": "f"}}, "f": {"place": "Aan dek, bij zonsondergang", "text": "De zon zakt in de zee. Passepartout geeft je zijn potlood. Nu is het jouw beurt: schrijf in het reisatelier je eigen pagina.", "end": true}}},
+        { type: "narrative", title: "Voorbeeld — zo ziet een sterke pagina eruit",
+          jean: ["Eerst de hele taak: zo kan een pagina uit een <em>carnet de voyage</em> eruitzien. Lees het voorbeeld en kijk waarom het goed werkt.",
+                 "Jij kiest straks zelf een andere plek, een ander vervoermiddel en een ander probleem!"],
+          readText: "<p class=\"read-label\">📓 <em>Voorbeeld-eindproduct (geschreven voor deze les)</em></p><blockquote class=\"read-quote\"><strong>Le 9 octobre 1872 — Suez</strong><br>Cher carnet,<br>Ce matin, notre bateau, le Mongolia, est arrivé à Suez. Il fait très chaud ! Le nouveau canal est plein de bateaux. Monsieur Fogg reste calme, comme toujours : il ne regarde même pas la ville. Passepartout et moi, nous descendons pour acheter des chemises.<br>Au port, un homme bizarre nous pose beaucoup de questions. Il s'appelle Fix. Pourquoi est-il si curieux ? J'ai un peu peur…<br>Ce soir, nous partons pour Bombay. J'espère que nous ne serons pas en retard !</blockquote><p class=\"read-label\">✅ <strong>Waarom is dit goed?</strong><br>① Datum en plaats bovenaan · ② een echt detail uit 1872 (<em>le nouveau canal</em>) · ③ vervoer (<em>notre bateau</em>) · ④ een probleem of spanning (<em>un homme bizarre</em>) · ⑤ een gevoel (<em>j'ai un peu peur</em>) · ⑥ een slot dat vooruitkijkt (<em>ce soir, nous partons…</em>) · ⑦ passé composé: <em>est arrivé</em>.</p>",
+          check: [
+            { v: "Welk detail laat zien dat de pagina in 1872 speelt?", options: ["Le nouveau canal de Suez", "Il fait très chaud", "Cher carnet"], correct: 0 },
+            { v: "Waar zit de spanning in het voorbeeld?", options: ["Een vreemde man stelt veel vragen", "Het is warm", "Ze kopen hemden"], correct: 0 }
+          ] },
+        { type: "quiz", title: "Leesopdracht — Leer schrijven van Verne", intro: "Lees de oefentekst « Passepartout chez les Longs-Nez » (naar hoofdstuk XXIII–XXIV). Kijk hoe Verne een scène opbouwt: plek → probleem → oplossing → verrassing. Dat doe jij straks ook.", readFable: "oef_longsnez",
+          summaryNl: "Passepartout is in Yokohama alleen en zonder geld. Hij ruilt zijn kleren en gaat bij een groep acrobaten die naar Amerika vertrekt. Tijdens de voorstelling ziet hij zijn meester in de zaal en laat hij de menselijke piramide instorten.",
+          questions: [
+            { q: "Waar begint Verne de scène mee?", options: ["Met de plek en het probleem: Yokohama, geen geld", "Met het einde", "Met een gedicht"], answer: 0, explain: "« À Yokohama… il n'a pas d'argent » — net als in jouw dagboek: eerst plek en probleem." },
+            { q: "Hoe lost Passepartout zijn probleem op?", options: ["Hij gaat werken bij een groep acrobaten", "Hij verkoopt zijn horloge", "Hij steelt geld"], answer: 0, explain: "Een slimme oplossing — en ook nog een reis naar Amerika!" },
+            { q: "Wat is de verrassing aan het eind?", options: ["Hij ziet zijn meester in de zaal en de piramide valt om", "Hij wordt beroemd in Japan", "Hij blijft in Japan wonen"], answer: 0, explain: "Een grappige verrassing maakt je tekst onvergetelijk." }
+          ] },
         { type: "atelierstap", title: "Mon carnet de voyage — schrijf je pagina in het reisatelier",
-          intro: "Open het reisatelier, kies plek, vervoer, personen en een probleem, en schrijf je dagboekpagina in het Frans (minimaal 40 woorden). Kom daarna hier terug en lever in.", knop: "Inleveren in mijn portfolio ✒️" },
-        { type: "peertip", title: "Tip voor een klasgenoot", intro: "Je hebt een reisdagboek geschreven. Geef één tip aan een klasgenoot die nog moet beginnen.", prompt: "Mijn tip voor een goed reisdagboek:", placeholder: "Bijv: Begin met waar je bent en hoe je reist, dan komt de rest vanzelf…" },
+          intro: "Open het reisatelier, kies plek, vervoer, personen en een probleem, en schrijf je dagboekpagina in het Frans (minimaal 40 woorden). Gebruik ook een detail uit « Le monde en 1872 ». Kom daarna hier terug en lever in.", knop: "Inleveren in mijn portfolio ✒️" },
+        { type: "commission", title: "La rédaction du journal — ontdek hoe jouw pagina wordt gelezen" },
+        { type: "peertip", title: "Tip voor een klasgenoot", intro: "Je hebt een reisdagboek geschreven. Geef één tip aan een klasgenoot die nog moet beginnen.", prompt: "Mijn tip voor een goed reisdagboek:", placeholder: "Bijv: Begin met waar je bent en hoe je reist, dan komt de rest vanzelf…" }
+      ]
+    },
+    {
+      id: "ve6", num: 6, badge: "v6", emoji: "🏆", title: "Publication", subtitle: "Presenteer je reisdagboek en kijk terug",
+      goal: "Publiceer je reisdagboek, kijk terug op wat je over Verne en zijn tijd hebt geleerd en haal je certificaat.",
+      steps: [
+        { type: "narrative", title: "Le grand final",
+          jean: ["Ons avontuur is voorbij. Meneer Fogg heeft zijn weddenschap gewonnen — maar hij won nog iets veel mooiers.",
+                 "Verne eindigt zijn boek met een vraag aan de lezer. Lees zijn laatste woorden:"],
+          readText: "<p class=\"read-label\">📜 <em>Le Tour du monde en quatre-vingts jours, de laatste zin van het boek</em></p><blockquote class=\"read-quote\">« En vérité, ne ferait-on pas, pour moins que cela, le tour du monde ? »</blockquote><p class=\"read-label\">🔑 <em>en vérité</em> = eerlijk gezegd · <em>pour moins que cela</em> = voor minder dan dat · <em>ne ferait-on pas</em> = zou je niet maken</p>",
+          readTextSimple: "<blockquote class=\"read-quote\">Fogg a trouvé le bonheur.<br>Pour ça, on peut faire le tour du monde !</blockquote>",
+          check: [{ v: "Wat bedoelt Verne met « cela »?", options: ["Het geluk dat Fogg vond (Aouda)", "Het geld van de weddenschap", "De olifant"], correct: 0 }] },
         { type: "product", title: "Publicatie — Kies & upload je eindproduct",
           uitleg: "Kies in welke vorm je je reisdagboek presenteert en upload je eindproduct (of een foto/screenshot ervan).",
           opties: [{ id: "tekst", emoji: "📝", name: "Geschreven dagboekpagina" }, { id: "kaart", emoji: "🗺️", name: "Reiskaart met dagboek" }, { id: "podcast", emoji: "🎙️", name: "Ingesproken reisverslag" }, { id: "video", emoji: "🎬", name: "Video-vlog" }] },
+        { type: "reflect", title: "Zelfevaluatie & reflectie", intro: "Kijk terug op je reis door de literatuur én de cultuur van 1872.",
+          questions: ["Welke eis van het eindproduct lukte het best (datum en plaats, vervoer, probleem, gevoel, detail uit 1872)? Geef een voorbeeldzin uit je eigen tekst.", "Wat weet je nu over de wereld van 1872 dat je eerst niet wist? Hoe zie je dat terug in het boek?", "Beantwoord de laatste vraag van Verne zelf: waarvoor zou jíj de wereld rond reizen?"] },
         { type: "certificate", title: "Je eindcertificaat" }
       ]
     }
   ],
+
   texts: [
     {
-      id: "fogg", level: "B1", emoji: "🎩", titleFr: "Phileas Fogg", titleNl: "Phileas Fogg", auteur: "Jules Verne, chapitre I",
+      id: "fogg", img: "img/foto/ve_illu_04.jpg", imgCredit: "Alphonse de Neuville / Léon Benett (1872) · Public domain", level: "B1", emoji: "🎩", titleFr: "Phileas Fogg", titleNl: "Phileas Fogg", auteur: "Jules Verne, chapitre I",
       predict: { scenario: "Het allereerste begin van het boek. De schrijver stelt de hoofdpersoon voor: een Engelse heer in Londen, in het jaar 1872.", v: "Wat voor iemand denk je dat Phileas Fogg is?" },
       lines: [
         { fr: "En l'année 1872, la maison portant le numéro 7 de Saville-row, Burlington Gardens […], était habitée par Phileas Fogg, esq.,", w: [["en l'année", "in het jaar"], ["portant le numéro", "met het nummer"], ["était habitée par", "werd bewoond door"]] },
@@ -440,7 +560,7 @@ THEMA_PAKKETTEN.verne = {
       challenge: [{ q: "Waarom zegt Verne dat Fogg « mille ans sans vieillir » zou kunnen leven?", options: ["Hij is zo regelmatig en kalm dat de tijd hem niets lijkt te doen", "Hij is onsterfelijk", "Hij is pas 10 jaar oud"], answer: 0, explain: "Een grappige overdrijving: Fogg is als een machine die nooit verandert." }]
     },
     {
-      id: "passepartout", level: "A2", emoji: "🧳", titleFr: "Jean Passepartout", titleNl: "Jean Passepartout", auteur: "Jules Verne, chapitre I",
+      id: "passepartout", img: "img/foto/ve_illu_05.jpg", imgCredit: "Alphonse de Neuville / Léon Benett (1872) · Public domain", level: "A2", emoji: "🧳", titleFr: "Jean Passepartout", titleNl: "Jean Passepartout", auteur: "Jules Verne, chapitre I",
       predict: { scenario: "Fogg zoekt een nieuwe knecht. Er klopt een Franse jongen van een jaar of dertig aan. Hij stelt zich voor.", v: "Wat denk je dat Passepartout allemaal al gedaan heeft in zijn leven?" },
       lines: [
         { fr: "« Jean, n'en déplaise à monsieur, répondit le nouveau venu, Jean Passepartout, un surnom qui m'est resté,", w: [["n'en déplaise à monsieur", "met uw welnemen, meneer"], ["le nouveau venu", "de nieuwkomer"], ["un surnom", "een bijnaam"]] },
@@ -467,7 +587,7 @@ THEMA_PAKKETTEN.verne = {
       challenge: [{ q: "Wat is er grappig (ironisch) aan Passepartouts wens?", options: ["Hij wil rust, maar zijn meester gaat de wereld rond", "Hij wil reizen, maar blijft thuis", "Hij wil Fogg ontslaan"], answer: 0, explain: "Dezelfde avond nog vertrekken ze voor de reis van hun leven." }]
     },
     {
-      id: "pari", level: "A2", emoji: "🎲", titleFr: "Le pari", titleNl: "De weddenschap", auteur: "Jules Verne, chapitre III",
+      id: "pari", img: "img/foto/ve_illu_06.jpg", imgCredit: "Alphonse de Neuville / Léon Benett (1872) · Public domain", level: "A2", emoji: "🎲", titleFr: "Le pari", titleNl: "De weddenschap", auteur: "Jules Verne, chapitre III",
       predict: { scenario: "Londen, 2 oktober 1872. In de Reform Club spelen heren kaart en praten over een artikel in de krant: is een reis rond de wereld in 80 dagen mogelijk?", v: "Wat denk je dat Fogg gaat zeggen of doen?" },
       lines: [
         { fr: "« Un bon Anglais ne plaisante jamais, quand il s'agit d'une chose aussi sérieuse qu'un pari, répondit Phileas Fogg.", w: [["plaisanter", "grappen maken"], ["quand il s'agit de", "als het gaat om"], ["sérieux", "serieus"]] },
@@ -494,7 +614,7 @@ THEMA_PAKKETTEN.verne = {
       challenge: [{ q: "Waarom rekent Fogg de tijd om in uren én minuten?", options: ["Het laat zien hoe precies en berekenend hij is", "Hij weet niet hoeveel 80 dagen is", "Om tijd te rekken"], answer: 0, explain: "Voor Fogg telt elke minuut." }]
     },
     {
-      id: "depart", level: "A1", emoji: "🧳", titleFr: "Le départ", titleNl: "Het vertrek", auteur: "Jules Verne, chapitre IV",
+      id: "depart", img: "img/foto/ve_londen_1870.jpg", imgCredit: "Reform Club en Carlton Club, Pall Mall (1896) · Public domain", level: "A1", emoji: "🧳", titleFr: "Le départ", titleNl: "Het vertrek", auteur: "Jules Verne, chapitre IV",
       predict: { scenario: "Het is vroeg in de avond. Passepartout denkt dat zijn meester zoals altijd om middernacht thuiskomt. Maar Fogg is er al — en roept hem.", v: "Hoe denk je dat Passepartout reageert als hij het nieuws hoort?" },
       lines: [
         { fr: "« Passepartout », reprit Mr. Fogg […].", w: [["reprit", "zei opnieuw"]] },
@@ -521,7 +641,7 @@ THEMA_PAKKETTEN.verne = {
       challenge: [{ q: "Wat zegt « je ne vous fais pas de reproche » over het karakter van Fogg?", options: ["Hij blijft altijd kalm en beleefd, zelfs bij groot nieuws", "Hij is boos", "Hij is moe"], answer: 0, explain: "Fogg verheft nooit zijn stem: onverstoorbaar." }]
     },
     {
-      id: "elephant", level: "A2", emoji: "🐘", titleFr: "L'éléphant Kiouni", titleNl: "De olifant Kiouni", auteur: "Jules Verne, chapitres X–XI",
+      id: "elephant", img: "img/foto/ve_illu_18.jpg", imgCredit: "Alphonse de Neuville / Léon Benett (1872) · Public domain", level: "A2", emoji: "🐘", titleFr: "L'éléphant Kiouni", titleNl: "De olifant Kiouni", auteur: "Jules Verne, chapitres X–XI",
       predict: { scenario: "Fogg en Passepartout zitten in de trein door India. Plotseling stopt de trein midden in het bos. De spoorlijn is nog niet af!", v: "Hoe denk je dat Fogg toch verder komt?" },
       lines: [
         { fr: "« Les voyageurs descendent ici. »", w: [["les voyageurs", "de reizigers"], ["descendre", "uitstappen"]] },
@@ -550,7 +670,7 @@ THEMA_PAKKETTEN.verne = {
       challenge: [{ q: "Wat bedoelt Passepartout met « la viande d'éléphant » tegen « un beau prix »?", options: ["Een grap: dat is wel heel duur betaald voor een olifant", "Hij wil de olifant opeten", "Olifantenvlees is goedkoop"], answer: 0, explain: "Passepartout maakt een grapje over de enorme prijs." }]
     },
     {
-      id: "jour", level: "B1", emoji: "⏰", titleFr: "Le jour gagné", titleNl: "De gewonnen dag", auteur: "Jules Verne, chapitres XXXVI–XXXVII",
+      id: "jour", img: "img/foto/ve_illu_34.jpg", imgCredit: "Alphonse de Neuville / Léon Benett (1872) · Public domain", level: "B1", emoji: "⏰", titleFr: "Le jour gagné", titleNl: "De gewonnen dag", auteur: "Jules Verne, chapitres XXXVI–XXXVII",
       predict: { scenario: "Fogg is terug in Londen en denkt dat hij te laat is: weddenschap verloren. De volgende dag gaat Passepartout naar de dominee om de bruiloft van Fogg en Aouda te regelen…", v: "Wat zou Passepartout bij de dominee kunnen ontdekken?" },
       lines: [
         { fr: "« Parce que demain… c'est dimanche ! — Non… aujourd'hui… samedi. »", w: [["demain", "morgen"], ["aujourd'hui", "vandaag"]] },
