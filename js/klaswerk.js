@@ -240,7 +240,7 @@
     try { await db.collection("klasmateriaal").doc(code).delete(); } catch (e) {}
     try { await db.collection("klassen").doc(code).delete(); } catch (e) {}
   }
-  const leegMateriaal = () => ({ planning: [], planningLink: "", rubrics: [], videos: [], opdrachten: [], intro: {} });
+  const leegMateriaal = () => ({ planning: [], planningLink: "", rubrics: [], videos: [], opdrachten: [], intro: {}, instellingen: { meting: false, ranglijst: "aan" } });
   async function laadMateriaal(code) {
     if (!db) return leegMateriaal();
     try {
@@ -249,7 +249,7 @@
     } catch (e) { return leegMateriaal(); }
   }
   async function bewaarMateriaal(code, m) {
-    const schoon = JSON.parse(JSON.stringify({ planning: m.planning, planningLink: m.planningLink || "", rubrics: m.rubrics, videos: m.videos, opdrachten: m.opdrachten, intro: m.intro || {} }));
+    const schoon = JSON.parse(JSON.stringify({ planning: m.planning, planningLink: m.planningLink || "", rubrics: m.rubrics, videos: m.videos, opdrachten: m.opdrachten, intro: m.intro || {}, instellingen: Object.assign({ meting: false, ranglijst: "aan" }, m.instellingen || {}) }));
     schoon.updated = Date.now();
     await db.collection("klasmateriaal").doc(code).set(schoon);
   }
@@ -563,7 +563,7 @@
       const tabs = h("div", { class: "kw-tabs" });
       const paneel = h("div");
       inhoud.append(tabs, paneel);
-      const TABS = [["opdr", "📥 Opdrachten & inleveren"], ["plan", "📅 Planning"], ["rub", "📏 Rubrics"], ["vid", "🎬 Video's"], ["intro", "🏁 Intro"], ["kopie", "📑 Kopiëren"]];
+      const TABS = [["opdr", "📥 Opdrachten & inleveren"], ["plan", "📅 Planning"], ["rub", "📏 Rubrics"], ["vid", "🎬 Video's"], ["intro", "🏁 Intro"], ["inst", "⚙️ Instellingen"], ["kopie", "📑 Kopiëren"]];
       function tekenTabs() { tabs.innerHTML = ""; TABS.forEach((t) => tabs.append(h("button", { class: "kw-tab" + (tab === t[0] ? " on" : ""), "data-kwtab": t[0], onClick: function () { tab = t[0]; tekenTabs(); teken(); } }, t[1]))); }
       async function opslaan(knop) {
         if (knop) { knop.disabled = true; knop.textContent = "Opslaan…"; }
@@ -577,6 +577,7 @@
         else if (tab === "rub") paneel.append(editRubrics(m, opslaan));
         else if (tab === "vid") paneel.append(editVideos(m, opslaan));
         else if (tab === "intro") { if (window.Intro) window.Intro.editor(paneel, { thema: thema, materiaal: m, opslaan: opslaan }); else paneel.append(h("p", {}, "intro.js is niet geladen.")); }
+        else if (tab === "inst") paneel.append(editInstellingen(m, opslaan));
         else if (tab === "kopie") paneel.append(kopieerPaneel(code, klassen, m, function () { tab = "opdr"; laadKlas(); }));
         else paneel.append(editOpdrachten(m, code, opslaan, ctx));
       }
@@ -584,6 +585,31 @@
     }
     klasSel.addEventListener("change", laadKlas);
     laadKlas();
+  }
+
+  /* ---- instellingen per klas: onderzoek & ranglijst ---- */
+  function editInstellingen(m, opslaan) {
+    m.instellingen = Object.assign({ meting: false, ranglijst: "aan" }, m.instellingen || {});
+    const ins = m.instellingen;
+    const card = h("div", { class: "kw-card" });
+    card.append(h("h3", {}, "⚙️ Instellingen voor deze klas"),
+      h("p", { class: "kw-muted" }, "Deze instellingen gelden alleen voor deze klas. Andere docenten en klassen merken er niets van."));
+    const cb = h("input", { type: "checkbox", "data-kw": "meting" }); cb.checked = !!ins.meting;
+    cb.addEventListener("change", function () { ins.meting = cb.checked; });
+    card.append(h("div", { class: "kw-edit-item" },
+      h("label", { style: "display:flex;gap:10px;align-items:flex-start;font-weight:700" }, cb, h("span", {}, "🧭 Begin- en eindvragenlijst (onderzoek)")),
+      h("p", { class: "kw-muted", style: "margin:6px 0 0 28px" }, "Aan: leerlingen vullen vóór de leerreis een korte vragenlijst in over lezen en cultuur, en vlak vóór het certificaat dezelfde vragenlijst opnieuw. Daarna zien ze hun eigen groei (toen en nu). De resultaten vind je bij 🛠️ Beheer → 📊 Onderzoek. Uit: leerlingen krijgen geen vragenlijst.")));
+    const sel = h("select", { "data-kw": "ranglijst" },
+      h("option", { value: "aan" }, "Aan — namen zichtbaar"),
+      h("option", { value: "anoniem" }, "Anoniem — leerlingen zien alleen hun eigen naam"),
+      h("option", { value: "uit" }, "Uit — geen ranglijst, alleen eigen groei"));
+    sel.value = ins.ranglijst || "aan";
+    sel.addEventListener("change", function () { ins.ranglijst = sel.value; });
+    card.append(h("div", { class: "kw-edit-item", style: "margin-top:12px" },
+      h("label", { style: "font-weight:700;display:block;margin-bottom:6px" }, "🏆 Ranglijst"), sel,
+      h("p", { class: "kw-muted", style: "margin:6px 0 0" }, "Een ranglijst motiveert sommige leerlingen, maar kan zwakkere lezers ontmoedigen. Kies wat bij je klas past.")));
+    card.append(h("div", { class: "kw-row", style: "margin-top:12px" }, opslaanKnop(opslaan)));
+    return card;
   }
 
   function opslaanKnop(opslaan) { const b = h("button", { class: "kw-btn kw-btn-gold", "data-kw": "opslaan" }, "💾 Opslaan"); b.addEventListener("click", function () { opslaan(b); }); return b; }

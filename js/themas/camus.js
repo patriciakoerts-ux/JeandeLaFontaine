@@ -174,8 +174,8 @@ THEMA_PAKKETTEN.camus = {
       if (ga("emotion").length) t.push("J'étais " + ga("emotion").join(" et ") + ".");
       return t.join("\n");
     },
-    voorbeeld: "<p><strong>Aujourd'hui, la fête de ma cousine</strong><br>Aujourd'hui, j'ai pris le bus pour aller chez ma tante. Il faisait chaud. Dans le bus, une femme parlait au téléphone. Je n'ai rien dit. Dans le jardin, tout le monde dansait et riait. Moi, j'ai regardé les nuages. Ma tante m'a demandé : « Tu ne danses pas ? » J'ai dit non. Elle n'a pas compris. Ça m'était égal. Le soleil brûlait mes bras. Le soir, je suis rentré. J'étais fatigué, mais calme.</p>",
-    checklist: ["Mijn tekst is in de ik-vorm en in de passé composé", "Ik gebruik korte zinnen", "Ik beschrijf minstens één zintuig (zon, hitte, geluid…)", "Er is een moment waarop ik anders reageer dan anderen verwachten", "Ik heb mijn tekst nog één keer overgelezen"],
+    voorbeeld: "<p><strong>Aujourd'hui, la fête de ma cousine</strong><br>Aujourd'hui, j'ai pris le bus pour aller chez ma tante. Il faisait chaud. Dans le bus, une femme parlait au téléphone. Je n'ai rien dit. Dans le jardin, tout le monde dansait et riait. Moi, comme Meursault sur la plage d'Alger, j'ai regardé le soleil. Ma tante m'a demandé : « Tu ne danses pas ? » J'ai dit non. Elle n'a pas compris. Ça m'était égal. Le soleil brûlait mes bras. Le soir, je suis rentré. J'étais fatigué, mais calme.</p>",
+    checklist: ["Mijn tekst is in de ik-vorm en in de passé composé", "Ik gebruik korte zinnen", "Ik beschrijf minstens één zintuig (zon, hitte, geluid…)", "Er is een moment waarop ik anders reageer dan anderen verwachten", "Ik leg een link met de wereld van Camus (Meursault, Alger, de zee…)", "Ik heb mijn tekst nog één keer overgelezen"],
     minWords: 50
   },
   commissie: {
@@ -200,7 +200,8 @@ THEMA_PAKKETTEN.camus = {
       { icon: "🧑‍🎓", name: "4. De lezer van nu", sub: "Een Franse scholier van jouw leeftijd", intro: "Herken ik iets uit mijn eigen leven?",
         checks: [
           { t: "veld", k: "lieu", ok: "Je kiest een duidelijke plek.", tip: "Kies in het atelier een plek: waar speelt jouw dag?" },
-          { t: "bevat", w: ["fatigué", "heureux", "heureuse", "triste", "calme", "en colère", "seul", "libre", "indifférent", "égal"], ok: "Je noemt je gevoel — kort en eerlijk, zoals Meursault.", tip: "Zeg in één korte zin hoe je je voelde: « J'étais fatigué(e) », « J'étais calme »." }
+          { t: "bevat", w: ["fatigué", "heureux", "heureuse", "triste", "calme", "en colère", "seul", "libre", "indifférent", "égal"], ok: "Je noemt je gevoel — kort en eerlijk, zoals Meursault.", tip: "Zeg in één korte zin hoe je je voelde: « J'étais fatigué(e) », « J'étais calme »." },
+          { t: "bevat", w: ["meursault", "alger", "camus", "casbah", "marengo", "étranger", "algérie", "méditerranée"], ok: "Je legt een link met de wereld van Camus — zo verbind je jouw dag met die van Meursault.", tip: "Leg één keer een link met Camus: « Comme Meursault, … » of « C'était comme sur la plage d'Alger »." }
         ] }
     ],
     extraTip: "Schrap één bijvoeglijk naamwoord of één « parce que » — Camus legt weinig uit."
@@ -512,9 +513,9 @@ THEMA_PAKKETTEN.camus = {
                  "Korte zinnen. Ik-vorm. Passé composé. De zon, de regen, het geluid… En één moment waarop jij anders reageerde dan de anderen verwachtten. In het schrijfatelier help ik je stap voor stap."] },
         { type: "narrative", title: "Voorbeeld — zo ziet een sterke tekst eruit",
           jean: ["Eerst de hele taak: zo kan jouw tekst eruitzien. Lees het voorbeeld en kijk waarom het werkt.", "Jij kiest zelf je eigen dag, je eigen plek en je eigen ‘étranger-moment’."],
-          readText: "<p class=\"read-label\">📓 <em>Voorbeeld-eindproduct (geschreven voor deze les)</em></p><blockquote class=\"read-quote\"><strong>Aujourd'hui, la fête de ma cousine</strong><br>Aujourd'hui, j'ai pris le bus pour aller chez ma tante. Il faisait chaud. Dans le bus, une femme parlait au téléphone. Je n'ai rien dit. Dans le jardin, tout le monde dansait et riait. Moi, j'ai regardé les nuages. Ma tante m'a demandé : « Tu ne danses pas ? » J'ai dit non. Elle n'a pas compris. Ça m'était égal. Le soleil brûlait mes bras. Le soir, je suis rentré. J'étais fatigué, mais calme.</blockquote><p class=\"read-label\">✅ <strong>Waarom is dit goed?</strong><br>① Begint met « Aujourd'hui » · ② korte zinnen (vaak minder dan 8 woorden) · ③ passé composé (<em>j'ai pris, j'ai regardé, je suis rentré</em>) · ④ zintuigen (<em>il faisait chaud, le soleil brûlait mes bras</em>) · ⑤ het étranger-moment (<em>tout le monde dansait… Moi, j'ai regardé les nuages</em>) · ⑥ een kort dialoogje · ⑦ weinig uitleg: de lezer moet zelf nadenken.</p>",
+          readText: "<p class=\"read-label\">📓 <em>Voorbeeld-eindproduct (geschreven voor deze les)</em></p><blockquote class=\"read-quote\"><strong>Aujourd'hui, la fête de ma cousine</strong><br>Aujourd'hui, j'ai pris le bus pour aller chez ma tante. Il faisait chaud. Dans le bus, une femme parlait au téléphone. Je n'ai rien dit. Dans le jardin, tout le monde dansait et riait. Moi, comme Meursault sur la plage d'Alger, j'ai regardé le soleil. Ma tante m'a demandé : « Tu ne danses pas ? » J'ai dit non. Elle n'a pas compris. Ça m'était égal. Le soleil brûlait mes bras. Le soir, je suis rentré. J'étais fatigué, mais calme.</blockquote><p class=\"read-label\">✅ <strong>Waarom is dit goed?</strong><br>① Begint met « Aujourd'hui » · ② korte zinnen (vaak minder dan 8 woorden) · ③ passé composé (<em>j'ai pris, j'ai regardé, je suis rentré</em>) · ④ zintuigen (<em>il faisait chaud, le soleil brûlait mes bras</em>) · ⑤ het étranger-moment (<em>tout le monde dansait… Moi, comme Meursault…, j'ai regardé le soleil</em>) · ⑥ een kort dialoogje · ⑦ weinig uitleg: de lezer moet zelf nadenken.</p>",
           check: [
-            { v: "Wat is het ‘étranger-moment’ in het voorbeeld?", options: ["Iedereen danst, maar hij kijkt naar de wolken", "Hij neemt de bus", "Het is warm"], correct: 0 },
+            { v: "Wat is het ‘étranger-moment’ in het voorbeeld?", options: ["Iedereen danst, maar hij kijkt naar de zon", "Hij neemt de bus", "Het is warm"], correct: 0 },
             { v: "Waarom legt de schrijver niet uit waarom hij niet danst?", options: ["Zo doet Camus het ook: de lezer moet zelf nadenken", "Hij is het vergeten", "Het mag niet in het Frans"], correct: 0 }
           ] },
         { type: "atelierstap", title: "Mon texte — schrijf je tekst in het schrijfatelier",

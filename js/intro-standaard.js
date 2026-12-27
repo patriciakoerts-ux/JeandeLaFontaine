@@ -70,16 +70,17 @@ window.INTRO_STANDAARD = {
       "Je beschrijft de plek en de mensen uit je herinnering.",
       "Je vertelt welk gevoel de herinnering geeft.",
       "Je schrijft ± 100 woorden in het Frans, met de passé composé en het imparfait.",
-      "Je gebruikt woorden uit de Banque de mots en uit de teksten van Proust."
+      "Je gebruikt woorden uit de Banque de mots en uit de teksten van Proust.",
+      "Je legt één keer een link met de wereld van Proust: Marcel, de madeleine, Combray of het Parijs van 1900 (bijv. « Comme Marcel avec sa madeleine… »)."
     ],
     voorbeeld: {
       titel: "Voorbeeld: « Ma madeleine à moi »",
       tekst: "Ma madeleine à moi : l'odeur des crêpes\n\nHier, je suis entré dans la cuisine. Ma mère faisait des crêpes. Tout à coup, j'ai senti l'odeur du beurre chaud… et je n'étais plus dans la cuisine ! J'avais huit ans, j'étais chez ma grand-mère, à la campagne. Il pleuvait. Ma grand-mère chantait une vieille chanson, et mon frère et moi, nous mangions des crêpes au sucre près de la fenêtre. Je me sentais heureux et en sécurité.\n\nJ'avais oublié ce souvenir, mais une simple odeur l'a réveillé. Comme Marcel avec sa madeleine !",
       link: "",
-      uitleg: "Waarom is dit goed? Het begint bij een zintuig (de geur van boter) · « tout à coup » springt naar vroeger · plek en mensen · een gevoel · passé composé voor nu, imparfait voor de herinnering. Dit is een voorbeeld: jouw herinnering is anders — kies iets wat jij écht hebt meegemaakt."
+      uitleg: "Waarom is dit goed? Het begint bij een zintuig (de geur van boter) · « tout à coup » springt naar vroeger · plek en mensen · een gevoel · passé composé voor nu, imparfait voor de herinnering · een link met Proust (« Comme Marcel avec sa madeleine ! »). Dit is een voorbeeld: jouw herinnering is anders — kies iets wat jij écht hebt meegemaakt."
     },
     route: {
-      pr1: "Je leert wie Marcel Proust was en waar zijn grote roman over gaat.",
+      pr1: "Je leert wie Marcel Proust was en waar zijn grote roman over gaat. · een link met Proust (« Comme Marcel avec sa madeleine ! »)",
       pr2: "Je ontdekt de plekken en mensen uit zijn herinneringen — zo leer je een plek en personen beschrijven.",
       pr2b: "Je beleeft het Parijs van de Belle Époque — salons, boulevards, nieuwe techniek — en ziet hoe Proust die wereld met humor beschrijft.",
       pr3: "Je leest het madeleine-fragment en leert hoe een zintuig een herinnering wakker maakt: het hart van je eigen tekst.",
@@ -138,13 +139,14 @@ window.INTRO_STANDAARD = {
       "Je schrijft in de ik-vorm en in de passé composé, in korte zinnen.",
       "Je beschrijft minstens één zintuig: wat je ziet, hoort of voelt.",
       "Er is een moment waarop jij anders reageert dan de groep verwacht (« Tout le monde …, mais moi, je … »).",
-      "Je schrijft ± 80–100 woorden in het Frans."
+      "Je schrijft ± 80–100 woorden in het Frans.",
+      "Je legt één keer een link met de wereld van Camus: Meursault, Alger, de zee of de zon van Algerije (bijv. « Comme Meursault, … »)."
     ],
     voorbeeld: {
       titel: "Voorbeeld: « Aujourd'hui, la fête de ma cousine »",
-      tekst: "Aujourd'hui, j'ai pris le bus pour aller chez ma tante. Il faisait chaud. Dans le bus, une femme parlait au téléphone. Je n'ai rien dit.\nDans le jardin, tout le monde dansait et riait. Moi, j'ai regardé les nuages. Ma tante m'a demandé : « Tu ne danses pas ? » J'ai dit non. Elle n'a pas compris. Ça m'était égal.\nLe soleil brûlait mes bras. Le soir, je suis rentré. J'étais fatigué, mais calme.",
+      tekst: "Aujourd'hui, j'ai pris le bus pour aller chez ma tante. Il faisait chaud. Dans le bus, une femme parlait au téléphone. Je n'ai rien dit.\nDans le jardin, tout le monde dansait et riait. Moi, comme Meursault sur la plage d'Alger, j'ai regardé le soleil. Ma tante m'a demandé : « Tu ne danses pas ? » J'ai dit non. Elle n'a pas compris. Ça m'était égal.\nLe soleil brûlait mes bras. Le soir, je suis rentré. J'étais fatigué, mais calme.",
       link: "",
-      uitleg: "Waarom is dit goed? Begint met « Aujourd'hui » · korte zinnen · passé composé · zintuigen (warmte, de zon op je armen) · het étranger-moment (iedereen danst, hij kijkt naar de wolken) · weinig uitleg. Dit is een voorbeeld: jij kiest je eigen dag en je eigen moment."
+      uitleg: "Waarom is dit goed? Begint met « Aujourd'hui » · korte zinnen · passé composé · zintuigen (warmte, de zon op je armen) · het étranger-moment (iedereen danst, hij kijkt naar de zon) · een link met Camus (« comme Meursault sur la plage d'Alger ») · weinig uitleg. Dit is een voorbeeld: jij kiest je eigen dag en je eigen moment."
     },
     route: {
       ca1: "Je leert wie Albert Camus was: een arme jongen uit Algiers die de Nobelprijs won.",

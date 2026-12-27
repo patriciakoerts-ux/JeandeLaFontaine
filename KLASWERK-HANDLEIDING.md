@@ -68,3 +68,16 @@ Er is geen betaald abonnement nodig: alles draait op het gratis Spark-abonnement
 De intropagina laat leerlingen eerst de **eindopdracht** zien, met waar het eindproduct aan moet voldoen. Daarna volgen een **voorbeeld van een eindproduct**, de **route** (wat elk hoofdstuk oplevert voor de eindopdracht) en een **korte uitleg van de app**.
 - **Per klas aanpassen:** ga naar **📋 Klaswerk**, kies je klas en open het tabblad **🏁 Intro**. Je komt er ook via de knop **✏️ Intro voor mijn klas aanpassen** op de intropagina. Je kunt daar onder meer een inleverdatum, een eigen voorbeeldtekst en een link naar een voorbeeldvideo, -PDF of -afbeelding invullen. Velden die je leeg laat, krijgen de standaardtekst.
 - **Standaardtekst voor alle klassen:** die staat in **`js/intro-standaard.js`**, met uitleg bovenaan het bestand. Verander alleen de tekst tussen de aanhalingstekens, sla op en push.
+
+## 7. Instellingen per klas (⚙️ Instellingen)
+
+In 📋 Klaswerk → ⚙️ Instellingen kies je per klas:
+
+- **🧭 Begin- en eindvragenlijst (onderzoek)**, standaard **uit**. Aan: leerlingen vullen vóór de leerreis een korte vragenlijst in over lezen en cultuur, en vlak vóór het certificaat dezelfde lijst nog een keer. Daarna zien ze zelf hoe ze gegroeid zijn. Uit: leerlingen krijgen geen vragenlijst.
+- **🏆 Ranglijst**: *aan* (namen zichtbaar), *anoniem* (leerlingen zien alleen hun eigen naam, de rest heet « Klasgenoot ») of *uit* (geen ranglijst, alleen de eigen groei in het Dashboard).
+
+Klik op 💾 Opslaan. Leerlingen krijgen de instelling de volgende keer dat ze de app openen.
+
+De resultaten staan in 🛠️ Beheer → 📊 Onderzoek:
+- **📊 Leerproces van de klas** en **⬇️ Download leerproces (CSV)**: per tekst (hoe ver gelezen, afgemaakt, gebruikte hulp, boodschap, tijd en eigen mening), per hoofdstuk (cultuurvraag en gesprek) en de eindtekst (aantal woorden, cultuurdetail ja/nee, gekozen rollen).
+- **🧭 Begin- en eindmeting** en **⬇️ Download meting (CSV)**: de vragenlijst, alleen voor klassen waarbij die aan stond.

@@ -178,7 +178,7 @@ THEMA_PAKKETTEN.proust = {
       return t.join("\n");
     },
     voorbeeld: "<p><strong>L'odeur de la crème solaire</strong><br>Aujourd'hui, je sens l'odeur de la crème solaire. Tout à coup, je suis très heureux, sans savoir pourquoi. Puis le souvenir arrive : c'est l'été, j'ai huit ans, je suis à la plage avec mon grand-père. Il fait chaud et nous mangeons une glace. C'est comme ma madeleine à moi.</p>",
-    checklist: ["Ik noem een zintuig (geur, smaak of geluid)", "Ik beschrijf een gevoel (je suis heureux / triste / …)", "Ik vertel waar, wanneer en met wie de herinnering is", "Ik heb mijn tekst nog één keer overgelezen"],
+    checklist: ["Ik noem een zintuig (geur, smaak of geluid)", "Ik beschrijf een gevoel (je suis heureux / triste / …)", "Ik vertel waar, wanneer en met wie de herinnering is", "Ik leg een link met Proust (Marcel, de madeleine, Combray…)", "Ik heb mijn tekst nog één keer overgelezen"],
     minWords: 40
   },
   commissie: {
@@ -203,6 +203,7 @@ THEMA_PAKKETTEN.proust = {
       { icon: "🧑‍🎓", name: "4. De lezer van nu", sub: "Een Franse scholier van jouw leeftijd", intro: "Voel ik wat jij voelde?",
         checks: [
           { t: "bevat", w: ["heureux", "heureuse", "triste", "content", "contente", "peur", "nostalg", "sécurité", "calme", "joie", "ému", "émue", "seul", "seule", "fier", "fière"], ok: "Je schrijft welk gevoel de herinnering geeft.", tip: "Schrijf welk gevoel de herinnering geeft: « Je me sentais heureux / triste / en sécurité… »." },
+          { t: "bevat", w: ["madeleine", "marcel", "proust", "combray", "tante léonie", "belle époque", "tilleul"], ok: "Je legt een link met de wereld van Proust — zo verbind je jouw herinnering met de zijne.", tip: "Leg één keer een link met Proust: « Comme Marcel avec sa madeleine… » of « C'est ma madeleine à moi »." },
           { t: "bevat", w: ["étais", "était", "avais", "avait", "faisait", "pleuvait", "mangions", "jouais", "jouait"], ok: "Je gebruikt het imparfait voor de achtergrond van je herinnering.", tip: "Gebruik het imparfait voor de herinnering: « il faisait beau », « j'étais », « nous jouions »…" }
         ], vraag: "Wat is het kleinste detail in jouw tekst? Proust zou er nog één aan toevoegen — welk?" }
     ],

@@ -1,151 +1,38 @@
 /* =========================================================================
-   ONDERZOEK — vaste terugblikvragen per hoofdstuk + export voor de docent
-   Elk hoofdstuk eindigt met dezelfde korte terugblik, zodat je de antwoorden
-   per hoofdstuk en per thema kunt vergelijken (ontwerponderzoek 3Hb:
+   ONDERZOEK & LEERPROCES — ontwerponderzoek 3Hb
    « Hoe kan een didactisch ontwerp bijdragen aan het toegankelijk maken van
-   Franse literatuur en cultuur? »).
+     Franse literatuur en cultuur voor leerlingen van 3Hb? »
 
-   Zelf aanpassen? Verander de teksten hieronder. Verander de « id » niet als
-   er al leerlingen hebben ingevuld (dan klopt je export niet meer).
-     schaal – stellingen 1 (helemaal oneens) t/m 5 (helemaal eens); {S} = de schrijver
-     hulp   – wat hielp bij het begrijpen? (meerdere keuzes mogelijk)
-     open   – open vragen (korte antwoorden)
+   Alles wat hier gemeten wordt, is ook een stap in het leerproces van de leerling:
+   de leerling ziet zijn eigen antwoorden en groei terug.
+
+   Onderdelen (per ontwerpprincipe):
+   P1/P5  Drie vragen na elke tekst: boodschap · tijd · eigen mening   (in de leesroutine)
+   P2     Leesroutine: begonnen / fase / afgemaakt (wordt al bijgehouden)
+   P3     Gebruikte hulp: makkelijkere versie, voorlezen, banque (automatisch) + zelfrapportage
+   P4     Cultuurvraag aan het eind van elk cultuurhoofdstuk          (CULTUURVRAAG)
+   P5     Gespreksvraag per hoofdstuk + verslag in de app             (GESPREK)
+   P6     Eindtekst met cultuurdetail (check in de export)            (CULTUURWOORDEN)
+   P7     Keuzes van de leerling in de export; ranglijst instelbaar per klas
+   Begin- en eindmeting (vragenlijst uit de probleemanalyse): AAN/UIT per klas
+   (Klaswerk → ⚙️ Instellingen).
+
+   Zelf aanpassen? Verander de teksten hieronder. Verander de id's niet meer
+   zodra leerlingen zijn begonnen.
    ========================================================================= */
 (function () {
   "use strict";
-  const VRAGEN = {
-    schaal: [
-      { id: "l1", tekst: "Ik begreep de Franse tekst(en) in dit hoofdstuk.", thema: "toegankelijk: begrip" },
-      { id: "l2", tekst: "Ik weet nu meer over de tijd en de cultuur van {S}.", thema: "cultuur: kennis" },
-      { id: "l3", tekst: "Ik vond dit hoofdstuk interessant.", thema: "betekenisvol: interesse" },
-      { id: "l4", tekst: "Wat ik las, had iets te maken met mijn eigen leven of de wereld van nu.", thema: "betekenisvol: relevantie" },
-      { id: "l5", tekst: "Ik durf nu beter zelf een Franse tekst te lezen.", thema: "toegankelijk: zelfvertrouwen" }
-    ],
-    hulp: {
-      id: "hulp", tekst: "Wat hielp jou het meest om de tekst te begrijpen? (kies er één of meer)",
-      opties: [
-        { id: "woordhulp", label: "📖 De woordhulp onder de zinnen" },
-        { id: "makkelijk", label: "🟢 De makkelijkere versie / oefentekst" },
-        { id: "voorlezen", label: "🔊 Het voorlezen" },
-        { id: "beelden", label: "🖼️ De beelden, foto's en de belevenis" },
-        { id: "tijdreis", label: "⏳ De tijdreis / het keuzepad" },
-        { id: "gids", label: "💬 De uitleg van de gids" },
-        { id: "strategie", label: "🧭 De leesstrategie (sleutelzinnen, vragen, schema)" },
-        { id: "samen", label: "👥 Overleggen met een klasgenoot of de docent" },
-        { id: "niets", label: "🤷 Niets hielp echt" }
-      ]
-    },
-    open: [
-      { id: "o1", tekst: "Wat maakte de tekst of de cultuur moeilijk — of juist leuk? Leg kort uit.", ph: "Moeilijk/leuk vond ik … omdat …" }
-    ]
-  };
   const SCHAAL_LABELS = ["helemaal oneens", "oneens", "neutraal", "eens", "helemaal eens"];
-  const K = (chId, id) => "onderzoek:" + chId + ":" + id;
-
   function el(tag, attrs, kids) {
     const e = document.createElement(tag);
     Object.keys(attrs || {}).forEach((k) => { if (k === "text") e.textContent = attrs[k]; else if (k === "html") e.innerHTML = attrs[k]; else e.setAttribute(k, attrs[k]); });
     (kids || []).forEach((c) => { if (c) e.append(c); });
     return e;
   }
-
-  /* ---- het blok onder de reflectievragen ----
-     ctx: { chId, answers, bewaar(), schrijver } → geeft { node, compleet() } */
-  function blok(ctx) {
-    const a = ctx.answers;
-    const S = ctx.schrijver || "de schrijver";
-    const box = el("div", { class: "onderzoek-blok" });
-    box.append(el("h4", { text: "📊 Kort terugblikken" }),
-      el("p", { class: "read-hint", text: "Deze vragen helpen je docent om de lessen beter te maken. Er zijn geen goede of foute antwoorden — wees eerlijk!" }));
-    VRAGEN.schaal.forEach((v) => {
-      const rij = el("div", { class: "ok-rij" }, [el("div", { class: "ok-vraag", text: v.tekst.replace("{S}", S) })]);
-      const knoppen = el("div", { class: "ok-schaal" });
-      for (let i = 1; i <= 5; i++) {
-        const b = el("button", { type: "button", class: "ok-knop" + (a[K(ctx.chId, v.id)] === i ? " gekozen" : ""), title: SCHAAL_LABELS[i - 1], text: String(i) });
-        b.addEventListener("click", () => { a[K(ctx.chId, v.id)] = i; knoppen.querySelectorAll(".ok-knop").forEach((x) => x.classList.toggle("gekozen", x === b)); ctx.bewaar(); });
-        knoppen.append(b);
-      }
-      rij.append(el("div", { class: "ok-schaalwrap" }, [el("span", { class: "ok-eind", text: "oneens" }), knoppen, el("span", { class: "ok-eind", text: "eens" })]));
-      box.append(rij);
-    });
-    const hk = K(ctx.chId, VRAGEN.hulp.id);
-    const gekozen = new Set(Array.isArray(a[hk]) ? a[hk] : []);
-    const chips = el("div", { class: "ok-chips" });
-    VRAGEN.hulp.opties.forEach((o) => {
-      const c = el("button", { type: "button", class: "ok-chip" + (gekozen.has(o.id) ? " gekozen" : ""), text: o.label });
-      c.addEventListener("click", () => {
-        if (gekozen.has(o.id)) gekozen.delete(o.id); else gekozen.add(o.id);
-        if (o.id === "niets" && gekozen.has("niets")) { [...gekozen].forEach((x) => { if (x !== "niets") gekozen.delete(x); }); }
-        else if (o.id !== "niets") gekozen.delete("niets");
-        chips.querySelectorAll(".ok-chip").forEach((x, i) => x.classList.toggle("gekozen", gekozen.has(VRAGEN.hulp.opties[i].id)));
-        a[hk] = [...gekozen]; ctx.bewaar();
-      });
-      chips.append(c);
-    });
-    box.append(el("div", { class: "ok-rij" }, [el("div", { class: "ok-vraag", text: VRAGEN.hulp.tekst }), chips]));
-    VRAGEN.open.forEach((v) => {
-      const ta = el("textarea", { class: "textarea-input", placeholder: v.ph || "" });
-      ta.value = a[K(ctx.chId, v.id)] || "";
-      ta.addEventListener("input", () => { a[K(ctx.chId, v.id)] = ta.value; ctx.bewaar(); });
-      box.append(el("div", { class: "ok-rij" }, [el("div", { class: "ok-vraag", text: v.tekst }), ta]));
-    });
-    function compleet() {
-      const okSchaal = VRAGEN.schaal.every((v) => typeof a[K(ctx.chId, v.id)] === "number");
-      const okHulp = Array.isArray(a[hk]) && a[hk].length > 0;
-      return okSchaal && okHulp;
-    }
-    return { node: box, compleet: compleet };
-  }
-
-  /* ---- hoofdstukken zonder reflectiestap krijgen er één (alleen de terugblik) ---- */
-  function vulAan(chapters) {
-    (chapters || []).forEach((c) => {
-      if (!c.steps.some((s) => s.type === "reflect")) {
-        c.steps.push({ type: "reflect", title: "Terugblik op dit hoofdstuk", intro: "Kijk even terug op wat je in dit hoofdstuk hebt gedaan.", questions: [], alleenOnderzoek: true });
-      }
-    });
-  }
-  function isLaatsteReflect(ch, idx) {
-    let last = -1; ch.steps.forEach((s, i) => { if (s.type === "reflect") last = i; });
-    return last === idx;
-  }
-
-  /* ---- export & samenvatting voor de docent ---- */
   function csvCel(v) {
     if (v === undefined || v === null) return "";
     const s = Array.isArray(v) ? v.join(", ") : String(v);
     return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-  }
-  // leerlingen: [{name, classCode, answers}] · info: { themaVan(code), titelVan(thema, chId), metNamen }
-  function rijen(leerlingen, info) {
-    const sorted = leerlingen.slice().sort((x, y) => (x.classCode + x.name).localeCompare(y.classCode + y.name));
-    const out = [];
-    sorted.forEach((l, li) => {
-      const a = l.answers || {};
-      const code = "L" + String(li + 1).padStart(2, "0");
-      const chIds = [];
-      Object.keys(a).forEach((k) => { const m = /^onderzoek:([^:]+):/.exec(k); if (m && chIds.indexOf(m[1]) === -1) chIds.push(m[1]); });
-      chIds.forEach((chId) => {
-        const r = { klas: l.classCode, thema: info.themaVan(l.classCode), leerling: info.metNamen ? l.name : code, hoofdstuk: chId, titel: info.titelVan(info.themaVan(l.classCode), chId) };
-        VRAGEN.schaal.forEach((v) => { r[v.id] = a[K(chId, v.id)]; });
-        r.hulp = a[K(chId, "hulp")] || [];
-        VRAGEN.open.forEach((v) => { r[v.id] = a[K(chId, v.id)] || ""; });
-        // de inhoudelijke reflectieantwoorden van dit hoofdstuk erbij
-        const refl = Object.keys(a).filter((k) => k.indexOf(chId + ":") === 0 && /:r\d+$/.test(k)).sort().map((k) => (a[k] || "").toString().trim()).filter(Boolean);
-        r.reflectie = refl.join(" || ");
-        out.push(r);
-      });
-    });
-    return out;
-  }
-  function csv(leerlingen, info) {
-    const R = rijen(leerlingen, info);
-    const kop = ["klas", "thema", "leerling", "hoofdstuk", "titel"].concat(VRAGEN.schaal.map((v) => v.id + " " + v.tekst.replace("{S}", "de schrijver")), [VRAGEN.hulp.tekst], VRAGEN.open.map((v) => v.tekst), ["inhoudelijke reflectie"]);
-    const lines = [kop.map(csvCel).join(";")];
-    R.forEach((r) => {
-      lines.push([r.klas, r.thema, r.leerling, r.hoofdstuk, r.titel].concat(VRAGEN.schaal.map((v) => r[v.id]), [r.hulp.map((id) => (VRAGEN.hulp.opties.find((o) => o.id === id) || { label: id }).label.replace(/^\S+\s/, ""))], VRAGEN.open.map((v) => r[v.id]), [r.reflectie]).map(csvCel).join(";"));
-    });
-    return "\ufeff" + lines.join("\r\n");
   }
   function download(naam, tekst) {
     const blob = new Blob([tekst], { type: "text/csv;charset=utf-8" });
@@ -153,26 +40,415 @@
     const a = document.createElement("a"); a.href = url; a.download = naam; document.body.append(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
   }
-  // samenvatting: gemiddelde per hoofdstuk + top hulpmiddelen
-  function samenvatting(leerlingen, info) {
-    const R = rijen(leerlingen, Object.assign({}, info, { metNamen: false }));
-    const wrap = el("div", { class: "onderzoek-samenvatting" });
-    if (!R.length) { wrap.append(el("p", { class: "read-hint", text: "Nog geen terugblikken ingevuld." })); return wrap; }
-    const groep = {};
-    R.forEach((r) => { const g = r.thema + " · " + r.hoofdstuk; (groep[g] = groep[g] || { titel: r.titel, rows: [] }).rows.push(r); });
-    const tbl = el("table", { class: "ok-tabel" });
-    const th = el("tr", {}, [el("th", { text: "Hoofdstuk" }), el("th", { text: "n" })].concat(VRAGEN.schaal.map((v) => el("th", { title: v.tekst.replace("{S}", "de schrijver"), text: v.id.toUpperCase() })), [el("th", { text: "Hielp het meest" })]));
-    tbl.append(th);
-    Object.keys(groep).forEach((g) => {
-      const rows = groep[g].rows;
-      const gem = (id) => { const xs = rows.map((r) => r[id]).filter((x) => typeof x === "number"); return xs.length ? (xs.reduce((s, x) => s + x, 0) / xs.length).toFixed(1) : "–"; };
-      const tel = {}; rows.forEach((r) => r.hulp.forEach((id) => { tel[id] = (tel[id] || 0) + 1; }));
-      const top = Object.keys(tel).sort((x, y) => tel[y] - tel[x]).slice(0, 3).map((id) => ((VRAGEN.hulp.opties.find((o) => o.id === id) || { label: id }).label.split(" ")[0]) + " " + tel[id]).join("  ");
-      tbl.append(el("tr", {}, [el("td", { text: g + (groep[g].titel && groep[g].titel !== g ? " — " + groep[g].titel : "") }), el("td", { text: String(rows.length) })].concat(VRAGEN.schaal.map((v) => el("td", { text: gem(v.id) })), [el("td", { text: top })])));
+  const filled = (v) => typeof v === "string" && v.trim().length >= 2;
+
+  /* ---------------------------------------------------------------------
+     KLASINSTELLINGEN (door de docent in Klaswerk → ⚙️ Instellingen)
+     meting: begin- en eindvragenlijst aan/uit · ranglijst: "aan" | "anoniem" | "uit"
+     --------------------------------------------------------------------- */
+  const STANDAARD_INST = { meting: false, ranglijst: "aan" };
+  const Klasinst = {
+    get: function (code) {
+      if (!code) return Object.assign({}, STANDAARD_INST);
+      try { return Object.assign({}, STANDAARD_INST, JSON.parse(localStorage.getItem("flf_inst_klas_" + code) || "{}")); } catch (e) { return Object.assign({}, STANDAARD_INST); }
+    },
+    refresh: async function (code) {
+      if (!code || typeof firebase === "undefined" || !firebase.firestore) return Klasinst.get(code);
+      try {
+        const d = await firebase.firestore().collection("klasmateriaal").doc(code).get();
+        const inst = Object.assign({}, STANDAARD_INST, (d.exists && d.data().instellingen) || {});
+        localStorage.setItem("flf_inst_klas_" + code, JSON.stringify(inst));
+        return inst;
+      } catch (e) { return Klasinst.get(code); }
+    }
+  };
+
+  /* ---------------------------------------------------------------------
+     P1/P5 — drie vragen na elke tekst (in de evaluatiefase van de leesroutine)
+     --------------------------------------------------------------------- */
+  const TEKSTVRAGEN = [
+    { k: "tijd", tekst: "In welke tijd is deze tekst geschreven? Waaraan merk je dat in de tekst?", ph: "De tekst komt uit … Dat merk ik aan …" },
+    { k: "mening", tekst: "Wat vind jíj van de boodschap van deze tekst? Leg uit waarom.", ph: "Ik vind … omdat …" }
+  ];
+  // (de boodschap zelf vraagt de leesroutine al: « Wat is de kern/moraal? »)
+
+  /* ---------------------------------------------------------------------
+     P3 — gebruikte hulp: tellen + terugkoppeling aan de leerling
+     --------------------------------------------------------------------- */
+  const HULP_LABELS = { simpel: "🟢 makkelijkere versie", voorlezen: "🔊 voorlezen", banque: "📖 Banque de mots", woordhulp: "📖 woordhulp", schema: "🗺️ schema" };
+  // zelfrapportage na het lezen wordt als volgnummer opgeslagen (zelfde lijst als READ_DONE_OPTS in de app)
+  const DONE_OPTS = ["Sleutelfragmenten aangestreept", "Zelf een vraag bedacht", "Schema ingevuld", "Woordhulp gebruikt", "Laten voorlezen (🔊)", "Makkelijkere versie gelezen", "Doorgelezen als ik iets niet snapte"];
+  function doneLabels(v) { return (v || []).map((x) => typeof x === "number" ? (DONE_OPTS[x] || String(x)) : x); }
+  function hulpTerugblik(answers, fid) {
+    const a = answers || {}, r = (k) => a["read:" + fid + ":" + k];
+    const gedaan = doneLabels(r("gedaan"));
+    const gebruikt = [];
+    if (r("simpel")) gebruikt.push("de 🟢 makkelijkere versie");
+    if (r("voorlezen")) gebruikt.push("🔊 voorlezen (" + r("voorlezen") + "×)");
+    if (gedaan.indexOf("Woordhulp gebruikt") !== -1) gebruikt.push("de 📖 woordhulp");
+    if (gedaan.indexOf("Schema ingevuld") !== -1) gebruikt.push("het 🗺️ schema");
+    if (r("banque")) gebruikt.push("de 📖 Banque de mots (" + r("banque") + "×)");
+    const box = el("div", { class: "hulp-terugblik" });
+    box.append(el("strong", { text: "🌱 Jouw hulp bij deze tekst: " }), document.createTextNode(gebruikt.length ? gebruikt.join(", ") + "." : "je las zonder extra hulp — knap!"));
+    let tip = "";
+    if (r("simpel")) tip = "Volgende stap: lees bij de volgende tekst eerst de gewone versie, en pak de makkelijkere versie pas als je vastloopt.";
+    else if ((r("voorlezen") || 0) > 4) tip = "Volgende stap: lees eerst zelf een zin, en luister daarna pas naar de 🔊.";
+    else if (gedaan.indexOf("Woordhulp gebruikt") !== -1) tip = "Volgende stap: probeer een woord eerst te raden uit de zin, en kijk daarna pas bij de woordhulp.";
+    else if (!gebruikt.length) tip = "Volgende stap: probeer een tekst van een niveau hoger (🟡 → 🔴).";
+    else tip = "Volgende stap: lees bij de volgende tekst eerst zelf een stukje, en pak de hulp pas als je echt vastloopt.";
+    box.append(el("div", { class: "read-hint", text: "💡 " + tip }));
+    return box;
+  }
+  function tel(answers, key, fid) {
+    if (!answers) return;
+    answers["hulp:" + key] = (answers["hulp:" + key] || 0) + 1;
+    if (fid) answers["read:" + fid + ":" + key] = (typeof answers["read:" + fid + ":" + key] === "number" ? answers["read:" + fid + ":" + key] : 0) + 1;
+  }
+
+  /* ---------------------------------------------------------------------
+     P4 — cultuurvraag aan het eind van elk cultuurhoofdstuk
+     (wordt als extra vraag aan de reflectie van dat hoofdstuk toegevoegd)
+     --------------------------------------------------------------------- */
+  const CULTUURVRAAG = {
+    ch2b: "Wat weet je nu over het leven en de cultuur in Frankrijk in de tijd van La Fontaine? Noem iets wat géén bekend feitje is (dus niet alleen « Versailles »), en vergelijk het met jouw leven.",
+    ve2b: "Wat weet je nu over de wereld en de cultuur van 1872? Noem iets wat géén bekend feitje is, en vergelijk het met de wereld van nu.",
+    pr2b: "Wat weet je nu over Parijs en de cultuur rond 1900? Noem iets wat géén bekend feitje is (dus niet alleen « de Eiffeltoren »), en vergelijk het met jouw leven.",
+    mo3b: "Wat weet je nu over Parijs en de cultuur rond 1721? Noem iets wat géén bekend feitje is, en vergelijk het met jouw leven.",
+    ca2: "Wat weet je nu over het leven en de cultuur in Algiers in de tijd van Camus? Noem iets wat géén bekend feitje is, en vergelijk het met jouw leven."
+  };
+
+  /* ---------------------------------------------------------------------
+     P5 — gespreksvraag per hoofdstuk (bespreken met een klasgenoot + verslag)
+     --------------------------------------------------------------------- */
+  const GESPREK = {
+    /* La Fontaine */
+    ch1: "La Fontaine vertelt over mensen via dieren. Waarom zou je een les via dieren vertellen in plaats van direct? Ken jij zo'n verhaal (film, serie, game)?",
+    ch2: "Aan het hof van Lodewijk XIV moest je de koning vleien om erbij te horen. Bestaat dat nu ook (op school, op sociale media)? Is vleien altijd slecht?",
+    ch2b: "Het volk leefde in armoede terwijl het hof feestte. Hoe zou een boer naar Versailles kijken? Waar zie jij nu grote verschillen tussen arm en rijk?",
+    ch3: "Kies samen een fabel die jullie gelezen hebben. Wat is de moraal — en klopt die volgens jullie nog in deze tijd?",
+    ch4: "Vergelijk jullie moraal van dezelfde fabel. Hebben jullie hetzelfde gevonden? Waar verschillen jullie, en waarom?",
+    ch5: "Vertel elkaar je idee voor je fabel. Snapt je klasgenoot de moraal zonder uitleg? Wat zou het verhaal sterker maken?",
+    ch6: "Welke fabel uit deze leerreis onthoud je het langst, en waarom? Wat heeft die met jouw leven te maken?",
+    /* Verne */
+    ve1: "Verne reisde zelf weinig, maar schreef over de hele wereld. Kun je goed schrijven over een plek waar je nooit bent geweest? Hoe zou jij dat aanpakken?",
+    ve2: "Fogg zet zijn fortuin op het spel voor een weddenschap. Zou jij zo'n risico nemen? Wat zegt dat over Fogg — en over jullie?",
+    ve2b: "In 1872 maakten stoomboot en telegraaf de wereld kleiner. Welke uitvinding maakt jóuw wereld kleiner — en is dat alleen maar goed?",
+    ve3: "Fogg ziet onderweg bijna niets van de landen, Passepartout wel. Reizen jullie liever als Fogg of als Passepartout? Waarom?",
+    ve4: "Fogg wint zijn weddenschap, maar wat won hij nog meer op zijn reis? Wat is volgens jullie de echte boodschap van het boek?",
+    ve5: "Vertel elkaar over je dagboekpagina. Voelt je klasgenoot zich in 1872? Welk detail maakt het echt?",
+    ve6: "Zou jij in 80 dagen rond de wereld willen? Wat zou jij willen zien dat Fogg miste?",
+    /* Proust */
+    pr1: "Proust was vaak ziek en schreef in bed over zijn herinneringen. Waarom kunnen herinneringen voor iemand zo belangrijk worden?",
+    pr2: "Combray is het dorp uit Marcels jeugd. Welke plek uit jouw jeugd zou jij beschrijven? Wat maakt die plek bijzonder?",
+    pr2b: "In het salon moest je hetzelfde denken om bij het « petit clan » te horen. Ken je zo'n groep? Hoe ga jij daarmee om?",
+    pr3: "Een smaak bracht Marcels jeugd terug. Welke geur of smaak brengt bij jou een herinnering terug? Vertel het elkaar.",
+    pr3b: "Welk schrijfgereedschap van Proust (zintuig, vergelijking, gevoel) werkt bij jullie het best als lezer? Waarom?",
+    pr4: "Vertel elkaar over je madeleine-moment. Kan je klasgenoot de herinnering « proeven »? Welk detail moet erbij?",
+    pr5: "Proust zegt dat je de verloren tijd terugvindt in kleine dingen. Klopt dat voor jullie? Geef een voorbeeld.",
+    /* Montesquieu */
+    mo1: "Montesquieu vond dat macht verdeeld moet worden. Waarom is het gevaarlijk als één persoon alle macht heeft? Ken je een voorbeeld?",
+    mo2: "« Comment peut-on être Persan ? » Wanneer werd jij (of iemand die je kent) als « vreemd » bekeken? Wat deed dat met je?",
+    mo3: "Rica bekijkt Parijs met vreemde ogen. Wat zou een bezoeker van ver vreemd vinden aan jouw school of dorp?",
+    mo3b: "In cafés en salons werd vrij gepraat, maar boeken konden verboden worden. Waar praat jij vrij over ideeën? Mag je overal alles zeggen?",
+    mo4: "De Troglodyten gingen ten onder door egoïsme. Klopt die les volgens jullie? Geef een voorbeeld van nu.",
+    mo5: "Vertel elkaar wat je in je lettre persane met « vreemde ogen » bekijkt. Raadt je klasgenoot wat je bedoelt? Is je kritiek grappig of gemeen?",
+    mo6: "Wat heb je geleerd door je eigen wereld met « vreemde ogen » te bekijken? Zou je dat vaker doen?",
+    /* Camus */
+    ca1: "Meester Germain veranderde het leven van Camus. Wie heeft jou ooit echt geholpen? Vertel het elkaar.",
+    ca2: "Algiers bestond uit twee werelden met ongelijke rechten. Waarom hebben de Arabische personages in het boek geen naam, denken jullie?",
+    ca3: "Meursault huilt niet op de begrafenis van zijn moeder. Betekent dat dat hij niet van haar hield? Zijn jullie het met elkaar eens?",
+    ca3b: "Camus legt bijna niets uit: je moet zelf nadenken. Vinden jullie dat prettig of lastig om te lezen? Waarom?",
+    ca4: "Werd Meursault veroordeeld voor de moord, of omdat hij anders was? Kies allebei een kant en geef een argument.",
+    ca5: "Vertel elkaar over je tekst. Herkent je klasgenoot het étranger-moment? Klinkt het als Camus?",
+    ca6: "Voelde jij je weleens een « étranger » in een groep? Wat deed je toen?"
+  };
+  // stappen toevoegen aan de hoofdstukken (cultuurvraag + gesprek)
+  function vulAan(chapters) {
+    (chapters || []).forEach((c) => {
+      if (CULTUURVRAAG[c.id]) {
+        const rs = c.steps.filter((s) => s.type === "reflect");
+        const r = rs[rs.length - 1];
+        if (r && !r.cultuurvraag) { r.questions = (r.questions || []).concat([CULTUURVRAAG[c.id]]); r.cultuurvraag = r.questions.length - 1; }
+      }
+      if (GESPREK[c.id] && !c.steps.some((s) => s.type === "gesprek")) {
+        const stap = { type: "gesprek", title: "Gesprek — bespreek het met een klasgenoot", vraag: GESPREK[c.id] };
+        // achteraan, zodat de voortgang van leerlingen die al bezig zijn klopt
+        // (stappen worden op volgnummer opgeslagen); in het laatste hoofdstuk vóór het certificaat
+        const pos = c.steps.findIndex((s) => s.type === "certificate");
+        if (pos === -1) c.steps.push(stap); else c.steps.splice(pos, 0, stap);
+      }
     });
-    wrap.append(tbl, el("p", { class: "read-hint", text: "Gemiddelde op een schaal van 1–5. " + VRAGEN.schaal.map((v) => v.id.toUpperCase() + " = " + v.thema).join(" · ") }));
+  }
+  // het gesprek: vraag + korte instructie + verslag (wat zei ik / wat zei de ander / waar zijn we het (on)eens)
+  function gesprekKaart(ctx) {
+    // ctx: { chId, vraag, answers, bewaar(), klaar(fn|null), done }
+    const a = ctx.answers, K = (k) => "gesprek:" + ctx.chId + ":" + k;
+    const card = el("div", { class: "activity-card gesprek-kaart" });
+    card.append(el("h3", { text: "💬 Gesprek — bespreek het met een klasgenoot" }),
+      el("div", { class: "gesprek-vraag", text: ctx.vraag }),
+      el("p", { class: "read-hint", text: "Praat 3 minuten met je buurman of buurvrouw (of in een groepje). Luister goed naar elkaar. Schrijf daarna kort op hoe het gesprek ging." }));
+    const velden = [["ik", "Wat zei jij? Wat is jouw mening, en waarom?", "Ik zei dat … omdat …"], ["ander", "Wat zei je klasgenoot?", "Mijn klasgenoot vond …"], ["samen", "Waar waren jullie het (on)eens? Ben je van mening veranderd?", "We waren het eens/oneens over … Ik denk nu …"]];
+    const tas = velden.map(([k, label, ph]) => {
+      const ta = el("textarea", { class: "textarea-input", placeholder: ph });
+      ta.value = a[K(k)] || "";
+      ta.addEventListener("input", () => { a[K(k)] = ta.value; ctx.bewaar(); });
+      card.append(el("div", { class: "ok-rij" }, [el("div", { class: "ok-vraag", text: label }), ta]));
+      return ta;
+    });
+    if (ctx.klaar) {
+      const melding = el("p", { class: "read-hint", style: "color:var(--wine)" });
+      const b = el("button", { type: "button", class: "btn btn-gold big block", text: "Gesprek opgeslagen ✓" });
+      b.addEventListener("click", () => {
+        if (tas.some((t) => t.value.trim().length < 3)) { melding.textContent = "Vul alle drie de vakjes kort in."; return; }
+        ctx.bewaar(); ctx.klaar(); b.replaceWith(el("div", { style: "text-align:center" }, [el("span", { class: "status-pill done", text: "✓ Gesprek bewaard" })]));
+      });
+      card.append(melding, b);
+    } else card.append(el("div", { style: "text-align:center" }, [el("span", { class: "status-pill done", text: "✓ Gesprek bewaard — je kunt je verslag nog aanpassen" })]));
+    return card;
+  }
+
+  /* ---------------------------------------------------------------------
+     P6 — cultuurdetail in de eindtekst (check per thema voor de export)
+     --------------------------------------------------------------------- */
+  const CULTUURWOORDEN = {
+    lafontaine: ["roi", "versailles", "cour", "louis", "paysan", "château", "seigneur", "noble", "fable"],
+    verne: ["1872", "suez", "bombay", "calcutta", "hong", "yokohama", "san francisco", "new york", "londres", "canal", "télégra", "vapeur", "paquebot", "inde", "japon", "colonie", "journal", "fogg", "passepartout"],
+    proust: ["combray", "paris", "salon", "boulevard", "1900", "belle époque", "métro", "madeleine", "marcel", "proust", "tante", "tilleul", "église", "clocher"],
+    montesquieu: ["perse", "persan", "ispahan", "paris", "rica", "usbek", "lune", "café", "salon", "roi"],
+    camus: ["alger", "meursault", "camus", "casbah", "tram", "marengo", "méditerranée", "étranger", "plage", "mer"]
+  };
+
+  /* =========================================================================
+     BEGIN- EN EINDMETING — letterlijk de vragenlijst uit de probleemanalyse
+     (zelfde vragen vóór en na, zodat je kunt vergelijken). Alleen de eindmeting
+     heeft twee extra vragen (e1, e2) en een terugblik op het eigen leerproces (e3).
+     Pas de teksten aan als je wilt, maar verander de id's niet meer zodra
+     leerlingen zijn begonnen.
+     type: "open" = vrije tekst · "schaal" = 1 (helemaal oneens) t/m 5 (helemaal eens)
+     ========================================================================= */
+  const METING = [
+    { id: "m1", type: "open", tekst: "Hoe vind je het om teksten in het Frans te lezen?" },
+    { id: "m2", type: "open", tekst: "Wat gaat je goed af bij het lezen van Franse teksten?" },
+    { id: "m3", type: "open", tekst: "Wat vind je lastig bij het lezen van Franse teksten?" },
+    { id: "m4", type: "open", tekst: "Wat denk je meestal wanneer je een Franse tekst ziet in de les?" },
+    { id: "m5", type: "open", tekst: "Wat heb je tot nu toe in de lessen geleerd over Frankrijk en de Franstalige cultuur?" },
+    { id: "m6", type: "open", tekst: "Wat doet de docent volgens jou tijdens de lessen om het cultuurbewustzijn te vergroten?" },
+    { id: "m7", type: "open", tekst: "Wat zou jou helpen om Franse teksten beter te begrijpen?" },
+    { id: "m8", type: "schaal", tekst: "Ik vind Franse leesteksten moeilijk." },
+    { id: "m9", type: "open", tekst: "Wat vind jij het lastigst bij Franse leesteksten?" },
+    { id: "m10", type: "schaal", tekst: "Ik begrijp meestal waar een Franse tekst over gaat." },
+    { id: "m11", type: "schaal", tekst: "In de lessen Frans leer ik over Frankrijk en de Franstalige cultuur." },
+    { id: "m12", type: "open", tekst: "Ik heb tijdens de lessen Frans weleens een Frans verhaal, fabel of ander literair verhaal gelezen." }
+  ];
+  const METING_EIND = [
+    { id: "e1", type: "open", tekst: "Welke literaire tekst(en) heb je in deze lessen gelezen? Noem de titel(s) en de schrijver." },
+    { id: "e2", type: "open", tekst: "Waarom las je een tekst verder (of juist niet)? Bijvoorbeeld: ik was nieuwsgierig naar het verhaal, ik moest wel, de hulp maakte het makkelijk…" }
+  ];
+  const MK = (fase, id) => "meting:" + fase + ":" + id;
+  function metingKlaar(answers, fase) { return !!(answers && answers[MK(fase, "klaar")]); }
+
+  /* ctx: { fase: "begin"|"eind", answers, bewaar(), klaar() , naam } → DOM-element */
+  function metingKaart(ctx) {
+    const a = ctx.answers, fase = ctx.fase;
+    const vragen = fase === "eind" ? METING.concat(METING_EIND) : METING;
+    const card = el("div", { class: "activity-card meting-kaart" });
+    card.append(el("h3", { text: fase === "begin" ? "🧭 Startmeting — waar sta jij nu?" : "🏁 Eindmeting — wat is er veranderd?" }),
+      el("p", { html: fase === "begin"
+        ? "Voordat je begint, kijk je even naar jezelf als lezer. Er zijn <strong>geen goede of foute antwoorden</strong>. Aan het eind van de leerreis beantwoord je dezelfde vragen opnieuw — dan zie je zelf wat je hebt geleerd."
+        : "Je beantwoordt dezelfde vragen als aan het begin. Daarna zie je je antwoorden van toen en nu naast elkaar." }));
+    const velden = [];
+    vragen.forEach((v, i) => {
+      const k = MK(fase, v.id);
+      const rij = el("div", { class: "ok-rij" }, [el("div", { class: "ok-vraag", text: (i + 1) + ". " + v.tekst })]);
+      if (v.type === "schaal") {
+        const knoppen = el("div", { class: "ok-schaal" });
+        for (let n = 1; n <= 5; n++) {
+          const b = el("button", { type: "button", class: "ok-knop" + (a[k] === n ? " gekozen" : ""), title: SCHAAL_LABELS[n - 1], text: String(n) });
+          b.addEventListener("click", () => { a[k] = n; knoppen.querySelectorAll(".ok-knop").forEach((x) => x.classList.toggle("gekozen", x === b)); ctx.bewaar(); });
+          knoppen.append(b);
+        }
+        rij.append(el("div", { class: "ok-schaalwrap" }, [el("span", { class: "ok-eind", text: "helemaal oneens" }), knoppen, el("span", { class: "ok-eind", text: "helemaal eens" })]));
+        velden.push(() => typeof a[k] === "number");
+      } else {
+        const ta = el("textarea", { class: "textarea-input", rows: "2" });
+        ta.value = a[k] || "";
+        ta.addEventListener("input", () => { a[k] = ta.value; ctx.bewaar(); });
+        rij.append(ta);
+        velden.push(() => (a[k] || "").trim().length >= 2);
+      }
+      card.append(rij);
+    });
+    const melding = el("p", { class: "read-hint", style: "color:var(--wine)" });
+    const knop = el("button", { type: "button", class: "btn btn-gold big block", text: fase === "begin" ? "Klaar — start mijn leerreis ✒️" : "Klaar — laat zien wat er veranderd is ✒️" });
+    knop.addEventListener("click", () => {
+      const leeg = velden.map((f, i) => f() ? 0 : i + 1).filter(Boolean);
+      if (leeg.length) { melding.textContent = "Vul nog in: vraag " + leeg.join(", ") + "."; return; }
+      a[MK(fase, "klaar")] = new Date().toISOString(); ctx.bewaar();
+      card.replaceWith(fase === "begin" ? startpunt(a, ctx) : vergelijking(a, ctx));
+    });
+    card.append(melding, knop);
+    if (metingKlaar(a, fase)) { return fase === "begin" ? startpunt(a, ctx) : vergelijking(a, ctx); }
+    return card;
+  }
+  // na de beginmeting: jouw startpunt + passende hulp (gericht op het leerproces)
+  function startpunt(a, ctx) {
+    const moeilijk = a[MK("begin", "m8")], begrijp = a[MK("begin", "m10")];
+    const card = el("div", { class: "activity-card meting-kaart" });
+    card.append(el("h3", { text: "🧭 Jouw startpunt" }),
+      el("p", { text: "Dit schreef je over jezelf als lezer. Aan het eind kijk je hier weer naar." }),
+      el("div", { class: "meting-citaat" }, [el("strong", { text: "Wat ik lastig vind: " }), document.createTextNode(a[MK("begin", "m3")] || "")]),
+      el("div", { class: "meting-citaat" }, [el("strong", { text: "Wat mij zou helpen: " }), document.createTextNode(a[MK("begin", "m7")] || "")]));
+    const tips = [];
+    if (moeilijk >= 4 || begrijp <= 2) tips.push("Begin bij een tekst met de 🟢 makkelijkere versie of een ✏️ oefentekst, en gebruik de woordhulp onder elke zin. Zet daarna een stap: probeer de gewone versie.");
+    else tips.push("Probeer eerst de gewone versie van een tekst. Gebruik de woordhulp alleen als je echt vastloopt.");
+    tips.push("Lees elke tekst in drie stappen: eerst voorspellen, dan lezen met een strategie, dan terugkijken. Zo geef je minder snel op.");
+    tips.push("Kijk in de belevenissen goed rond: wat je daar over de cultuur ontdekt, helpt je de tekst te begrijpen.");
+    card.append(el("h4", { text: "💡 Tips voor jouw leerreis" }), el("ul", {}, tips.map((t) => el("li", { text: t }))));
+    if (ctx.verder) { const b = el("button", { type: "button", class: "btn btn-gold big block", text: "Naar mijn leerreis 🗺️" }); b.addEventListener("click", ctx.verder); card.append(b); }
+    return card;
+  }
+  // na de eindmeting: toen en nu naast elkaar + reflectie op eigen leerproces
+  function vergelijking(a, ctx) {
+    const card = el("div", { class: "activity-card meting-kaart" });
+    card.append(el("h3", { text: "🌱 Toen en nu — jouw groei als lezer" }));
+    const tbl = el("table", { class: "ok-tabel" }, [el("tr", {}, [el("th", { text: "Stelling" }), el("th", { text: "Begin" }), el("th", { text: "Nu" })])]);
+    METING.filter((v) => v.type === "schaal").forEach((v) => {
+      const b = a[MK("begin", v.id)], e = a[MK("eind", v.id)];
+      tbl.append(el("tr", {}, [el("td", { text: v.tekst }), el("td", { text: b ? b + " — " + SCHAAL_LABELS[b - 1] : "–" }), el("td", { text: e ? e + " — " + SCHAAL_LABELS[e - 1] : "–" })]));
+    });
+    card.append(tbl);
+    [["m3", "Wat ik lastig vond / vind"], ["m5", "Wat ik weet over Frankrijk en de Franstalige cultuur"], ["m7", "Wat mij helpt"]].forEach(([id, label]) => {
+      card.append(el("div", { class: "meting-citaat" }, [el("strong", { text: label }), el("div", { text: "Begin: " + (a[MK("begin", id)] || "–") }), el("div", { text: "Nu: " + (a[MK("eind", id)] || "–") })]));
+    });
+    const k = MK("eind", "e3");
+    const ta = el("textarea", { class: "textarea-input", placeholder: "Ik zie dat ik … Dat komt doordat …" });
+    ta.value = a[k] || "";
+    ta.addEventListener("input", () => { a[k] = ta.value; ctx.bewaar(); });
+    card.append(el("div", { class: "ok-rij" }, [el("div", { class: "ok-vraag", text: "Wat zie je aan jezelf veranderen als lezer van Franse teksten? Wat hielp jou daarbij het meest?" }), ta]));
+    if (ctx.klaar) {
+      const b = el("button", { type: "button", class: "btn btn-gold big block", text: "Opslaan ✓" });
+      b.addEventListener("click", () => { if ((ta.value || "").trim().length < 5) { ta.focus(); return; } ctx.bewaar(); ctx.klaar(); b.replaceWith(el("div", { style: "text-align:center" }, [el("span", { class: "status-pill done", text: "✓ Bewaard" })])); });
+      card.append(b);
+    }
+    return card;
+  }
+  // eindmeting als stap vóór het certificaat in het laatste hoofdstuk
+  function vulAanMeting(chapters) {
+    const last = (chapters || [])[chapters.length - 1];
+    if (!last || last.steps.some((s) => s.type === "meting")) return;
+    const ci = last.steps.findIndex((s) => s.type === "certificate");
+    const stap = { type: "meting", fase: "eind", title: "Eindmeting — wat is er veranderd?" };
+    if (ci >= 0) last.steps.splice(ci, 0, stap); else last.steps.push(stap);
+  }
+  function metingCsv(leerlingen, info) {
+    const sorted = leerlingen.slice().sort((x, y) => (x.classCode + x.name).localeCompare(y.classCode + y.name));
+    const ids = METING.map((v) => v.id);
+    const kop = ["klas", "thema", "leerling", "begin ingevuld", "eind ingevuld"].concat(ids.map((id) => "BEGIN " + id), ids.map((id) => "EIND " + id), ["EIND e1", "EIND e2", "EIND e3 (terugblik)"]);
+    const lines = [kop.join(";"), ";;;;" + ";" + METING.map((v) => csvCel(v.tekst)).join(";") + ";" + METING.map((v) => csvCel(v.tekst)).join(";") + ";" + csvCel(METING_EIND[0].tekst) + ";" + csvCel(METING_EIND[1].tekst) + ";Wat zie je aan jezelf veranderen?"];
+    sorted.forEach((l, li) => {
+      const a = l.answers || {};
+      if (!a[MK("begin", "klaar")] && !a[MK("eind", "klaar")]) return;
+      const row = [l.classCode, info.themaVan(l.classCode), info.metNamen ? l.name : "L" + String(li + 1).padStart(2, "0"), (a[MK("begin", "klaar")] || "").slice(0, 10), (a[MK("eind", "klaar")] || "").slice(0, 10)]
+        .concat(ids.map((id) => a[MK("begin", id)]), ids.map((id) => a[MK("eind", id)]), [a[MK("eind", "e1")], a[MK("eind", "e2")], a[MK("eind", "e3")]]);
+      lines.push(row.map(csvCel).join(";"));
+    });
+    return "\ufeff" + lines.join("\r\n");
+  }
+  function metingSamenvatting(leerlingen) {
+    const wrap = el("div", {});
+    const schaal = METING.filter((v) => v.type === "schaal");
+    const tel = (fase, id) => { let n = 0, eens = 0; leerlingen.forEach((l) => { const x = (l.answers || {})[MK(fase, id)]; if (typeof x === "number") { n++; if (x >= 4) eens++; } }); return { n, eens }; };
+    const tbl = el("table", { class: "ok-tabel" }, [el("tr", {}, [el("th", { text: "Stelling" }), el("th", { text: "Begin: eens" }), el("th", { text: "Eind: eens" })])]);
+    schaal.forEach((v) => { const b = tel("begin", v.id), e = tel("eind", v.id); tbl.append(el("tr", {}, [el("td", { text: v.tekst }), el("td", { text: b.eens + " van " + b.n }), el("td", { text: e.eens + " van " + e.n })])); });
+    wrap.append(el("h4", { text: "🧭 Begin- en eindmeting" }), tbl, el("p", { class: "read-hint", text: "« Eens » = 4 (eens) of 5 (helemaal eens). De open antwoorden staan in de CSV." }));
     return wrap;
   }
 
-  window.Onderzoek = { VRAGEN: VRAGEN, blok: blok, vulAan: vulAan, isLaatsteReflect: isLaatsteReflect, csv: csv, download: download, samenvatting: samenvatting };
+  /* ---------------------------------------------------------------------
+     EXPORT LEERPROCES — één rij per leerling per tekst / hoofdstuk / eindtekst
+     info: { metNamen, themaVan(code), chapters(thema), teksten(thema) }
+     --------------------------------------------------------------------- */
+  function fase(a, fid) {
+    const r = (k) => a["read:" + fid + ":" + k];
+    if (r("klaar")) return 3;
+    if (filled(r("moraal")) || r("klopt")) return 3;
+    if (r("gestart") || (r("frag") || []).length) return 2;
+    if (filled(r("onderwerp")) || filled(r("voorkennis"))) return 1;
+    return 0;
+  }
+  const KOP = ["klas", "thema", "leerling", "soort", "id", "titel",
+    "begonnen", "verste fase (1 vóór · 2 tijdens · 3 na)", "afgemaakt", "makkelijkere versie", "voorlezen (×)", "zelf genoemde hulp",
+    "boodschap (eigen woorden)", "tijd", "eigen mening",
+    "cultuurvraag", "gesprek: ik", "gesprek: klasgenoot", "gesprek: samen",
+    "eindtekst", "woorden", "cultuurdetail in eindtekst", "keuzes (rollen)", "Banque de mots (×)"];
+  function leerprocesRijen(leerlingen, info) {
+    const sorted = leerlingen.slice().sort((x, y) => (x.classCode + x.name).localeCompare(y.classCode + y.name));
+    const out = [];
+    sorted.forEach((l, li) => {
+      const a = l.answers || {};
+      const thema = info.themaVan(l.classCode);
+      const wie = info.metNamen ? l.name : "L" + String(li + 1).padStart(2, "0");
+      const basis = [l.classCode, thema, wie];
+      // teksten
+      const fids = [];
+      Object.keys(a).forEach((k) => { const m = /^read:([^:]+):/.exec(k); if (m && fids.indexOf(m[1]) === -1) fids.push(m[1]); });
+      const tekst = (id) => ((info.teksten && info.teksten(thema)) || []).find((t) => t.id === id);
+      fids.forEach((fid) => {
+        const r = (k) => a["read:" + fid + ":" + k];
+        const t = tekst(fid);
+        out.push(basis.concat(["tekst", fid, t ? t.titleFr : "", r("gestart") ? "ja" : (fase(a, fid) ? "ja" : "nee"), fase(a, fid), r("klaar") ? "ja" : "nee", r("simpel") ? "ja" : "nee", r("voorlezen") || 0, doneLabels(r("gedaan")),
+          r("moraal") || "", r("tijd") || "", r("mening") || "", "", "", "", "", "", "", "", "", r("banque") || 0]));
+      });
+      // hoofdstukken: cultuurvraag + gesprek
+      ((info.chapters && info.chapters(thema)) || []).forEach((c) => {
+        let cv = "";
+        c.steps.forEach((s, i) => { if (s.type === "reflect" && typeof s.cultuurvraag === "number") cv = a[c.id + ":" + i + ":r" + s.cultuurvraag] || ""; });
+        const g = (k) => a["gesprek:" + c.id + ":" + k] || "";
+        if (!cv && !g("ik") && !g("ander") && !g("samen")) return;
+        out.push(basis.concat(["hoofdstuk", c.id, "H" + c.num + " " + c.title, "", "", "", "", "", "", "", "", "", cv, g("ik"), g("ander"), g("samen"), "", "", "", "", ""]));
+      });
+      // eindtekst + keuzes
+      const story = (a["atelier:story"] || "").toString().trim();
+      const woorden = story ? story.split(/\s+/).filter(Boolean).length : 0;
+      const cw = (CULTUURWOORDEN[thema] || []).filter((w) => story.toLowerCase().indexOf(w) !== -1);
+      const rollen = Object.keys(a).filter((k) => /^persp:/.test(k)).map((k) => k.split(":").slice(1, 2)[0] + "=" + (a[k] || []).join("/"));
+      if (story || rollen.length) out.push(basis.concat(["eindtekst", "atelier", "", "", "", "", "", "", "", "", "", "", "", "", "", "", story, woorden, cw.length ? "ja (" + cw.join(", ") + ")" : "nee", rollen.join(" · "), ""]));
+    });
+    return out;
+  }
+  function leerprocesCsv(leerlingen, info) {
+    return "\ufeff" + [KOP.map(csvCel).join(";")].concat(leerprocesRijen(leerlingen, info).map((r) => r.map(csvCel).join(";"))).join("\r\n");
+  }
+  function leerprocesSamenvatting(leerlingen, info) {
+    const R = leerprocesRijen(leerlingen, Object.assign({}, info, { metNamen: false }));
+    const wrap = el("div", {});
+    const teksten = R.filter((r) => r[3] === "tekst");
+    const begonnen = teksten.filter((r) => r[6] === "ja").length, af = teksten.filter((r) => r[8] === "ja").length;
+    const simpel = teksten.filter((r) => r[9] === "ja").length, voor = teksten.filter((r) => r[10] > 0).length, banq = teksten.filter((r) => r[23] > 0).length;
+    const zelf = {}; teksten.forEach((r) => (r[11] || []).forEach((x) => { zelf[x] = (zelf[x] || 0) + 1; }));
+    const top = Object.keys(zelf).sort((x, y) => zelf[y] - zelf[x]).slice(0, 4).map((x) => x + " (" + zelf[x] + "×)").join(" · ");
+    const drie = teksten.filter((r) => filled(r[12]) && filled(r[13]) && filled(r[14])).length;
+    const hst = R.filter((r) => r[3] === "hoofdstuk");
+    const eind = R.filter((r) => r[3] === "eindtekst" && r[19]);
+    const pct = (x, n) => n ? Math.round(100 * x / n) + "%" : "–";
+    const lijst = [
+      ["P2 · leesroutine", begonnen + " teksten begonnen · " + af + " helemaal afgemaakt (" + pct(af, begonnen) + ")"],
+      ["P3 · hulp", "makkelijkere versie bij " + simpel + " teksten · voorlezen bij " + voor + " teksten · Banque de mots bij " + banq + " teksten" + (top ? " · zelf genoemd: " + top : "")],
+      ["P1/P5 · na het lezen", drie + " van " + teksten.length + " teksten met boodschap, tijd én eigen mening"],
+      ["P4/P5 · hoofdstukken", hst.filter((r) => filled(r[15])).length + " cultuurvragen beantwoord · " + hst.filter((r) => filled(r[16])).length + " gesprekken met verslag"],
+      ["P6 · eindtekst", eind.length + " eindteksten · " + eind.filter((r) => /^ja/.test(r[21])).length + " met een cultuurdetail"]
+    ];
+    wrap.append(el("h4", { text: "📊 Leerproces van de klas" }), el("table", { class: "ok-tabel" }, lijst.map(([k, v]) => el("tr", {}, [el("td", { text: k }), el("td", { text: v })]))),
+      el("p", { class: "read-hint", text: "Gebaseerd op " + leerlingen.length + " leerling(en). Alle antwoorden staan per leerling in de CSV." }));
+    return wrap;
+  }
+
+  window.Onderzoek = {
+    Klasinst: Klasinst, TEKSTVRAGEN: TEKSTVRAGEN, hulpTerugblik: hulpTerugblik, tel: tel,
+    vulAan: vulAan, gesprekKaart: gesprekKaart, CULTUURVRAAG: CULTUURVRAAG, GESPREK: GESPREK, CULTUURWOORDEN: CULTUURWOORDEN,
+    METING: METING, metingKaart: metingKaart, metingKlaar: metingKlaar, vulAanMeting: vulAanMeting, metingCsv: metingCsv, metingSamenvatting: metingSamenvatting,
+    leerprocesCsv: leerprocesCsv, leerprocesSamenvatting: leerprocesSamenvatting, download: download
+  };
+  // banque-gebruik tellen (P3)
+  document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest("#banque-launcher") && window.__ozTel) window.__ozTel("banque"); }, true);
 })();

@@ -10,6 +10,7 @@
   const TH = window.ACTIVE_THEMA;
   const THEMA_IS_LF = TH.id === "lafontaine";
   if (window.Onderzoek) Object.keys(window.THEMA_PAKKETTEN || {}).forEach(function (k) { Onderzoek.vulAan(THEMA_PAKKETTEN[k].chapters); });
+  if (window.Onderzoek && Onderzoek.vulAanMeting) Object.keys(window.THEMA_PAKKETTEN || {}).forEach(function (k) { Onderzoek.vulAanMeting(THEMA_PAKKETTEN[k].chapters); });
   // rijke thema's: foto's/gravures altijd heel tonen (niet bijsnijden), La Fontaine blijft zoals het was
   try { document.documentElement.classList.toggle("thema-rijk", !THEMA_IS_LF); } catch (e) {}
   const CHAPTERS = TH.chapters;
@@ -77,6 +78,7 @@
     try {
       if (!("speechSynthesis" in window)) { toast("Voorlezen wordt niet ondersteund in deze browser."); return; }
       window.speechSynthesis.cancel();
+      if (window.__ozTel && typeof currentRoute !== "undefined" && currentRoute && currentRoute.name === "fable") window.__ozTel("voorlezen");
       const u = new SpeechSynthesisUtterance(text);
       const L = lang || "fr-FR";
       u.lang = L;
@@ -235,7 +237,7 @@
   }
 
   /* ---------------- reward config ---------------- */
-  const STEP_FEATHERS = { narrative: 2, quiz: 8, order: 8, match: 8, hotspots: 8, tour: 10, reflect: 6, writer: 12, compose: 12, atelierstap: 12, verhaal: 10, fotospeur: 8, commission: 12, product: 8, escape: 15, certificate: 20, perspective: 8, sort: 8, peertip: 6 };
+  const STEP_FEATHERS = { narrative: 2, quiz: 8, order: 8, match: 8, hotspots: 8, tour: 10, reflect: 6, writer: 12, compose: 12, atelierstap: 12, verhaal: 10, fotospeur: 8, commission: 12, product: 8, escape: 15, certificate: 20, perspective: 8, sort: 8, peertip: 6, gesprek: 6, meting: 6 };
   const TOTAL_STEPS = CHAPTERS.reduce((n, c) => n + c.steps.length, 0);
 
   /* ---------------- progress helpers ---------------- */
@@ -580,6 +582,17 @@
      ========================================================= */
   let currentRoute = { name: null, param: null };
   let activeWorld = null;
+  const OZ_GATED = ["map", "chapter", "fables", "fable", "atelier", "belevenis", "world"];
+  let ozInstGeladen = false;
+  function pasRanglijstToe(inst) {
+    const knop = document.querySelector('.nav-btn[data-nav="leaderboard"]');
+    if (knop) knop.style.display = (!isTeacher() && inst && inst.ranglijst === "uit") ? "none" : "";
+  }
+  window.__ozTel = function (k) {
+    if (!window.Onderzoek || !progress || isTeacher()) return;
+    const fid = currentRoute && currentRoute.name === "fable" ? currentRoute.param : null;
+    Onderzoek.tel(progress.answers, k, fid); save(LS.progress, progress); scheduleFbSync();
+  };
   function go(name, param) {
     if (activeWorld) { try { activeWorld.dispose(); } catch (e) {} activeWorld = null; }
     currentRoute = { name: name, param: param };
@@ -587,6 +600,18 @@
     const view = $("#view");
     view.innerHTML = "";
     window.scrollTo(0, 0);
+    // startmeting: leerlingen vullen eerst de beginmeting in voordat de leerreis start
+    if (window.Onderzoek && !isTeacher() && classCode && !ozInstGeladen) {
+      ozInstGeladen = true;
+      Onderzoek.Klasinst.refresh(classCode).then(function (inst) {
+        pasRanglijstToe(inst);
+        if (inst.meting && currentRoute && OZ_GATED.indexOf(currentRoute.name) !== -1 && !Onderzoek.metingKlaar(progress.answers, "begin")) go(currentRoute.name, currentRoute.param);
+      });
+    }
+    if (window.Onderzoek && !isTeacher() && progress && progress.answers && OZ_GATED.indexOf(name) !== -1 && Onderzoek.Klasinst.get(classCode).meting && !Onderzoek.metingKlaar(progress.answers, "begin")) {
+      view.append(h("div", { class: "chapter-view" }, Onderzoek.metingKaart({ fase: "begin", answers: progress.answers, bewaar: function () { save(LS.progress, progress); scheduleFbSync(); }, verder: function () { go(name, param); } })));
+      return;
+    }
     if (name === "map") renderMap(view);
     else if (name === "dashboard") renderDashboard(view);
     else if (name === "leaderboard") renderLeaderboard(view);
@@ -1274,14 +1299,16 @@
       const ozCard = h("div", { class: "db-card", style: "margin-top:28px" });
       const ozBody = h("div", {});
       const metNamen = h("input", { type: "checkbox" });
-      const ozInfo = (namen) => ({ metNamen: namen, themaVan: (code) => KLAS_THEMA[code] || "lafontaine", titelVan: (t, chId) => { const P = THEMA_PAKKETTEN[t]; const c = P && (P.chapters || []).find((x) => x.id === chId); return c ? "H" + c.num + " " + c.title : chId; } });
+      const ozInfo = (namen) => ({ metNamen: namen, themaVan: (code) => KLAS_THEMA[code] || "lafontaine", titelVan: (t, chId) => { const P = THEMA_PAKKETTEN[t]; const c = P && (P.chapters || []).find((x) => x.id === chId); return c ? "H" + c.num + " " + c.title : chId; }, chapters: (t) => { const P = THEMA_PAKKETTEN[t]; return (P && P.chapters) || []; }, teksten: (t) => { const P = THEMA_PAKKETTEN[t]; return (P && P.texts) || (t === "lafontaine" && typeof FABLES !== "undefined" ? FABLES : []); } });
       const ozLaad = () => (typeof fbLoadAllProgress === "function" ? fbLoadAllProgress(gekozenKlas || null) : Promise.resolve([]));
       ozCard.append(
-        h("h2", { style: "color:var(--royal);margin:0 0 6px" }, "📊 Onderzoek — terugblik per hoofdstuk"),
-        h("p", { style: "font-size:.9rem;color:var(--ink-soft);margin:0 0 10px" }, "Aan het eind van elk hoofdstuk vullen leerlingen dezelfde korte terugblik in (5 stellingen, wat hielp, één open vraag). Hier zie je de gemiddelden per hoofdstuk en download je alles als CSV voor Excel. Gebruikt de klas uit het filter hierboven."),
+        h("h2", { style: "color:var(--royal);margin:0 0 6px" }, "📊 Onderzoek — leerproces en meting"),
+        h("p", { style: "font-size:.9rem;color:var(--ink-soft);margin:0 0 10px" }, "Hier zie je per klas het leerproces (leesroutine, gebruikte hulp, vragen na het lezen, cultuurvragen, gesprekken en eindteksten) en de begin- en eindmeting. De meting zet je per klas aan in 📋 Klaswerk → ⚙️ Instellingen. Gebruikt de klas uit het filter hierboven."),
         h("div", { style: "display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px" },
-          h("button", { class: "btn btn-royal small", onClick: () => { ozBody.innerHTML = "<p style='font-style:italic'>Laden…</p>"; ozLaad().then((d) => { ozBody.innerHTML = ""; ozBody.append(Onderzoek.samenvatting(d || [], ozInfo(false))); }).catch(() => { ozBody.textContent = "Kon de data niet laden."; }); } }, "📊 Toon samenvatting"),
-          h("button", { class: "btn btn-gold small", onClick: () => { ozLaad().then((d) => { const n = (d || []).length; Onderzoek.download("onderzoek_" + (gekozenKlas || "alle-klassen") + "_" + new Date().toISOString().slice(0, 10) + ".csv", Onderzoek.csv(d || [], ozInfo(metNamen.checked))); toast("⬇️ Export gemaakt (" + n + " leerlingen)"); }); } }, "⬇️ Download CSV"),
+          h("button", { class: "btn btn-royal small", onClick: () => { ozBody.innerHTML = "<p style='font-style:italic'>Laden…</p>"; ozLaad().then((d) => { ozBody.innerHTML = ""; ozBody.append(Onderzoek.leerprocesSamenvatting(d || [], ozInfo(false))); }).catch(() => { ozBody.textContent = "Kon de data niet laden."; }); } }, "📊 Leerproces van de klas"),
+          h("button", { class: "btn btn-gold small", onClick: () => { ozLaad().then((d) => { Onderzoek.download("leerproces_" + (gekozenKlas || "alle-klassen") + "_" + new Date().toISOString().slice(0, 10) + ".csv", Onderzoek.leerprocesCsv(d || [], ozInfo(metNamen.checked))); toast("⬇️ Export gemaakt (" + (d || []).length + " leerlingen)"); }); } }, "⬇️ Download leerproces (CSV)"),
+          h("button", { class: "btn btn-royal small", onClick: () => { ozBody.innerHTML = "<p style='font-style:italic'>Laden…</p>"; ozLaad().then((d) => { ozBody.innerHTML = ""; ozBody.append(Onderzoek.metingSamenvatting(d || [])); }).catch(() => { ozBody.textContent = "Kon de data niet laden."; }); } }, "🧭 Begin- en eindmeting"),
+          h("button", { class: "btn btn-gold small", onClick: () => { ozLaad().then((d) => { Onderzoek.download("meting_" + (gekozenKlas || "alle-klassen") + "_" + new Date().toISOString().slice(0, 10) + ".csv", Onderzoek.metingCsv(d || [], ozInfo(metNamen.checked))); toast("⬇️ Meting geëxporteerd"); }); } }, "⬇️ Download meting (CSV)"),
           h("label", { style: "font-size:.85rem;display:flex;gap:6px;align-items:center" }, metNamen, "namen in de export (anders L01, L02… — beter voor de AVG)")),
         ozBody);
       view.append(ozCard);
@@ -1648,7 +1675,7 @@
   }
 
   function shortType(s) {
-    return ({ narrative: "Intro", quiz: "Quiz", order: "Tijdlijn", match: "Koppel", hotspots: "Zoek", tour: "Belevenis", reflect: "Reflectie", writer: "Schrijf", compose: "Schrijf", atelierstap: "Schrijf", verhaal: "Tijdreis", fotospeur: "Speur", commission: "Commissie", product: "Publiceer", escape: "Escape", certificate: "Certificaat", perspective: "Keuzepad", sort: "Sorteer", peertip: "Tip" })[s.type] || "Stap";
+    return ({ narrative: "Intro", quiz: "Quiz", order: "Tijdlijn", match: "Koppel", hotspots: "Zoek", tour: "Belevenis", reflect: "Reflectie", writer: "Schrijf", compose: "Schrijf", atelierstap: "Schrijf", verhaal: "Tijdreis", fotospeur: "Speur", commission: "Commissie", product: "Publiceer", escape: "Escape", certificate: "Certificaat", perspective: "Keuzepad", sort: "Sorteer", peertip: "Tip", meting: "Meting", gesprek: "Gesprek" })[s.type] || "Stap";
   }
 
   function showChapterComplete(ch) {
@@ -2478,7 +2505,6 @@
   RENDER.reflect = function (step, ch, idx, done) {
     const card = h("div", { class: "activity-card" }, h("h3", {}, step.title), h("p", {}, step.intro));
     const areas = [];
-    const ozBlok = (window.Onderzoek && Onderzoek.isLaatsteReflect(ch, idx)) ? Onderzoek.blok({ chId: ch.id, answers: progress.answers, schrijver: (TH.auteur && TH.auteur.naam ? TH.auteur.naam.replace(/\s*\(.*\)/, "") : "Jean de La Fontaine"), bewaar: function () { save(LS.progress, progress); scheduleFbSync(); } }) : null;
     step.questions.forEach((q, qi) => {
       const key = ch.id + ":" + idx + ":r" + qi;
       const ta = h("textarea", { class: "textarea-input", placeholder: "Jouw antwoord..." }, progress.answers[key] || "");
@@ -2487,11 +2513,9 @@
       card.append(h("div", { class: "field-block" }, h("label", {}, (qi + 1) + ". " + q), ta));
       areas.push(ta);
     });
-    if (ozBlok) card.append(ozBlok.node);
     if (!done) {
       const btn = h("button", { class: "btn btn-gold big block", onClick: () => {
         if (areas.some((a) => a.value.trim().length < 2)) { toast("Vul eerst alle vragen in ✍️"); return; }
-        if (ozBlok && !ozBlok.compleet()) { toast("Vul ook de korte terugblik in: alle stellingen (1–5) en wat je hielp 📊"); return; }
         const wasNew = completeStep(ch, idx); btn.replaceWith(h("div", { style: "text-align:center" }, h("span", { class: "status-pill done" }, "✓ Opgeslagen"))); maybeAdvance(ch, idx, wasNew);
       } }, "Opslaan in portfolio ✓");
       card.append(btn);
@@ -2945,6 +2969,26 @@
   };
 
   /* ---- certificate (ch6 final) ---- */
+  RENDER.gesprek = function (step, ch, idx, done) {
+    if (!window.Onderzoek) return h("div", {});
+    return Onderzoek.gesprekKaart({ chId: ch.id, vraag: step.vraag, answers: progress.answers, bewaar: function () { save(LS.progress, progress); scheduleFbSync(); },
+      klaar: done ? null : function () { const wasNew = completeStep(ch, idx); maybeAdvance(ch, idx, wasNew); } });
+  };
+
+  RENDER.meting = function (step, ch, idx, done) {
+    const wrap = h("div", {});
+    if (!window.Onderzoek) return wrap;
+    if (!Onderzoek.Klasinst.get(classCode).meting && !Onderzoek.metingKlaar(progress.answers, "begin")) {
+      const card = h("div", { class: "activity-card" }, h("h3", {}, "🏁 Terugkijken op je leerreis"),
+        h("p", {}, "Bijna klaar! Kijk nog één keer naar je portfolio: wat heb je in deze leerreis geleerd over de tekst, de cultuur en jezelf als lezer?"));
+      if (!done) card.append(h("button", { class: "btn btn-gold big block", onClick: () => { const wasNew = completeStep(ch, idx); maybeAdvance(ch, idx, wasNew); } }, "Verder naar mijn certificaat ✒️"));
+      wrap.append(card); return wrap;
+    }
+    wrap.append(Onderzoek.metingKaart({ fase: step.fase || "eind", answers: progress.answers, bewaar: function () { save(LS.progress, progress); scheduleFbSync(); },
+      klaar: done ? null : function () { const wasNew = completeStep(ch, idx); maybeAdvance(ch, idx, wasNew); } }));
+    return wrap;
+  };
+
   RENDER.certificate = function (step, ch, idx, done) {
     const card = h("div", { class: "activity-card" }, h("h3", {}, step.title));
     const host = h("div", {});
@@ -3234,6 +3278,11 @@
      LEADERBOARD
      ========================================================= */
   function renderLeaderboard(view) {
+    const ozInst = (window.Onderzoek && !isTeacher()) ? Onderzoek.Klasinst.get(classCode) : { ranglijst: "aan" };
+    if (ozInst.ranglijst === "uit") {
+      view.append(h("div", { class: "view-head" }, h("h2", {}, "🌱 Jouw groei"), h("p", {}, "Je docent heeft de ranglijst voor jouw klas uitgezet. Kijk in je 📊 Dashboard hoe ver jij al bent — daar gaat het om: jouw eigen groei.")));
+      return;
+    }
     view.append(h("div", { class: "view-head" }, h("h2", {}, "🏆 Ranglijst van de klas"), h("p", {}, "Wie verzamelt de meeste veren? Blijf spelen om te stijgen!")));
     const card = h("div", { class: "dash-card" });
     view.append(card);
@@ -3251,7 +3300,7 @@
         const isMe = profile && (r.uid ? r.uid === profile.uid : r.name === profile.name);
         tb.append(h("tr", { class: "board-row" + (isMe ? " me" : "") },
           h("td", {}, h("span", { class: "rank-badge " + rankCls }, medal)),
-          h("td", {}, av, r.name + (isMe ? " (jij)" : "")),
+          h("td", {}, av, (ozInst.ranglijst === "anoniem" && !isMe) ? "Klasgenoot" : (r.name + (isMe ? " (jij)" : ""))),
           h("td", {}, "🪶 " + (r.feathers || 0)),
           h("td", {}, "🎖️ " + (Array.isArray(r.badges) ? r.badges.length : (r.badges || 0)))));
       });
@@ -3770,7 +3819,8 @@
     }
     function naKlaar() {
       return !!readGet(fid, "klopt") && filled(readGet(fid, "kloptWaarom")) && filled(readGet(fid, "moraal")) &&
-        !!readGet(fid, "doel") && (readGet(fid, "gedaan") || []).length > 0 && !!readGet(fid, "gelukt") && filled(readGet(fid, "hoeWeet"));
+        !!readGet(fid, "doel") && (readGet(fid, "gedaan") || []).length > 0 && !!readGet(fid, "gelukt") && filled(readGet(fid, "hoeWeet")) &&
+        (!window.Onderzoek || Onderzoek.TEKSTVRAGEN.every((v) => filled(readGet(fid, v.k))));
     }
     function update() {
       drawFases();
@@ -3954,6 +4004,7 @@
       readField("2. Wat heb je gedaan om de tekst te begrijpen?", readChecks(fid, "gedaan", READ_DONE_OPTS, update)),
       readField("3. Is het gelukt?", readChoice(fid, "gelukt", ["Ja", "Deels", "Nee"], update)),
       readField("4. Hoe weet je dat? Wat kun je nu navertellen of uitleggen?", readTextarea(fid, "hoeWeet", "Ik weet het omdat ik…", update)),
+      ...(window.Onderzoek ? Onderzoek.TEKSTVRAGEN.map((v, vi) => readField((5 + vi) + ". " + v.tekst, readTextarea(fid, v.k, v.ph, update))) : []),
       readField("Bij welke andere tekst zou jij deze strategie ook kunnen gebruiken? (mag ook bij een ander vak)", readTextarea(fid, "transfer", "", update))));
 
     const klaarBox = h("div", { style: "text-align:center;margin:10px 0" });
@@ -3966,7 +4017,7 @@
         progress.feathers += 5; save(LS.progress, progress); syncBoard(); refreshChrome();
         toast("🪶 +5 veren — leesroutine van « " + f.titleFr + " » voltooid!");
       }
-      if (readGet(fid, "klaar")) klaarBox.append(h("span", { class: "status-pill done" }, "✓ Leesroutine voltooid"));
+      if (readGet(fid, "klaar")) { klaarBox.append(h("span", { class: "status-pill done" }, "✓ Leesroutine voltooid")); if (window.Onderzoek) klaarBox.append(Onderzoek.hulpTerugblik(progress.answers, fid)); }
       else klaarBox.append(h("p", { class: "read-hint" }, "Vul alle drie de fasen in om de leesroutine af te ronden (+5 veren)."));
     }
 
