@@ -1670,3 +1670,4 @@ html.thema-rijk .verhaal-speech .mini-avatar img[src*="auteur_"] { object-positi
 .meting-kaart .ok-rij{padding:8px 0;border-bottom:1px dashed #e4d9c3}.meting-citaat{background:rgba(255,255,255,.6);border-left:4px solid var(--gold);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:.95rem}
 .gesprek-kaart{border-left:6px solid var(--gold)}.gesprek-vraag{background:rgba(255,255,255,.7);border:2px solid var(--gold);border-radius:12px;padding:10px 14px;margin:8px 0 12px;font-weight:700;font-size:1.02rem}
 .hulp-terugblik{margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(46,125,50,.08);border:1px solid rgba(46,125,50,.3);font-size:.93rem;text-align:left}.hulp-terugblik p{margin:4px 0}
+.logboek-item{border-left:4px solid var(--gold);padding:6px 10px;margin:8px 0;background:rgba(255,255,255,.6);border-radius:8px}.logboek-item p{margin:4px 0 0}

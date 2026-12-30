@@ -267,6 +267,8 @@ async function fbSaveProgress(studentName, avatarStr, progress, classCode, uid) 
       feathers: progress.feathers || 0,
       stepsDone: progress.stepsDone || {},
       badges: progress.badges || [],
+      ability: progress.ability || 0,
+      routeLock: progress.routeLock || null,
       answers: safeAnswers,
       updated: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true }); // merge: pincode (pinHash) blijft staan

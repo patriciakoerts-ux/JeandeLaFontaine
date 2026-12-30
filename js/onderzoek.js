@@ -348,7 +348,7 @@
     sorted.forEach((l, li) => {
       const a = l.answers || {};
       if (!a[MK("begin", "klaar")] && !a[MK("eind", "klaar")]) return;
-      const row = [l.classCode, info.themaVan(l.classCode), info.metNamen ? l.name : "L" + String(li + 1).padStart(2, "0"), (a[MK("begin", "klaar")] || "").slice(0, 10), (a[MK("eind", "klaar")] || "").slice(0, 10)]
+      const row = [l.classCode, info.themaVan(l.classCode), info.metNamen ? l.name : leerlingCode(l), (a[MK("begin", "klaar")] || "").slice(0, 10), (a[MK("eind", "klaar")] || "").slice(0, 10)]
         .concat(ids.map((id) => a[MK("begin", id)]), ids.map((id) => a[MK("eind", id)]), [a[MK("eind", "e1")], a[MK("eind", "e2")], a[MK("eind", "e3")]]);
       lines.push(row.map(csvCel).join(";"));
     });
@@ -376,78 +376,170 @@
     if (filled(r("onderwerp")) || filled(r("voorkennis"))) return 1;
     return 0;
   }
-  const KOP = ["klas", "thema", "leerling", "soort", "id", "titel",
-    "begonnen", "verste fase (1 vóór · 2 tijdens · 3 na)", "afgemaakt", "makkelijkere versie", "voorlezen (×)", "zelf genoemde hulp",
-    "boodschap (eigen woorden)", "tijd", "eigen mening",
-    "cultuurvraag", "gesprek: ik", "gesprek: klasgenoot", "gesprek: samen",
-    "eindtekst", "woorden", "cultuurdetail in eindtekst", "keuzes (rollen)", "Banque de mots (×)"];
-  function leerprocesRijen(leerlingen, info) {
+  /* vaste, anonieme code per leerling: blijft gelijk tussen exports (meting ↔ leerproces) */
+  function leerlingCode(l) {
+    const t = String(l.classCode || "") + "|" + String(l.name || "").trim().toLowerCase();
+    let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0;
+    return "L" + h.toString(36).toUpperCase().slice(-5).padStart(5, "0");
+  }
+  const dt = (ts) => (typeof ts === "number" ? new Date(ts).toISOString().slice(0, 16).replace("T", " ") : (ts ? "ja" : ""));
+  const COLS = [
+    ["klas", "klas"], ["thema", "thema"], ["leerling", "leerling"], ["soort", "soort (leerling · tekst · hoofdstuk · eindtekst)"], ["id", "id"], ["titel", "titel"],
+    // leerling-overzicht
+    ["route", "adaptieve route"], ["vaardigheid", "vaardigheidsscore (−6 t/m 8)"], ["meting", "begin-/eindmeting ingevuld"],
+    // tekst
+    ["volgnr", "volgorde (1 = eerste tekst)"], ["geopend", "geopend op"], ["gestart", "lezen gestart op"], ["klaarOp", "afgemaakt op"],
+    ["fase", "verste fase (1 vóór · 2 tijdens · 3 na)"], ["afgemaakt", "afgemaakt"],
+    ["onderwerp", "vóór: onderwerp"], ["voorkennis", "vóór: voorkennis"], ["verwachting", "vóór: verwachting"],
+    ["sleutelzinnen", "tijdens: sleutelzinnen (aantal)"], ["klopt", "na: verwachting klopte?"], ["kloptWaarom", "na: waarom"],
+    ["boodschap", "na: boodschap (eigen woorden)"], ["tijd", "na: tijd + waaraan je dat merkt"], ["mening", "na: eigen mening"],
+    ["ervaring", "hoe ging het lezen?"], ["ervaringWaarom", "hoe ging het lezen — toelichting"],
+    ["simpel", "hulp: makkelijkere versie"], ["voorlezen", "hulp: voorlezen (×)"], ["banque", "hulp: Banque de mots (×)"], ["zelfHulp", "hulp: zelf genoemd"],
+    // hoofdstuk
+    ["stappen", "stappen voltooid"], ["hstKlaar", "laatste stap op"], ["quiz", "quiz (goed/totaal)"], ["belevenis", "belevenis afgerond"],
+    ["reflecties", "reflecties (vraag → antwoord)"], ["cultuurvraag", "cultuurvraag"],
+    ["gesprekIk", "gesprek: ik"], ["gesprekAnder", "gesprek: klasgenoot"], ["gesprekSamen", "gesprek: samen"],
+    // eindtekst
+    ["eindtekst", "eindtekst"], ["woorden", "woorden"], ["cultuurdetail", "cultuurdetail in eindtekst"], ["rollen", "keuzes (rollen)"]
+  ];
+  function leerprocesObjecten(leerlingen, info) {
     const sorted = leerlingen.slice().sort((x, y) => (x.classCode + x.name).localeCompare(y.classCode + y.name));
     const out = [];
-    sorted.forEach((l, li) => {
+    sorted.forEach((l) => {
       const a = l.answers || {};
       const thema = info.themaVan(l.classCode);
-      const wie = info.metNamen ? l.name : "L" + String(li + 1).padStart(2, "0");
-      const basis = [l.classCode, thema, wie];
-      // teksten
+      const basis = { klas: l.classCode, thema: thema, leerling: info.metNamen ? l.name : leerlingCode(l) };
+      const rij = (o) => out.push(Object.assign({}, basis, o));
+      // leerling-overzicht
+      const ab = l.ability || 0;
+      rij({ soort: "leerling", route: l.routeLock ? l.routeLock + " (vastgezet)" : (ab <= -3 ? "steun" : ab >= 4 ? "uitdaging" : "standaard"), vaardigheid: ab,
+        meting: (a["meting:begin:klaar"] ? "begin" : "–") + " / " + (a["meting:eind:klaar"] ? "eind" : "–") });
+      // teksten, op volgorde van openen
       const fids = [];
       Object.keys(a).forEach((k) => { const m = /^read:([^:]+):/.exec(k); if (m && fids.indexOf(m[1]) === -1) fids.push(m[1]); });
+      const t0 = (fid) => a["read:" + fid + ":t0"] || Infinity;
+      fids.sort((x, y) => t0(x) - t0(y));
       const tekst = (id) => ((info.teksten && info.teksten(thema)) || []).find((t) => t.id === id);
-      fids.forEach((fid) => {
+      fids.forEach((fid, n) => {
         const r = (k) => a["read:" + fid + ":" + k];
         const t = tekst(fid);
-        out.push(basis.concat(["tekst", fid, t ? t.titleFr : "", r("gestart") ? "ja" : (fase(a, fid) ? "ja" : "nee"), fase(a, fid), r("klaar") ? "ja" : "nee", r("simpel") ? "ja" : "nee", r("voorlezen") || 0, doneLabels(r("gedaan")),
-          r("moraal") || "", r("tijd") || "", r("mening") || "", "", "", "", "", "", "", "", "", r("banque") || 0]));
+        rij({ soort: "tekst", id: fid, titel: t ? t.titleFr : "", volgnr: n + 1, geopend: dt(r("t0")), gestart: dt(r("t:gestart") || r("gestart")), klaarOp: dt(r("t:klaar") || r("klaar")),
+          fase: fase(a, fid), afgemaakt: r("klaar") ? "ja" : "nee", onderwerp: r("onderwerp") || "", voorkennis: r("voorkennis") || "", verwachting: r("verwachting") || "",
+          sleutelzinnen: (r("frag") || []).length, klopt: r("klopt") || "", kloptWaarom: r("kloptWaarom") || "",
+          boodschap: r("moraal") || "", tijd: r("tijd") || "", mening: r("mening") || "", ervaring: r("ervaring") || "", ervaringWaarom: r("ervaringWaarom") || "",
+          simpel: r("simpel") ? "ja" : "nee", voorlezen: r("voorlezen") || 0, banque: r("banque") || 0, zelfHulp: doneLabels(r("gedaan")) });
       });
-      // hoofdstukken: cultuurvraag + gesprek
+      // hoofdstukken
+      const sd = l.stepsDone || {};
       ((info.chapters && info.chapters(thema)) || []).forEach((c) => {
-        let cv = "";
-        c.steps.forEach((s, i) => { if (s.type === "reflect" && typeof s.cultuurvraag === "number") cv = a[c.id + ":" + i + ":r" + s.cultuurvraag] || ""; });
+        let cv = ""; const refl = []; let gedaan = 0, laatst = 0;
+        c.steps.forEach((s, i) => {
+          if (sd[c.id + ":" + i]) gedaan++;
+          const ts = a["tijd:" + c.id + ":" + i]; if (ts && ts > laatst) laatst = ts;
+          if (s.type === "reflect") (s.questions || []).forEach((q, qi) => {
+            const v = a[c.id + ":" + i + ":r" + qi];
+            if (typeof s.cultuurvraag === "number" && qi === s.cultuurvraag) { cv = v || ""; return; }
+            if (filled(v)) refl.push((typeof q === "string" ? q : (q && q.q) || "vraag " + (qi + 1)) + " → " + v);
+          });
+        });
+        let ok = 0, tot = 0;
+        Object.keys(a).forEach((k) => { if (k.indexOf("quiz:" + c.id + ":") === 0 && Array.isArray(a[k])) { tot++; if (a[k][0] === 1) ok++; } });
+        const imm = Object.keys(a).some((k) => new RegExp("^imm:(?:[a-z]+:)?" + c.id + ":done$").test(k) && a[k]);
         const g = (k) => a["gesprek:" + c.id + ":" + k] || "";
-        if (!cv && !g("ik") && !g("ander") && !g("samen")) return;
-        out.push(basis.concat(["hoofdstuk", c.id, "H" + c.num + " " + c.title, "", "", "", "", "", "", "", "", "", cv, g("ik"), g("ander"), g("samen"), "", "", "", "", ""]));
+        if (!gedaan && !cv && !refl.length && !g("ik")) return;
+        rij({ soort: "hoofdstuk", id: c.id, titel: "H" + c.num + " " + c.title, stappen: gedaan + "/" + c.steps.length, hstKlaar: laatst ? dt(laatst) : "",
+          quiz: tot ? ok + "/" + tot : "", belevenis: imm ? "ja" : "", reflecties: refl.join(" | "), cultuurvraag: cv, gesprekIk: g("ik"), gesprekAnder: g("ander"), gesprekSamen: g("samen") });
       });
       // eindtekst + keuzes
       const story = (a["atelier:story"] || "").toString().trim();
-      const woorden = story ? story.split(/\s+/).filter(Boolean).length : 0;
       const cw = (CULTUURWOORDEN[thema] || []).filter((w) => story.toLowerCase().indexOf(w) !== -1);
       const rollen = Object.keys(a).filter((k) => /^persp:/.test(k)).map((k) => k.split(":").slice(1, 2)[0] + "=" + (a[k] || []).join("/"));
-      if (story || rollen.length) out.push(basis.concat(["eindtekst", "atelier", "", "", "", "", "", "", "", "", "", "", "", "", "", "", story, woorden, cw.length ? "ja (" + cw.join(", ") + ")" : "nee", rollen.join(" · "), ""]));
+      if (story || rollen.length) rij({ soort: "eindtekst", id: "atelier", eindtekst: story, woorden: story ? story.split(/\s+/).filter(Boolean).length : 0,
+        cultuurdetail: story ? (cw.length ? "ja (" + cw.join(", ") + ")" : "nee") : "", rollen: rollen.join(" · ") });
     });
     return out;
   }
   function leerprocesCsv(leerlingen, info) {
-    return "\ufeff" + [KOP.map(csvCel).join(";")].concat(leerprocesRijen(leerlingen, info).map((r) => r.map(csvCel).join(";"))).join("\r\n");
+    const R = leerprocesObjecten(leerlingen, info);
+    const cel = (v) => csvCel(v === undefined ? "" : v);
+    return "\ufeff" + [COLS.map((c) => csvCel(c[1])).join(";")].concat(R.map((r) => COLS.map((c) => cel(r[c[0]])).join(";"))).join("\r\n");
   }
   function leerprocesSamenvatting(leerlingen, info) {
-    const R = leerprocesRijen(leerlingen, Object.assign({}, info, { metNamen: false }));
+    const R = leerprocesObjecten(leerlingen, Object.assign({}, info, { metNamen: false }));
     const wrap = el("div", {});
-    const teksten = R.filter((r) => r[3] === "tekst");
-    const begonnen = teksten.filter((r) => r[6] === "ja").length, af = teksten.filter((r) => r[8] === "ja").length;
-    const simpel = teksten.filter((r) => r[9] === "ja").length, voor = teksten.filter((r) => r[10] > 0).length, banq = teksten.filter((r) => r[23] > 0).length;
-    const zelf = {}; teksten.forEach((r) => (r[11] || []).forEach((x) => { zelf[x] = (zelf[x] || 0) + 1; }));
+    const teksten = R.filter((r) => r.soort === "tekst");
+    const begonnen = teksten.filter((r) => r.fase > 0).length, af = teksten.filter((r) => r.afgemaakt === "ja").length;
+    const hulp = (r) => (r.simpel === "ja" ? 1 : 0) + (r.voorlezen > 0 ? 1 : 0) + (r.banque > 0 ? 1 : 0);
+    const simpel = teksten.filter((r) => r.simpel === "ja").length, voor = teksten.filter((r) => r.voorlezen > 0).length, banq = teksten.filter((r) => r.banque > 0).length;
+    const zelf = {}; teksten.forEach((r) => (r.zelfHulp || []).forEach((x) => { zelf[x] = (zelf[x] || 0) + 1; }));
     const top = Object.keys(zelf).sort((x, y) => zelf[y] - zelf[x]).slice(0, 4).map((x) => x + " (" + zelf[x] + "×)").join(" · ");
-    const drie = teksten.filter((r) => filled(r[12]) && filled(r[13]) && filled(r[14])).length;
-    const hst = R.filter((r) => r[3] === "hoofdstuk");
-    const eind = R.filter((r) => r[3] === "eindtekst" && r[19]);
+    // begin vs eind: eerste twee teksten van elke leerling vs. de rest
+    const vroeg = teksten.filter((r) => r.volgnr <= 2), laat = teksten.filter((r) => r.volgnr > 2);
+    const gem = (L) => L.length ? (L.reduce((s, r) => s + hulp(r), 0) / L.length).toFixed(1) : "–";
+    const afp = (L) => L.length ? Math.round(100 * L.filter((r) => r.afgemaakt === "ja").length / L.length) + "%" : "–";
+    const drie = teksten.filter((r) => filled(r.boodschap) && filled(r.tijd) && filled(r.mening)).length;
+    const erv = {}; teksten.forEach((r) => { if (r.ervaring) erv[r.ervaring] = (erv[r.ervaring] || 0) + 1; });
+    const hst = R.filter((r) => r.soort === "hoofdstuk");
+    const eind = R.filter((r) => r.soort === "eindtekst" && r.eindtekst);
     const pct = (x, n) => n ? Math.round(100 * x / n) + "%" : "–";
     const lijst = [
-      ["P2 · leesroutine", begonnen + " teksten begonnen · " + af + " helemaal afgemaakt (" + pct(af, begonnen) + ")"],
-      ["P3 · hulp", "makkelijkere versie bij " + simpel + " teksten · voorlezen bij " + voor + " teksten · Banque de mots bij " + banq + " teksten" + (top ? " · zelf genoemd: " + top : "")],
-      ["P1/P5 · na het lezen", drie + " van " + teksten.length + " teksten met boodschap, tijd én eigen mening"],
-      ["P4/P5 · hoofdstukken", hst.filter((r) => filled(r[15])).length + " cultuurvragen beantwoord · " + hst.filter((r) => filled(r[16])).length + " gesprekken met verslag"],
-      ["P6 · eindtekst", eind.length + " eindteksten · " + eind.filter((r) => /^ja/.test(r[21])).length + " met een cultuurdetail"]
+      ["DV1 · leesfasen", begonnen + " teksten begonnen · " + af + " helemaal afgemaakt (" + pct(af, begonnen) + ") · afgemaakt bij de eerste 2 teksten: " + afp(vroeg) + ", daarna: " + afp(laat)],
+      ["DV1 · hoe ging het lezen?", Object.keys(erv).length ? Object.keys(erv).map((k) => k + ": " + erv[k]).join(" · ") : "nog geen antwoorden"],
+      ["DV1 · na het lezen", drie + " van " + teksten.length + " teksten met boodschap, tijd én eigen mening"],
+      ["DV2 · hulp", "makkelijkere versie bij " + simpel + " · voorlezen bij " + voor + " · Banque bij " + banq + " teksten" + (top ? " · zelf genoemd: " + top : "")],
+      ["DV2 · hulp begin → eind", "gemiddeld " + gem(vroeg) + " soorten hulp per tekst bij de eerste 2 teksten, " + gem(laat) + " daarna"],
+      ["DV3 · cultuur", hst.filter((r) => filled(r.cultuurvraag)).length + " cultuurvragen beantwoord · " + hst.filter((r) => r.belevenis === "ja").length + " belevenissen afgerond"],
+      ["DV4 · gesprek en reflectie", hst.filter((r) => filled(r.gesprekSamen)).length + " gesprekken met verslag · " + hst.filter((r) => r.reflecties).length + " hoofdstukken met reflecties"],
+      ["DV4 · eindtekst", eind.length + " eindteksten · " + eind.filter((r) => /^ja/.test(r.cultuurdetail)).length + " met een cultuurdetail"],
+      ["DV5 · houding", "zie 🧭 Begin- en eindmeting"]
     ];
     wrap.append(el("h4", { text: "📊 Leerproces van de klas" }), el("table", { class: "ok-tabel" }, lijst.map(([k, v]) => el("tr", {}, [el("td", { text: k }), el("td", { text: v })]))),
-      el("p", { class: "read-hint", text: "Gebaseerd op " + leerlingen.length + " leerling(en). Alle antwoorden staan per leerling in de CSV." }));
+      el("p", { class: "read-hint", text: "Gebaseerd op " + leerlingen.length + " leerling(en). Alle antwoorden staan per leerling in de CSV, met een vaste code per leerling (dezelfde als in de meting-CSV)." }));
     return wrap;
   }
+
+  /* observatielogboek van de docent (alleen op dit apparaat, niet online) */
+  const LOGKEY = (code) => "flf_logboek_" + (code || "alle");
+  const Logboek = {
+    lees: (code) => { try { return JSON.parse(localStorage.getItem(LOGKEY(code)) || "[]"); } catch (e) { return []; } },
+    schrijf: (code, lijst) => { try { localStorage.setItem(LOGKEY(code), JSON.stringify(lijst)); } catch (e) {} },
+    csv: (code) => "\ufeff" + ["datum;klas;les;begin aan tekst;hulp vragen;gesprekken;opvallend"].concat(Logboek.lees(code).map((r) => [r.datum, code, r.les, r.begin, r.hulp, r.gesprek, r.opvallend].map(csvCel).join(";"))).join("\r\n"),
+    kaart: function (code) {
+      const wrap = el("div", { class: "logboek" });
+      const velden = [["les", "Les / hoofdstuk"], ["begin", "Hoe begonnen leerlingen aan de tekst?"], ["hulp", "Wanneer en waarvoor vroegen ze hulp?"], ["gesprek", "Hoe verliepen de gesprekken in tweetallen?"], ["opvallend", "Opvallende uitspraken of momenten"]];
+      const inputs = {};
+      const form = el("div", {});
+      velden.forEach(([k, lbl]) => { const ta = el(k === "les" ? "input" : "textarea", { class: "textarea-input", placeholder: lbl }); if (k !== "les") ta.style.minHeight = "48px"; inputs[k] = ta; form.append(el("label", { text: lbl, style: "font-weight:600;display:block;margin:6px 0 2px" }), ta); });
+      const lijst = el("div", {});
+      function teken() {
+        lijst.innerHTML = "";
+        const L = Logboek.lees(code);
+        if (!L.length) { lijst.append(el("p", { class: "read-hint", text: "Nog geen notities voor deze klas." })); return; }
+        L.slice().reverse().forEach((r) => lijst.append(el("div", { class: "logboek-item" }, [el("strong", { text: r.datum + (r.les ? " · " + r.les : "") }), el("p", { text: [r.begin, r.hulp, r.gesprek, r.opvallend].filter(Boolean).join(" — ") })])));
+      }
+      const opslaan = el("button", { class: "btn btn-royal small", text: "💾 Notitie opslaan" });
+      opslaan.addEventListener("click", () => {
+        const r = { datum: new Date().toISOString().slice(0, 10) }; let iets = false;
+        velden.forEach(([k]) => { r[k] = inputs[k].value.trim(); if (r[k]) iets = true; });
+        if (!iets) return;
+        const L = Logboek.lees(code); L.push(r); Logboek.schrijf(code, L);
+        velden.forEach(([k]) => { inputs[k].value = ""; }); teken();
+      });
+      const dl = el("button", { class: "btn btn-gold small", text: "⬇️ Download logboek (CSV)" });
+      dl.addEventListener("click", () => download("logboek_" + (code || "alle") + "_" + new Date().toISOString().slice(0, 10) + ".csv", Logboek.csv(code)));
+      wrap.append(el("h4", { text: "📝 Observatielogboek" + (code ? " — " + code : "") }),
+        el("p", { class: "read-hint", text: "Kort na elke les invullen. Dit wordt alleen op dit apparaat bewaard (niet online), dus download het af en toe." }),
+        form, el("div", { style: "display:flex;gap:8px;margin:8px 0" }, [opslaan, dl]), lijst);
+      teken();
+      return wrap;
+    }
+  };
 
   window.Onderzoek = {
     Klasinst: Klasinst, TEKSTVRAGEN: TEKSTVRAGEN, hulpTerugblik: hulpTerugblik, tel: tel,
     vulAan: vulAan, gesprekKaart: gesprekKaart, CULTUURVRAAG: CULTUURVRAAG, GESPREK: GESPREK, CULTUURWOORDEN: CULTUURWOORDEN,
     METING: METING, metingKaart: metingKaart, metingKlaar: metingKlaar, vulAanMeting: vulAanMeting, metingCsv: metingCsv, metingSamenvatting: metingSamenvatting,
-    leerprocesCsv: leerprocesCsv, leerprocesSamenvatting: leerprocesSamenvatting, download: download
+    leerprocesCsv: leerprocesCsv, leerprocesSamenvatting: leerprocesSamenvatting, leerlingCode: leerlingCode, Logboek: Logboek, download: download
   };
   // banque-gebruik tellen (P3)
   document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest("#banque-launcher") && window.__ozTel) window.__ozTel("banque"); }, true);

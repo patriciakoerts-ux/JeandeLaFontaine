@@ -233,6 +233,7 @@
     const key = stepKey(ch.id, i);
     if (progress.stepsDone[key]) return false;
     progress.stepsDone[key] = true;
+    progress.answers["tijd:" + key] = Date.now();
     const step = ch.steps[i];
     let reward = STEP_FEATHERS[step.type] || 4;
     const tracked = (mistakes !== undefined && mistakes !== null);
@@ -1212,7 +1213,17 @@
           h("button", { class: "btn btn-gold small", onClick: () => { ozLaad().then((d) => { Onderzoek.download("leerproces_" + (gekozenKlas || "alle-klassen") + "_" + new Date().toISOString().slice(0, 10) + ".csv", Onderzoek.leerprocesCsv(d || [], ozInfo(metNamen.checked))); toast("⬇️ Export gemaakt (" + (d || []).length + " leerlingen)"); }); } }, "⬇️ Download leerproces (CSV)"),
           h("button", { class: "btn btn-royal small", onClick: () => { ozBody.innerHTML = "<p style='font-style:italic'>Laden…</p>"; ozLaad().then((d) => { ozBody.innerHTML = ""; ozBody.append(Onderzoek.metingSamenvatting(d || [])); }).catch(() => { ozBody.textContent = "Kon de data niet laden."; }); } }, "🧭 Begin- en eindmeting"),
           h("button", { class: "btn btn-gold small", onClick: () => { ozLaad().then((d) => { Onderzoek.download("meting_" + (gekozenKlas || "alle-klassen") + "_" + new Date().toISOString().slice(0, 10) + ".csv", Onderzoek.metingCsv(d || [], ozInfo(metNamen.checked))); toast("⬇️ Meting geëxporteerd"); }); } }, "⬇️ Download meting (CSV)"),
-          h("label", { style: "font-size:.85rem;display:flex;gap:6px;align-items:center" }, metNamen, "namen in de export (anders L01, L02… — beter voor de AVG)")),
+          h("label", { style: "font-size:.85rem;display:flex;gap:6px;align-items:center" }, metNamen, "namen in de export (anders een vaste code per leerling — beter voor de AVG)")),
+        h("div", { style: "display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px" },
+          h("button", { class: "btn btn-royal small", onClick: () => { ozBody.innerHTML = ""; ozBody.append(Onderzoek.Logboek.kaart(gekozenKlas || "")); } }, "📝 Observatielogboek"),
+          h("button", { class: "btn btn-ghost small", style: "color:#c0392b;border-color:#c0392b", onClick: async () => {
+            if (!gekozenKlas) { toast("Kies eerst bovenaan een klas."); return; }
+            if (!confirm("Alle leerlinggegevens van klas " + gekozenKlas + " wissen (voortgang, antwoorden, meting)?\n\nDe klas zelf en het klasmateriaal blijven bestaan. Download eerst je exports!")) return;
+            if (prompt("Typ de klascode " + gekozenKlas + " om te bevestigen:") !== gekozenKlas) { toast("Niet gewist."); return; }
+            const d = await ozLaad();
+            for (const l of (d || [])) { if (typeof fbDeleteProgress === "function") await fbDeleteProgress(l.name, l.classCode, l._id); }
+            toast("🧹 Gegevens van " + (d || []).length + " leerling(en) gewist."); ozBody.innerHTML = "";
+          } }, "🧹 Leerlinggegevens van deze klas wissen")),
         ozBody);
       view.append(ozCard);
     }
@@ -1366,12 +1377,16 @@
           }
           const tips = Array.isArray(r("tips")) ? r("tips") : [];
           if (tips.length) blok.append(h("p", { style: "margin:0 0 6px" }, "🧭 Monitoring: " + tips.map(function (i) { return READ_TIPS[i] ? READ_TIPS[i].ico : ""; }).join(" ") + " (" + tips.length + "/" + READ_TIPS.length + " aangevinkt)"));
-          if (r("simpel")) blok.append(h("p", { style: "margin:0 0 6px;font-style:italic;color:var(--ink-soft)" }, "📖 Heeft de makkelijkere versie gebruikt."));
+          { const hl = []; if (r("simpel")) hl.push("📖 makkelijkere versie"); if (r("voorlezen")) hl.push("🔊 voorlezen " + r("voorlezen") + "×"); if (r("banque")) hl.push("📚 Banque " + r("banque") + "×");
+            blok.append(h("p", { style: "margin:0 0 6px;font-style:italic;color:var(--ink-soft)" }, "🛟 Gebruikte hulp: " + (hl.length ? hl.join(" · ") : "geen"))); }
           if (rs("vraag")) blok.append(dvAntwoord("❓ Eigen vraag", rs("vraag") + (rs("vraagAntw") ? "\n→ Antwoord: " + rs("vraagAntw") : "")));
           READ_MAP_FIELDS.forEach(function (m) { if (rs("map:" + m[0])) blok.append(dvAntwoord("🗺️ " + m[1], rs("map:" + m[0]))); });
           fase("3. Na het lezen");
           if (r("klopt")) blok.append(dvAntwoord("Klopte de verwachting? " + r("klopt"), rs("kloptWaarom") || "—"));
           if (rs("moraal")) blok.append(dvAntwoord("Eigen moraal (vóór onthullen)", rs("moraal")));
+          if (rs("tijd")) blok.append(dvAntwoord("🕰️ Tijd van de tekst", rs("tijd")));
+          if (rs("mening")) blok.append(dvAntwoord("💬 Eigen mening", rs("mening")));
+          if (r("ervaring")) blok.append(dvAntwoord("Hoe ging het lezen? " + r("ervaring"), rs("ervaringWaarom") || "—"));
           if (rs("klasvraag")) blok.append(dvAntwoord("Antwoord op vraag van klasgenoot", rs("klasvraag")));
           if (rs("vergelijk")) blok.append(dvAntwoord("👥 Vergelijking sleutelfragmenten", rs("vergelijk")));
           const gedaan = Array.isArray(r("gedaan")) ? r("gedaan").map(function (i) { return READ_DONE_OPTS[i]; }).filter(Boolean) : [];
@@ -3415,7 +3430,11 @@
   }
   const readGet = (fid, k) => progress.answers["read:" + fid + ":" + k];
   function readSet(fid, k, v) {
-    progress.answers["read:" + fid + ":" + k] = v;
+    const RP = "read:" + fid + ":";
+    // tijdstempels voor het onderzoek: wanneer geopend, gestart en afgemaakt
+    if (!progress.answers[RP + "t0"]) progress.answers[RP + "t0"] = Date.now();
+    if ((k === "gestart" || k === "klaar") && v && !progress.answers[RP + "t:" + k]) progress.answers[RP + "t:" + k] = Date.now();
+    progress.answers[RP + k] = v;
     save(LS.progress, progress);
     scheduleFbSync();
   }
@@ -3508,7 +3527,7 @@
     function naKlaar() {
       return !!readGet(fid, "klopt") && filled(readGet(fid, "kloptWaarom")) && filled(readGet(fid, "moraal")) &&
         !!readGet(fid, "doel") && (readGet(fid, "gedaan") || []).length > 0 && !!readGet(fid, "gelukt") && filled(readGet(fid, "hoeWeet")) &&
-        (!window.Onderzoek || Onderzoek.TEKSTVRAGEN.every((v) => filled(readGet(fid, v.k))));
+        (!window.Onderzoek || (Onderzoek.TEKSTVRAGEN.every((v) => filled(readGet(fid, v.k))) && !!readGet(fid, "ervaring")));
     }
     function update() {
       drawFases();
@@ -3693,6 +3712,7 @@
       readField("3. Is het gelukt?", readChoice(fid, "gelukt", ["Ja", "Deels", "Nee"], update)),
       readField("4. Hoe weet je dat? Wat kun je nu navertellen of uitleggen?", readTextarea(fid, "hoeWeet", "Ik weet het omdat ik…", update)),
       ...(window.Onderzoek ? Onderzoek.TEKSTVRAGEN.map((v, vi) => readField((5 + vi) + ". " + v.tekst, readTextarea(fid, v.k, v.ph, update))) : []),
+      ...(window.Onderzoek ? [readField("7. Hoe ging het lezen van deze tekst?", h("div", {}, readChoice(fid, "ervaring", ["😕 Moeilijk", "😐 Ging wel", "🙂 Goed"], update), readTextarea(fid, "ervaringWaarom", "Waarom? (mag kort)", update)))] : []),
       readField("Bij welke andere tekst zou jij deze strategie ook kunnen gebruiken? (mag ook bij een ander vak)", readTextarea(fid, "transfer", "", update))));
 
     const klaarBox = h("div", { style: "text-align:center;margin:10px 0" });
@@ -4163,11 +4183,12 @@
   function renderVideotheque(view) {
     view.append(h("div", { class: "view-head" }, h("h2", {}, "🎬 Vidéothèque"),
       h("p", {}, "Kijk video's over fabels, uitleg en voorbeeld-eindproducten.")));
-    const videos = load(LS.videos, []);
+    const videos = (window.VoorbeeldVideos ? VoorbeeldVideos.voor("lafontaine") : []).concat(load(LS.videos, []));
     const teacher = isTeacher();
 
     if (teacher) {
       view.append(buildVideoForm(view));
+      if (window.VoorbeeldVideos && VoorbeeldVideos.aantalVerborgen()) view.append(h("button", { class: "teacher-link", onClick: () => { VoorbeeldVideos.herstel(); go("videotheque"); } }, "↩️ Verborgen voorbeeldvideo's terugzetten"));
     } else {
       view.append(h("div", { class: "teacher-zone", style: "margin-top:0" },
         h("button", { class: "teacher-link", onClick: grantTeacherAccess }, "🔒 Docent — video's beheren")));
@@ -4187,7 +4208,9 @@
           box.append(videoNode(v));
           box.append(h("div", { class: "video-title" }, v.title));
           if (v.note) box.append(h("div", { class: "video-note" }, "📝 Opdracht: " + v.note));
-          if (teacher) box.append(h("button", { class: "teacher-link", onClick: () => {
+          if (v.voorbeeld) box.append(h("div", { class: "video-note", style: "opacity:.75" }, "🎞️ Voorbeeldvideo (YouTube)"));
+          if (teacher && v.voorbeeld) box.append(h("button", { class: "teacher-link", onClick: () => { VoorbeeldVideos.verberg(v.id); go("videotheque"); } }, "🙈 Verbergen op dit apparaat"));
+          else if (teacher) box.append(h("button", { class: "teacher-link", onClick: () => {
             if (confirm("Deze video verwijderen?")) { const arr = load(LS.videos, []).filter((x) => x.id !== v.id); save(LS.videos, arr); if (v.local) IDB.del("vid_" + v.id); go("videotheque"); }
           } }, "🗑️ Verwijderen"));
           grid.append(box);
