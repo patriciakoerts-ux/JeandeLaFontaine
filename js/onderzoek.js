@@ -170,6 +170,11 @@
         const r = rs[rs.length - 1];
         if (r && !r.cultuurvraag) { r.questions = (r.questions || []).concat([CULTUURVRAAG[c.id]]); r.cultuurvraag = r.questions.length - 1; }
       }
+      if (LEESPLAN[c.id] && !c.steps.some((s) => s.type === "lees")) {
+        const stap = { type: "lees", title: "Leesmoment", pool: LEESPLAN[c.id] };
+        const pos = c.steps.findIndex((s) => s.type === "certificate");
+        if (pos === -1) c.steps.push(stap); else c.steps.splice(pos, 0, stap);
+      }
       if (GESPREK[c.id] && !c.steps.some((s) => s.type === "gesprek")) {
         const stap = { type: "gesprek", title: "Gesprek — bespreek het met een klasgenoot", vraag: GESPREK[c.id] };
         // achteraan, zodat de voortgang van leerlingen die al bezig zijn klopt
@@ -185,6 +190,84 @@
       c.steps.push({ type: "voorspelling", title: "Wat gebeurt er nu?", vorige: vor ? vor.id : null, volgendeNum: vol.num, volgendeTitel: vol.title });
     });
   }
+  /* ---------------------------------------------------------------------
+     P1/P2/P3 — leesmoment per hoofdstuk: een echte tekst uit het werk, die past bij het
+     hoofdstuk (verhaalvolgorde) én bij het niveau van de leerling (adaptieve route)
+     --------------------------------------------------------------------- */
+  const LEESPLAN = {
+    /* La Fontaine — fabels die passen bij het hoofdstuk */
+    ch1: ["corbeau", "raisins", "chene"], ch2: ["lion", "loup", "oef_cigogne"], ch2b: ["cigale", "oef_grenouille", "oef_laboureur"], ch3: ["lievre", "oef_rats"],
+    /* Verne — in de volgorde van de reis */
+    ve1: ["passepartout", "fogg"], ve2: ["depart", "pari"], ve2b: ["oef_pont", "oef_suez"], ve3: ["elephant", "oef_longsnez"], ve4: ["oef_henrietta", "jour"],
+    /* Proust — van de slaapkamer naar de madeleine */
+    pr1: ["longtemps", "lanterne"], pr2: ["oef_eglise", "oef_leonie", "cotes"], pr2b: ["baiser", "oef_aubepines"], pr3: ["madeleine"], pr3b: ["souvenir", "oef_clochers"],
+    /* Montesquieu — van de Perzen in Parijs naar de Troglodieten */
+    mo1: ["oef_cafe", "oef_theatre"], mo2: ["persan", "oef_decisionnaire"], mo3: ["paris", "magicien"], mo3b: ["oef_academie"], mo4: ["troglodytes", "mode", "vertueux"],
+    /* Camus — in de volgorde van L'Étranger */
+    ca1: ["telegramme"], ca2: ["dimanche"], ca3: ["veillee"], ca3b: ["marie", "plage"], ca4: ["proces"]
+  };
+  const NIV = { A1: 0, A2: 1, B1: 2 };
+  // kies de tekst uit het hoofdstuk die het dichtst bij het niveau van de leerling ligt
+  function kiesTekst(pool, teksten, rec) {
+    const doel = NIV[rec] !== undefined ? NIV[rec] : 1;
+    const kand = pool.map((id) => teksten.find((t) => t.id === id)).filter(Boolean);
+    kand.sort((x, y) => Math.abs((NIV[x.level] || 1) - doel) - Math.abs((NIV[y.level] || 1) - doel));
+    return kand[0] || null;
+  }
+  function leesKaart(ctx) {
+    // ctx: { chId, chNum, step, answers, bewaar(), teksten[], niveau:{key,label,rec}, gids:{naam,img}, open(fid), klaar(fn|null), done }
+    const a = ctx.answers, KEY = "lees:" + ctx.chId;
+    const gestartVan = (fid) => Object.keys(a).some((k) => k.indexOf("read:" + fid + ":") === 0 && !/:(t0|voorlezen|banque)$/.test(k));
+    let gekozen = ctx.teksten.find((t) => t.id === a[KEY]);
+    if (!gekozen) { gekozen = kiesTekst(ctx.step.pool, ctx.teksten, ctx.niveau.rec); if (gekozen) { a[KEY] = gekozen.id; a[KEY + ":route"] = ctx.niveau.key; ctx.bewaar(); } }
+    const card = el("div", { class: "activity-card lees-kaart" });
+    if (!gekozen) { card.append(el("p", { class: "read-hint", text: "Voor dit hoofdstuk is geen tekst gevonden." })); return card; }
+    const klaar = !!a["read:" + gekozen.id + ":klaar"];
+    card.append(el("h3", { text: "📖 Leesmoment — hoofdstuk " + ctx.chNum }));
+    // gids stelt de tekst voor
+    const gids = el("div", { class: "lees-gids" });
+    if (ctx.gids && ctx.gids.img) gids.append(el("img", { src: ctx.gids.img, alt: ctx.gids.naam || "" }));
+    const lvl = { A1: "🟢 A1", A2: "🟡 A2", B1: "🔴 B1" }[gekozen.level] || gekozen.level;
+    gids.append(el("div", { class: "lees-ballon" }, [
+      el("p", { text: (ctx.gids && ctx.gids.naam ? ctx.gids.naam + ": " : "") + (klaar ? "« Bravo ! Je hebt deze tekst helemaal gelezen. »" : "« Ik heb een tekst voor je uitgekozen die bij dit hoofdstuk hoort — en bij jou. »") }),
+      el("p", { class: "lees-titel", text: (gekozen.emoji || "📜") + " " + gekozen.titleFr + (gekozen.titleNl && gekozen.titleNl !== gekozen.titleFr ? " — " + gekozen.titleNl : "") }),
+      el("p", { class: "read-hint", text: "Niveau " + lvl + " · gekozen bij jouw " + ctx.niveau.label + (gekozen.auteur ? " · " + gekozen.auteur : "") })
+    ]));
+    card.append(gids);
+    // leesboek: stempels van alle leesmomenten
+    const stempels = el("div", { class: "lees-stempels" });
+    (ctx.hoofdstukken || Object.keys(LEESPLAN)).forEach((cid) => {
+      if (!ctx.hoofdstukken && !a["lees:" + cid] && cid !== ctx.chId) return;
+      const t = ctx.teksten.find((x) => x.id === a["lees:" + cid]);
+      const ok = !!(t && a["read:" + t.id + ":klaar"]);
+      stempels.append(el("span", { class: "lees-stempel" + (ok ? " ok" : "") + (cid === ctx.chId ? " nu" : ""), title: t ? t.titleFr : "nog te lezen", text: ok ? (t.emoji || "📜") : (t ? "○" : "·") }));
+    });
+    const nGelezen = (ctx.hoofdstukken || []).filter((cid) => { const t = ctx.teksten.find((x) => x.id === a["lees:" + cid]); return t && a["read:" + t.id + ":klaar"]; }).length;
+    card.append(el("p", { class: "ok-vraag", text: "📚 Mijn leesboek" + (ctx.hoofdstukken ? " — " + nGelezen + " van " + ctx.hoofdstukken.length + " teksten gelezen" : "") }), stempels);
+    if (!klaar) {
+      card.append(el("p", { text: "Je leest de tekst in drie stappen: eerst voorspellen, dan lezen en de belangrijkste zinnen zoeken, en daarna terugkijken. Hulp nodig? Kies zelf: woordhulp, voorlezen, een makkelijkere versie of de Banque de mots." }));
+      if (ctx.niveau.key === "steun" && gekozen.linesSimple) card.append(el("p", { class: "adapt-note steun", text: "🟢 Tip voor jou: begin gerust met de makkelijkere versie, en lees daarna de echte tekst." }));
+      if (ctx.niveau.key === "uitdaging") card.append(el("p", { class: "adapt-note", text: "🔴 Uitdaging: lees de tekst eerst zónder hulp. Lukt het?" }));
+      const open = el("button", { type: "button", class: "btn btn-gold big block", text: gestartVan(gekozen.id) ? "Verder lezen ▶" : "Open de tekst ▶" });
+      open.addEventListener("click", () => ctx.open(gekozen.id));
+      card.append(open);
+      // keuze binnen een kader: een andere tekst uit dit hoofdstuk, zolang je nog niet bent begonnen
+      const anders = ctx.step.pool.map((id) => ctx.teksten.find((t) => t.id === id)).filter((t) => t && t.id !== gekozen.id);
+      if (anders.length && !gestartVan(gekozen.id)) {
+        const d = el("details", { class: "leestips-block" }, [el("summary", { class: "leestips-summary", text: "Liever een andere tekst? (" + anders.length + ")" })]);
+        anders.forEach((t) => { const b = el("button", { type: "button", class: "pick-chip", text: (t.emoji || "📜") + " " + t.titleFr + " · " + ({ A1: "🟢 A1", A2: "🟡 A2", B1: "🔴 B1" }[t.level] || t.level) });
+          b.addEventListener("click", () => { a[KEY] = t.id; a[KEY + ":zelfgekozen"] = true; ctx.bewaar(); ctx.herteken(); }); d.append(b); });
+        card.append(d);
+      }
+    } else {
+      card.append(hulpTerugblik(a, gekozen.id));
+      if (ctx.klaar) { const b = el("button", { type: "button", class: "btn btn-gold big block", text: "Stempel in mijn leesboek ✓" }); b.addEventListener("click", () => ctx.klaar()); card.append(b); }
+      else card.append(el("div", { style: "text-align:center" }, [el("span", { class: "status-pill done", text: "✓ Gelezen" })]));
+      const nog = el("button", { type: "button", class: "btn btn-ghost small", text: "Tekst nog eens bekijken" }); nog.addEventListener("click", () => ctx.open(gekozen.id)); card.append(nog);
+    }
+    return card;
+  }
+
   // de voorspelling: (1) klopte je vorige voorspelling? (2) wat denk je dat er in het volgende hoofdstuk gebeurt?
   function voorspellingKaart(ctx) {
     // ctx: { chId, step, answers, bewaar(), klaar(fn|null) }
@@ -543,7 +626,7 @@
     ["stappen", "stappen voltooid"], ["hstKlaar", "laatste stap op"], ["quiz", "quiz (goed/totaal)"], ["belevenis", "belevenis afgerond"],
     ["reflecties", "reflecties (vraag → antwoord)"], ["cultuurvraag", "cultuurvraag"],
     ["gesprekIk", "gesprek: ik"], ["gesprekAnder", "gesprek: klasgenoot"], ["gesprekSamen", "gesprek: samen"],
-    ["kaarten", "cultuurkaarten verzameld"], ["toenNu", "toen en nu (en bij jou?)"], ["voorspelling", "voorspelling volgend hoofdstuk"], ["voorspKlopt", "klopte de voorspelling?"],
+    ["leestekst", "leesmoment: tekst (niveau · route · zelf gekozen)"], ["kaarten", "cultuurkaarten verzameld"], ["toenNu", "toen en nu (en bij jou?)"], ["voorspelling", "voorspelling volgend hoofdstuk"], ["voorspKlopt", "klopte de voorspelling?"],
     // eindtekst
     ["eindtekst", "eindtekst"], ["woorden", "woorden"], ["cultuurdetail", "cultuurdetail in eindtekst"], ["kaartenGekozen", "gekozen cultuurkaarten (✓ = verwerkt)"], ["rollen", "keuzes (rollen)"],
     ["docentFeedback", "feedback van de docent"], ["galerijGedeeld", "galerij: tekst gedeeld"], ["galerijReacties", "galerij: reacties gegeven"], ["galerijOntvangen", "galerij: reacties ontvangen"]
@@ -558,7 +641,7 @@
       const rij = (o) => out.push(Object.assign({}, basis, o));
       // leerling-overzicht
       const ab = l.ability || 0;
-      rij({ soort: "leerling", route: l.routeLock ? l.routeLock + " (vastgezet)" : (ab <= -3 ? "steun" : ab >= 4 ? "uitdaging" : "standaard"), vaardigheid: ab,
+      rij({ soort: "leerling", route: l.routeLock ? l.routeLock + " (vastgezet)" : (ab <= -2 ? "steun" : ab >= 4 ? "uitdaging" : "basis"), vaardigheid: ab,
         meting: (a["meting:begin:klaar"] ? "begin" : "–") + " / " + (a["meting:eind:klaar"] ? "eind" : "–") });
       // teksten, op volgorde van openen
       const fids = [];
@@ -596,9 +679,10 @@
         const pre = [c.id + ":", "ch" + c.num + ":"];
         const kk = kaarten(a).filter((k) => pre.some((p) => k.id.indexOf(p) === 0));
         const tn = Object.keys(a).filter((k) => pre.some((p) => k.indexOf("nu:" + p) === 0) && filled(a[k])).map((k) => { const kt = kaarten(a).find((x) => "nu:" + x.id === k); return (kt ? kt.titel : k.slice(3)) + " → " + a[k]; });
-        if (!gedaan && !cv && !refl.length && !g("ik") && !kk.length) return;
+        if (!gedaan && !cv && !refl.length && !g("ik") && !kk.length && !a["lees:" + c.id]) return;
         rij({ soort: "hoofdstuk", id: c.id, titel: "H" + c.num + " " + c.title, stappen: gedaan + "/" + c.steps.length, hstKlaar: laatst ? dt(laatst) : "",
           quiz: tot ? ok + "/" + tot : "", belevenis: imm ? "ja" : "", reflecties: refl.join(" | "), cultuurvraag: cv, gesprekIk: g("ik"), gesprekAnder: g("ander"), gesprekSamen: g("samen"),
+          leestekst: a["lees:" + c.id] ? a["lees:" + c.id] + ((info.teksten && (info.teksten(thema) || []).find((t) => t.id === a["lees:" + c.id])) ? " (" + (info.teksten(thema).find((t) => t.id === a["lees:" + c.id]).level) + ")" : "") + " · " + (a["lees:" + c.id + ":route"] || "") + (a["lees:" + c.id + ":zelfgekozen"] ? " · zelf gekozen" : "") + (a["read:" + a["lees:" + c.id] + ":klaar"] ? " · gelezen" : "") : "",
           kaarten: kk.length || "", toenNu: tn.join(" | "), voorspelling: a["voorsp:" + c.id] || "", voorspKlopt: a["voorsp:" + c.id + ":klopt"] ? a["voorsp:" + c.id + ":klopt"] + (a["voorsp:" + c.id + ":waarom"] ? " — " + a["voorsp:" + c.id + ":waarom"] : "") : "" });
       });
       // eindtekst + keuzes
@@ -731,7 +815,7 @@
     Klasinst: Klasinst, TEKSTVRAGEN: TEKSTVRAGEN, hulpTerugblik: hulpTerugblik, tel: tel,
     vulAan: vulAan, gesprekKaart: gesprekKaart, CULTUURVRAAG: CULTUURVRAAG, GESPREK: GESPREK, CULTUURWOORDEN: CULTUURWOORDEN,
     METING: METING, metingKaart: metingKaart, metingKlaar: metingKlaar, vulAanMeting: vulAanMeting, metingCsv: metingCsv, metingSamenvatting: metingSamenvatting,
-    leerprocesCsv: leerprocesCsv, leerprocesSamenvatting: leerprocesSamenvatting, leerlingCode: leerlingCode, Logboek: Logboek, voorspellingKaart: voorspellingKaart, docentFeedbackInvoer: docentFeedbackInvoer, feedbackVoorLeerling: feedbackVoorLeerling, toenNu: toenNu, kaarten: kaarten, kaartenKiezer: kaartenKiezer, galerij: galerij, download: download
+    leerprocesCsv: leerprocesCsv, leerprocesSamenvatting: leerprocesSamenvatting, leerlingCode: leerlingCode, Logboek: Logboek, voorspellingKaart: voorspellingKaart, leesKaart: leesKaart, LEESPLAN: LEESPLAN, docentFeedbackInvoer: docentFeedbackInvoer, feedbackVoorLeerling: feedbackVoorLeerling, toenNu: toenNu, kaarten: kaarten, kaartenKiezer: kaartenKiezer, galerij: galerij, download: download
   };
   // banque-gebruik tellen (P3)
   document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest("#banque-launcher") && window.__ozTel) window.__ozTel("banque"); }, true);

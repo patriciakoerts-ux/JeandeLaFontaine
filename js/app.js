@@ -213,7 +213,7 @@
   }
 
   /* ---------------- reward config ---------------- */
-  const STEP_FEATHERS = { narrative: 2, quiz: 8, order: 8, match: 8, hotspots: 8, tour: 10, reflect: 6, writer: 12, commission: 12, product: 8, escape: 15, certificate: 20, perspective: 8, sort: 8, peertip: 6, gesprek: 6, meting: 6, voorspelling: 4 };
+  const STEP_FEATHERS = { narrative: 2, quiz: 8, order: 8, match: 8, hotspots: 8, tour: 10, reflect: 6, writer: 12, commission: 12, product: 8, escape: 15, certificate: 20, perspective: 8, sort: 8, peertip: 6, gesprek: 6, meting: 6, voorspelling: 4, lees: 10 };
   const TOTAL_STEPS = CHAPTERS.reduce((n, c) => n + c.steps.length, 0);
 
   /* ---------------- progress helpers ---------------- */
@@ -1598,7 +1598,7 @@
   }
 
   function shortType(s) {
-    return ({ narrative: "Intro", quiz: "Quiz", order: "Tijdlijn", match: "Koppel", hotspots: "Zoek", tour: "Belevenis", reflect: "Reflectie", writer: "Schrijf", commission: "Commissie", product: "Publiceer", escape: "Escape", certificate: "Certificaat", perspective: "Keuzepad", sort: "Sorteer", peertip: "Tip", meting: "Meting", gesprek: "Gesprek", voorspelling: "Voorspel" })[s.type] || "Stap";
+    return ({ narrative: "Intro", quiz: "Quiz", order: "Tijdlijn", match: "Koppel", hotspots: "Zoek", tour: "Belevenis", reflect: "Reflectie", writer: "Schrijf", commission: "Commissie", product: "Publiceer", escape: "Escape", certificate: "Certificaat", perspective: "Keuzepad", sort: "Sorteer", peertip: "Tip", meting: "Meting", gesprek: "Gesprek", voorspelling: "Voorspel", lees: "Lezen" })[s.type] || "Stap";
   }
 
   function showChapterComplete(ch) {
@@ -2697,6 +2697,20 @@
   };
 
   /* ---- certificate (ch6 final) ---- */
+  RENDER.lees = function (step, ch, idx, done) {
+    if (!window.Onderzoek) return h("div", {});
+    const holder = h("div", {});
+    const teken = function () {
+      holder.innerHTML = "";
+      holder.append(Onderzoek.leesKaart({ chId: ch.id, chNum: ch.num, step: step, answers: progress.answers, bewaar: function () { save(LS.progress, progress); scheduleFbSync(); },
+        teksten: FABLES, niveau: abilityLevel(), hoofdstukken: CHAPTERS.filter(function (c) { return c.steps.some(function (s) { return s.type === "lees"; }); }).map(function (c) { return c.id; }), gids: { naam: "Jean", img: "img/jean_portrait.jpg" }, herteken: teken,
+        open: function (fid) { progress.answers["lees:terug"] = ch.num; save(LS.progress, progress); go("fable", fid); },
+        klaar: done ? null : function () { const wasNew = completeStep(ch, idx); maybeAdvance(ch, idx, wasNew); } }));
+    };
+    teken();
+    return holder;
+  };
+
   RENDER.voorspelling = function (step, ch, idx, done) {
     if (!window.Onderzoek) return h("div", {});
     if (!Onderzoek.Klasinst.get(classCode).voorspelling) {
@@ -3752,7 +3766,9 @@
         progress.feathers += 5; save(LS.progress, progress); syncBoard(); refreshChrome();
         toast("🪶 +5 veren — leesroutine van « " + f.titleFr + " » voltooid!");
       }
-      if (readGet(fid, "klaar")) { klaarBox.append(h("span", { class: "status-pill done" }, "✓ Leesroutine voltooid")); if (window.Onderzoek) klaarBox.append(Onderzoek.hulpTerugblik(progress.answers, fid)); }
+      if (readGet(fid, "klaar")) { klaarBox.append(h("span", { class: "status-pill done" }, "✓ Leesroutine voltooid")); if (window.Onderzoek) klaarBox.append(Onderzoek.hulpTerugblik(progress.answers, fid));
+        const terug = progress.answers["lees:terug"];
+        if (terug) klaarBox.append(h("div", { style: "margin-top:10px" }, h("button", { class: "btn btn-gold", onClick: () => go("chapter", terug) }, "↩ Terug naar je leerreis — stempel ophalen in hoofdstuk " + terug))); }
       else klaarBox.append(h("p", { class: "read-hint" }, "Vul alle drie de fasen in om de leesroutine af te ronden (+5 veren)."));
     }
 

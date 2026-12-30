@@ -1678,3 +1678,8 @@ html.thema-rijk .verhaal-speech .mini-avatar img[src*="auteur_"] { object-positi
 .galerij-teller{font-weight:700;color:var(--royal)}.galerij-mij{margin-top:16px}.galerij-reactie{border-left:4px solid var(--gold);padding:4px 10px;margin:6px 0;background:rgba(201,162,39,.08)}.galerij-reactie p{margin:2px 0}
 .docent-feedback{margin-top:14px;padding:10px 12px;border:2px solid var(--royal);border-radius:12px;background:rgba(255,255,255,.7)}.docent-feedback h4{margin:0 0 6px}
 .docent-feedback-leerling{border-left:6px solid var(--royal);margin-bottom:16px}.docent-feedback-tekst{white-space:pre-wrap;font-size:1.02rem;margin:6px 0}
+.lees-kaart{border-left:6px solid var(--gold)}
+.lees-gids{display:flex;gap:14px;align-items:flex-start;margin:8px 0 12px}.lees-gids img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);flex:0 0 auto}
+.lees-ballon{background:rgba(255,255,255,.8);border:2px solid var(--gold);border-radius:14px;padding:10px 14px;flex:1}.lees-ballon p{margin:4px 0}.lees-titel{font-size:1.15rem;font-weight:700;color:var(--royal)}
+.lees-stempels{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.lees-stempel{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:2px dashed var(--parchment-dark);font-size:1.2rem;background:rgba(255,255,255,.5)}
+.lees-stempel.ok{border:2px solid var(--gold);background:rgba(201,162,39,.18)}.lees-stempel.nu{box-shadow:0 0 0 3px rgba(80,60,160,.35)}
