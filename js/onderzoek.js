@@ -46,7 +46,7 @@
      KLASINSTELLINGEN (door de docent in Klaswerk → ⚙️ Instellingen)
      meting: begin- en eindvragenlijst aan/uit · ranglijst: "aan" | "anoniem" | "uit"
      --------------------------------------------------------------------- */
-  const STANDAARD_INST = { meting: false, ranglijst: "aan" };
+  const STANDAARD_INST = { meting: false, ranglijst: "aan", gesprek: true, voorspelling: true, galerij: true, docentFeedback: false };
   const Klasinst = {
     get: function (code) {
       if (!code) return Object.assign({}, STANDAARD_INST);
@@ -546,7 +546,7 @@
     ["kaarten", "cultuurkaarten verzameld"], ["toenNu", "toen en nu (en bij jou?)"], ["voorspelling", "voorspelling volgend hoofdstuk"], ["voorspKlopt", "klopte de voorspelling?"],
     // eindtekst
     ["eindtekst", "eindtekst"], ["woorden", "woorden"], ["cultuurdetail", "cultuurdetail in eindtekst"], ["kaartenGekozen", "gekozen cultuurkaarten (✓ = verwerkt)"], ["rollen", "keuzes (rollen)"],
-    ["galerijGedeeld", "galerij: tekst gedeeld"], ["galerijReacties", "galerij: reacties gegeven"], ["galerijOntvangen", "galerij: reacties ontvangen"]
+    ["docentFeedback", "feedback van de docent"], ["galerijGedeeld", "galerij: tekst gedeeld"], ["galerijReacties", "galerij: reacties gegeven"], ["galerijOntvangen", "galerij: reacties ontvangen"]
   ];
   function leerprocesObjecten(leerlingen, info) {
     const sorted = leerlingen.slice().sort((x, y) => (x.classCode + x.name).localeCompare(y.classCode + y.name));
@@ -611,7 +611,7 @@
       if (story || rollen.length) rij({ soort: "eindtekst", id: "atelier", eindtekst: story, woorden: story ? story.split(/\s+/).filter(Boolean).length : 0,
         cultuurdetail: story ? (cw.length ? "ja (" + cw.join(", ") + ")" : "nee") : "", rollen: rollen.join(" · "),
         kaartenGekozen: gekozen.map((k) => k.titel + (kaartVerwerkt(k, story) ? " ✓" : "")).join(" · "),
-        galerijGedeeld: a["galerij:gedeeld"] ? "ja" : "nee", galerijReacties: Object.keys(a).filter((k) => /^galerij:reactie:/.test(k)).length, galerijOntvangen: ontvangen });
+        docentFeedback: (l.docentFeedback && l.docentFeedback.tekst) || "", galerijGedeeld: a["galerij:gedeeld"] ? "ja" : "nee", galerijReacties: Object.keys(a).filter((k) => /^galerij:reactie:/.test(k)).length, galerijOntvangen: ontvangen });
     });
     return out;
   }
@@ -656,6 +656,40 @@
     return wrap;
   }
 
+  /* ---------------------------------------------------------------------
+     P7 — feedback van de docent op de eindtekst (alleen als de docent dit per klas aanzet)
+     opgeslagen in het voortgangsdocument van de leerling: docentFeedback { tekst, datum }
+     --------------------------------------------------------------------- */
+  function docentFeedbackInvoer(ctx) {
+    // ctx: { leerling, opslaan(tekst) → Promise }
+    const box = el("div", { class: "docent-feedback" });
+    const fb = ctx.leerling.docentFeedback || {};
+    box.append(el("h4", { text: "💬 Jouw feedback op de eindtekst" }));
+    const ta = el("textarea", { class: "textarea-input", placeholder: "Wat gaat goed, en wat is één ding om te verbeteren? De leerling ziet dit in het atelier en op het dashboard.", style: "min-height:70px" });
+    ta.value = fb.tekst || "";
+    const status = el("p", { class: "read-hint", text: fb.datum ? "Laatst opgeslagen: " + new Date(fb.datum).toLocaleDateString("nl-NL") : "" });
+    const b = el("button", { type: "button", class: "btn btn-royal small", text: "💾 Feedback opslaan" });
+    b.addEventListener("click", () => {
+      if (ta.value.trim().length < 3) { status.textContent = "Schrijf eerst je feedback."; return; }
+      b.disabled = true;
+      Promise.resolve(ctx.opslaan(ta.value.trim())).then(() => { status.textContent = "✓ Opgeslagen — de leerling ziet dit de volgende keer dat hij de app opent."; }).catch(() => { status.textContent = "Opslaan mislukt."; }).then(() => { b.disabled = false; });
+    });
+    box.append(ta, b, status);
+    return box;
+  }
+  function feedbackVoorLeerling(laad) {
+    // laad: Promise<voortgangsdoc|null> → toont de feedback zodra die er is
+    const box = el("div", { class: "docent-feedback-leerling", style: "display:none" });
+    Promise.resolve(laad).then((d) => {
+      const fb = d && d.docentFeedback;
+      if (!fb || !fb.tekst) return;
+      box.style.display = "";
+      box.append(el("h3", { text: "💬 Feedback van je docent" }), el("p", { class: "docent-feedback-tekst", text: fb.tekst }),
+        el("p", { class: "read-hint", text: (fb.datum ? new Date(fb.datum).toLocaleDateString("nl-NL") + " · " : "") + "Lees de feedback en verbeter je tekst in het atelier." }));
+    }).catch(() => {});
+    return box;
+  }
+
   /* observatielogboek van de docent (alleen op dit apparaat, niet online) */
   const LOGKEY = (code) => "flf_logboek_" + (code || "alle");
   const Logboek = {
@@ -697,7 +731,7 @@
     Klasinst: Klasinst, TEKSTVRAGEN: TEKSTVRAGEN, hulpTerugblik: hulpTerugblik, tel: tel,
     vulAan: vulAan, gesprekKaart: gesprekKaart, CULTUURVRAAG: CULTUURVRAAG, GESPREK: GESPREK, CULTUURWOORDEN: CULTUURWOORDEN,
     METING: METING, metingKaart: metingKaart, metingKlaar: metingKlaar, vulAanMeting: vulAanMeting, metingCsv: metingCsv, metingSamenvatting: metingSamenvatting,
-    leerprocesCsv: leerprocesCsv, leerprocesSamenvatting: leerprocesSamenvatting, leerlingCode: leerlingCode, Logboek: Logboek, voorspellingKaart: voorspellingKaart, toenNu: toenNu, kaarten: kaarten, kaartenKiezer: kaartenKiezer, galerij: galerij, download: download
+    leerprocesCsv: leerprocesCsv, leerprocesSamenvatting: leerprocesSamenvatting, leerlingCode: leerlingCode, Logboek: Logboek, voorspellingKaart: voorspellingKaart, docentFeedbackInvoer: docentFeedbackInvoer, feedbackVoorLeerling: feedbackVoorLeerling, toenNu: toenNu, kaarten: kaarten, kaartenKiezer: kaartenKiezer, galerij: galerij, download: download
   };
   // banque-gebruik tellen (P3)
   document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest("#banque-launcher") && window.__ozTel) window.__ozTel("banque"); }, true);

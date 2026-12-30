@@ -240,7 +240,7 @@
     try { await db.collection("klasmateriaal").doc(code).delete(); } catch (e) {}
     try { await db.collection("klassen").doc(code).delete(); } catch (e) {}
   }
-  const leegMateriaal = () => ({ planning: [], planningLink: "", rubrics: [], videos: [], opdrachten: [], intro: {}, instellingen: { meting: false, ranglijst: "aan" } });
+  const leegMateriaal = () => ({ planning: [], planningLink: "", rubrics: [], videos: [], opdrachten: [], intro: {}, instellingen: { meting: false, ranglijst: "aan", gesprek: true, voorspelling: true, galerij: true, docentFeedback: false } });
   async function laadMateriaal(code) {
     if (!db) return leegMateriaal();
     try {
@@ -249,7 +249,7 @@
     } catch (e) { return leegMateriaal(); }
   }
   async function bewaarMateriaal(code, m) {
-    const schoon = JSON.parse(JSON.stringify({ planning: m.planning, planningLink: m.planningLink || "", rubrics: m.rubrics, videos: m.videos, opdrachten: m.opdrachten, intro: m.intro || {}, instellingen: Object.assign({ meting: false, ranglijst: "aan" }, m.instellingen || {}) }));
+    const schoon = JSON.parse(JSON.stringify({ planning: m.planning, planningLink: m.planningLink || "", rubrics: m.rubrics, videos: m.videos, opdrachten: m.opdrachten, intro: m.intro || {}, instellingen: Object.assign({ meting: false, ranglijst: "aan", gesprek: true, voorspelling: true, galerij: true, docentFeedback: false }, m.instellingen || {}) }));
     schoon.updated = Date.now();
     await db.collection("klasmateriaal").doc(code).set(schoon);
   }
@@ -589,7 +589,7 @@
 
   /* ---- instellingen per klas: onderzoek & ranglijst ---- */
   function editInstellingen(m, opslaan) {
-    m.instellingen = Object.assign({ meting: false, ranglijst: "aan" }, m.instellingen || {});
+    m.instellingen = Object.assign({ meting: false, ranglijst: "aan", gesprek: true, voorspelling: true, galerij: true, docentFeedback: false }, m.instellingen || {});
     const ins = m.instellingen;
     const card = h("div", { class: "kw-card" });
     card.append(h("h3", {}, "⚙️ Instellingen voor deze klas"),
@@ -599,6 +599,18 @@
     card.append(h("div", { class: "kw-edit-item" },
       h("label", { style: "display:flex;gap:10px;align-items:flex-start;font-weight:700" }, cb, h("span", {}, "🧭 Begin- en eindvragenlijst (onderzoek)")),
       h("p", { class: "kw-muted", style: "margin:6px 0 0 28px" }, "Aan: leerlingen vullen vóór de leerreis een korte vragenlijst in over lezen en cultuur, en vlak vóór het certificaat dezelfde vragenlijst opnieuw. Daarna zien ze hun eigen groei (toen en nu). De resultaten vind je bij 🛠️ Beheer → 📊 Onderzoek. Uit: leerlingen krijgen geen vragenlijst.")));
+    const vink = function (key, titel, uitleg) {
+      const c = h("input", { type: "checkbox", "data-kw": key }); c.checked = ins[key] !== false && !!ins[key];
+      c.addEventListener("change", function () { ins[key] = c.checked; });
+      card.append(h("div", { class: "kw-edit-item", style: "margin-top:12px" },
+        h("label", { style: "display:flex;gap:10px;align-items:flex-start;font-weight:700" }, c, h("span", {}, titel)),
+        h("p", { class: "kw-muted", style: "margin:6px 0 0 28px" }, uitleg)));
+    };
+    card.append(h("h4", { style: "margin:16px 0 0" }, "Onderdelen van de leerreis"));
+    vink("gesprek", "💬 Gespreksstap per hoofdstuk", "Leerlingen bespreken in tweetallen een vraag over de tekst en schrijven een kort verslag. Uit: de stap wordt overgeslagen.");
+    vink("voorspelling", "🔮 Voorspelling aan het eind van elk hoofdstuk", "Leerlingen voorspellen wat er in het volgende hoofdstuk gebeurt en kijken daarna terug of het klopte. Uit: de stap wordt overgeslagen.");
+    vink("galerij", "🖼️ Klasgalerij", "Leerlingen delen hun eindtekst anoniem en geven elkaar een tip en een compliment (op de pagina Klastips).");
+    vink("docentFeedback", "✍️ Ik geef zelf feedback op de eindtekst", "Aan: in 🛠️ Beheer ziet u bij elke leerling een vak om feedback op de eindtekst te schrijven. De leerling ziet die feedback in het atelier en op het dashboard. Uit: alleen de automatische leescommissie geeft feedback.");
     const sel = h("select", { "data-kw": "ranglijst" },
       h("option", { value: "aan" }, "Aan — namen zichtbaar"),
       h("option", { value: "anoniem" }, "Anoniem — leerlingen zien alleen hun eigen naam"),

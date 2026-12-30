@@ -363,3 +363,8 @@ async function fbSetPin(docId, hash) {
 async function fbResetPin(docId) {
   await _db.collection("leerling_voortgang").doc(docId).set({ pinHash: null }, { merge: true });
 }
+
+/** Feedback van de docent op de eindtekst (komt bij de leerling in het atelier en op het dashboard). */
+async function fbSaveDocentFeedback(docId, tekst) {
+  await _db.collection("leerling_voortgang").doc(docId).set({ docentFeedback: { tekst: tekst, datum: Date.now() } }, { merge: true });
+}

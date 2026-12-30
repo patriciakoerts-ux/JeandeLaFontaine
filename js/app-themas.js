@@ -1230,6 +1230,14 @@
         }
         // Voortgang per hoofdstuk: open antwoorden met vraagtekst + quizresultaten (eerste poging)
         detailSectie.append(buildVoortgangDetails(leerling));
+        if (window.Onderzoek && leerling._id && typeof fbSaveDocentFeedback === "function") {
+          const fbPlek = h("div", {});
+          detailSectie.append(fbPlek);
+          Onderzoek.Klasinst.refresh(leerling.classCode).then(function (inst) {
+            if (!inst.docentFeedback) return;
+            fbPlek.append(Onderzoek.docentFeedbackInvoer({ leerling: leerling, opslaan: function (t) { return fbSaveDocentFeedback(leerling._id, t).then(function () { leerling.docentFeedback = { tekst: t, datum: Date.now() }; }); } }));
+          });
+        }
         if (!atelierTekst && !heeftVoortgangData(leerling)) {
           detailSectie.append(h("p", { style: "color:var(--ink-soft);font-style:italic;font-size:.85rem" }, "Nog geen antwoorden ingevuld."));
         }
@@ -1533,7 +1541,7 @@
       h("p", {}, "Hier staan alle schrijftips van jouw klasgenoten. Lees ze en leer van elkaar!")
     ));
 
-    if (window.Onderzoek && !isTeacher() && classCode && typeof fbLoadAllProgress === "function" && profile && profile.name)
+    if (window.Onderzoek && !isTeacher() && classCode && Onderzoek.Klasinst.get(classCode).galerij && typeof fbLoadAllProgress === "function" && profile && profile.name)
       view.append(h("div", { class: "dash-card", style: "margin-bottom:18px" }, Onderzoek.galerij({ klas: classCode, naam: profile.name, answers: progress.answers, bewaar: function () { save(LS.progress, progress); scheduleFbSync(); }, laad: fbLoadAllProgress })));
     const wrap = h("div", { class: "klastips-wrap" });
     const loading = h("p", { class: "peertips-loading" }, "📚 Tips laden...");
@@ -2988,12 +2996,22 @@
   /* ---- certificate (ch6 final) ---- */
   RENDER.voorspelling = function (step, ch, idx, done) {
     if (!window.Onderzoek) return h("div", {});
+    if (!Onderzoek.Klasinst.get(classCode).voorspelling) {
+      const c = h("div", { class: "activity-card" }, h("h3", {}, "🔮 Wat gebeurt er nu?"), h("p", { class: "read-hint" }, "Deze stap staat voor jouw klas uit. Je kunt gewoon verder."));
+      if (!done) c.append(h("button", { class: "btn btn-gold big block", onClick: () => { const wasNew = completeStep(ch, idx); maybeAdvance(ch, idx, wasNew); } }, "Verder ▶"));
+      return c;
+    }
     return Onderzoek.voorspellingKaart({ chId: ch.id, step: step, answers: progress.answers, bewaar: function () { save(LS.progress, progress); scheduleFbSync(); },
       klaar: done ? null : function () { const wasNew = completeStep(ch, idx); maybeAdvance(ch, idx, wasNew); } });
   };
 
   RENDER.gesprek = function (step, ch, idx, done) {
     if (!window.Onderzoek) return h("div", {});
+    if (!Onderzoek.Klasinst.get(classCode).gesprek) {
+      const c = h("div", { class: "activity-card" }, h("h3", {}, "💬 Gesprek"), h("p", { class: "read-hint" }, "Deze stap staat voor jouw klas uit. Je kunt gewoon verder."));
+      if (!done) c.append(h("button", { class: "btn btn-gold big block", onClick: () => { const wasNew = completeStep(ch, idx); maybeAdvance(ch, idx, wasNew); } }, "Verder ▶"));
+      return c;
+    }
     return Onderzoek.gesprekKaart({ chId: ch.id, vraag: step.vraag, answers: progress.answers, bewaar: function () { save(LS.progress, progress); scheduleFbSync(); },
       klaar: done ? null : function () { const wasNew = completeStep(ch, idx); maybeAdvance(ch, idx, wasNew); } });
   };
@@ -3186,6 +3204,7 @@
   }
 
   function renderDashboard(view) {
+    if (window.Onderzoek && !isTeacher() && typeof fbGetProgress === "function" && myDocId()) { const fbk = Onderzoek.feedbackVoorLeerling(fbGetProgress(myDocId())); fbk.classList.add("dash-card"); setTimeout(function () { const hd = view.querySelector(".view-head"); if (hd) hd.after(fbk); else view.prepend(fbk); }, 0); }
     view.append(h("div", { class: "view-head" }, h("h2", {}, "📊 Dashboard"), h("p", {}, "Jouw voortgang, badges en portfolio.")));
     if (!profile) { view.append(h("p", { class: "doc-note" }, "👩‍🏫 Je bent op dit apparaat ingelogd als docent zonder leerlingprofiel. Het dashboard hoort bij een leerling; de voortgang van je klas zie je onder 🛠️ Beheer.")); return; }
     if (TF.groeipad) view.append(renderGrowthPath());
@@ -4205,6 +4224,7 @@
      stappen: {key, label, titel, uitleg, type: "chips"|"zin"|"tekst", bucket (VOCAB-sleutel), max, cat (PHRASES-categorie), placeholder}
      ========================================================= */
   function renderThemaAtelier(view) {
+    if (window.Onderzoek && !isTeacher() && typeof fbGetProgress === "function" && myDocId()) { const fbk = Onderzoek.feedbackVoorLeerling(fbGetProgress(myDocId())); fbk.classList.add("dash-card"); setTimeout(function () { const hd = view.querySelector(".view-head"); if (hd) hd.after(fbk); else view.prepend(fbk); }, 0); }
     const cfg = TH.atelier;
     const AK = (f) => "atelier:" + f;
     const get = (f, d) => (progress.answers[AK(f)] !== undefined ? progress.answers[AK(f)] : d);
@@ -4339,6 +4359,7 @@
   };
 
   function renderAtelier(view) {
+    if (window.Onderzoek && !isTeacher() && typeof fbGetProgress === "function" && myDocId()) { const fbk = Onderzoek.feedbackVoorLeerling(fbGetProgress(myDocId())); fbk.classList.add("dash-card"); setTimeout(function () { const hd = view.querySelector(".view-head"); if (hd) hd.after(fbk); else view.prepend(fbk); }, 0); }
     const AK = (f) => "atelier:" + f;
     const get = (f, dflt) => (progress.answers[AK(f)] !== undefined ? progress.answers[AK(f)] : dflt);
     const set = (f, v) => { progress.answers[AK(f)] = v; save(LS.progress, progress); scheduleFbSync(); };

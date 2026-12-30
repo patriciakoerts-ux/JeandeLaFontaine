@@ -1676,3 +1676,5 @@ html.thema-rijk .verhaal-speech .mini-avatar img[src*="auteur_"] { object-positi
 .voorspelling-kaart{border-left:6px solid var(--royal)}
 .galerij-item{border:1px solid var(--parchment-dark);border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(255,255,255,.7)}.galerij-item .text-input{margin:6px 0;width:100%}
 .galerij-teller{font-weight:700;color:var(--royal)}.galerij-mij{margin-top:16px}.galerij-reactie{border-left:4px solid var(--gold);padding:4px 10px;margin:6px 0;background:rgba(201,162,39,.08)}.galerij-reactie p{margin:2px 0}
+.docent-feedback{margin-top:14px;padding:10px 12px;border:2px solid var(--royal);border-radius:12px;background:rgba(255,255,255,.7)}.docent-feedback h4{margin:0 0 6px}
+.docent-feedback-leerling{border-left:6px solid var(--royal);margin-bottom:16px}.docent-feedback-tekst{white-space:pre-wrap;font-size:1.02rem;margin:6px 0}
