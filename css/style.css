@@ -1671,3 +1671,8 @@ html.thema-rijk .verhaal-speech .mini-avatar img[src*="auteur_"] { object-positi
 .gesprek-kaart{border-left:6px solid var(--gold)}.gesprek-vraag{background:rgba(255,255,255,.7);border:2px solid var(--gold);border-radius:12px;padding:10px 14px;margin:8px 0 12px;font-weight:700;font-size:1.02rem}
 .hulp-terugblik{margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(46,125,50,.08);border:1px solid rgba(46,125,50,.3);font-size:.93rem;text-align:left}.hulp-terugblik p{margin:4px 0}
 .logboek-item{border-left:4px solid var(--gold);padding:6px 10px;margin:8px 0;background:rgba(255,255,255,.6);border-radius:8px}.logboek-item p{margin:4px 0 0}
+.toen-nu{margin-top:14px;padding:10px 12px;border-radius:12px;background:rgba(201,162,39,.12);border:1px dashed var(--gold);text-align:left}.toen-nu-kaart{margin:0 0 8px;font-weight:600}
+.kaarten-kiezer{margin:10px 0 12px;padding:10px 12px;border:2px solid var(--gold);border-radius:12px;background:rgba(255,255,255,.65)}.kaarten-kiezer h4{margin:0 0 6px}
+.voorspelling-kaart{border-left:6px solid var(--royal)}
+.galerij-item{border:1px solid var(--parchment-dark);border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(255,255,255,.7)}.galerij-item .text-input{margin:6px 0;width:100%}
+.galerij-teller{font-weight:700;color:var(--royal)}.galerij-mij{margin-top:16px}.galerij-reactie{border-left:4px solid var(--gold);padding:4px 10px;margin:6px 0;background:rgba(201,162,39,.08)}.galerij-reactie p{margin:2px 0}

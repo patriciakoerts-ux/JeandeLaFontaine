@@ -178,7 +178,151 @@
         if (pos === -1) c.steps.push(stap); else c.steps.splice(pos, 0, stap);
       }
     });
+    // doorlopend verhaal: aan het eind van elk hoofdstuk (behalve het laatste) een voorspelling
+    (chapters || []).forEach((c, ci) => {
+      if (ci >= chapters.length - 1 || c.steps.some((s) => s.type === "voorspelling")) return;
+      const vol = chapters[ci + 1], vor = ci > 0 ? chapters[ci - 1] : null;
+      c.steps.push({ type: "voorspelling", title: "Wat gebeurt er nu?", vorige: vor ? vor.id : null, volgendeNum: vol.num, volgendeTitel: vol.title });
+    });
   }
+  // de voorspelling: (1) klopte je vorige voorspelling? (2) wat denk je dat er in het volgende hoofdstuk gebeurt?
+  function voorspellingKaart(ctx) {
+    // ctx: { chId, step, answers, bewaar(), klaar(fn|null) }
+    const a = ctx.answers, st = ctx.step, K = (id, k) => "voorsp:" + id + (k ? ":" + k : "");
+    const card = el("div", { class: "activity-card voorspelling-kaart" });
+    card.append(el("h3", { text: "🔮 Wat gebeurt er nu?" }));
+    let kloptKeuze = null;
+    if (st.vorige && a[K(st.vorige)]) {
+      card.append(el("div", { class: "gesprek-vraag", text: "Vorige keer voorspelde je: « " + a[K(st.vorige)] + " »" }),
+        el("p", { class: "ok-vraag", text: "Klopte je voorspelling, nu je dit hoofdstuk hebt gedaan?" }));
+      kloptKeuze = el("div", { class: "read-choice" });
+      const teken = () => { kloptKeuze.innerHTML = ""; ["Ja", "Deels", "Nee"].forEach((o) => { const b = el("button", { type: "button", class: "filter-chip" + (a[K(st.vorige, "klopt")] === o ? " active" : ""), text: o }); b.addEventListener("click", () => { a[K(st.vorige, "klopt")] = o; ctx.bewaar(); teken(); }); kloptKeuze.append(b); }); };
+      teken();
+      const w = el("textarea", { class: "textarea-input", placeholder: "Wat was anders dan je dacht? (mag kort)", style: "min-height:44px" });
+      w.value = a[K(st.vorige, "waarom")] || ""; w.addEventListener("input", () => { a[K(st.vorige, "waarom")] = w.value; ctx.bewaar(); });
+      card.append(kloptKeuze, w);
+    }
+    card.append(el("p", { class: "ok-vraag", text: "Volgende keer: hoofdstuk " + st.volgendeNum + " — « " + st.volgendeTitel + " ». Wat denk jij dat er gaat gebeuren, of wat ga je ontdekken?" }));
+    const ta = el("textarea", { class: "textarea-input", placeholder: "Ik denk dat … omdat …" });
+    ta.value = a[K(ctx.chId)] || ""; ta.addEventListener("input", () => { a[K(ctx.chId)] = ta.value; ctx.bewaar(); });
+    card.append(ta, el("p", { class: "read-hint", text: "In het volgende hoofdstuk kijk je terug: klopte het?" }));
+    if (ctx.klaar) {
+      const melding = el("p", { class: "read-hint", style: "color:var(--wine)" });
+      const b = el("button", { type: "button", class: "btn btn-gold big block", text: "Voorspelling bewaard ✓" });
+      b.addEventListener("click", () => {
+        if (st.vorige && a[K(st.vorige)] && !a[K(st.vorige, "klopt")]) { melding.textContent = "Kies eerst of je vorige voorspelling klopte."; return; }
+        if (ta.value.trim().length < 5) { melding.textContent = "Schrijf kort op wat je verwacht."; return; }
+        ctx.bewaar(); ctx.klaar(); b.replaceWith(el("div", { style: "text-align:center" }, [el("span", { class: "status-pill done", text: "✓ Voorspelling bewaard" })]));
+      });
+      card.append(melding, b);
+    }
+    return card;
+  }
+
+  /* ---------------------------------------------------------------------
+     P4 — Toen en nu + cultuurkaarten (bij elke ontdekte plek in een belevenis)
+     --------------------------------------------------------------------- */
+  const KAART = (chId, id) => "kaart:" + chId + ":" + id;
+  function toenNu(ctx) {
+    // ctx: { chId, id, card, answers, bewaar() } — verzamelt de kaart en vraagt: en bij jou?
+    const a = ctx.answers, k = KAART(ctx.chId, ctx.id), nk = "nu:" + ctx.chId + ":" + ctx.id;
+    const nieuw = !a[k];
+    if (nieuw) { a[k] = [ctx.card.title || "Cultuurkaart", ctx.card.emoji || "🃏"].concat((ctx.card.words || []).map((w) => w[0])); ctx.bewaar(); }
+    const box = el("div", { class: "toen-nu" });
+    box.append(el("p", { class: "toen-nu-kaart", text: (nieuw ? "🃏 Nieuwe cultuurkaart: " : "🃏 Cultuurkaart: ") + (ctx.card.emoji || "") + " " + (ctx.card.title || "") + " — die kun je straks in je eindtekst gebruiken." }));
+    box.append(el("label", { class: "ok-vraag", text: "🔁 Toen en nu — en bij jou? Hoe is dat nu, in jouw leven?" }));
+    const ta = el("textarea", { class: "textarea-input", placeholder: "Bij mij / nu is dat … want …", style: "min-height:52px" });
+    ta.value = a[nk] || ""; ta.addEventListener("input", () => { a[nk] = ta.value; ctx.bewaar(); });
+    box.append(ta);
+    return box;
+  }
+  function kaarten(answers) {
+    return Object.keys(answers || {}).filter((k) => /^kaart:/.test(k) && Array.isArray(answers[k])).map((k) => ({ id: k.slice(6), titel: answers[k][0], emoji: answers[k][1], woorden: answers[k].slice(2) }));
+  }
+  // is een kaart verwerkt in de tekst? (een woord uit de titel van ≥ 4 letters, of een van de Franse woorden)
+  function kaartVerwerkt(k, story) {
+    const t = (story || "").toLowerCase();
+    if (!t) return false;
+    const kand = (k.titel || "").toLowerCase().split(/[^a-zà-ÿœæ']+/).filter((w) => w.length >= 4).concat((k.woorden || []).map((w) => String(w).toLowerCase().replace(/^(le|la|les|l'|un|une|des)\s+/, "")));
+    return kand.some((w) => w && t.indexOf(w) !== -1);
+  }
+  function kaartenKiezer(ctx) {
+    // ctx: { answers, bewaar(), story() } → element met .update()
+    const a = ctx.answers, box = el("div", { class: "kaarten-kiezer" });
+    const alle = kaarten(a);
+    function teken() {
+      box.innerHTML = "";
+      box.append(el("h4", { text: "🃏 Jouw cultuurkaarten — kies er 2 voor je tekst" }));
+      if (!alle.length) { box.append(el("p", { class: "read-hint", text: "Je hebt nog geen cultuurkaarten. Die verzamel je in de belevenissen: elke plek die je ontdekt, levert een kaart op." })); return; }
+      const gekozen = Array.isArray(a["atelier:kaarten"]) ? a["atelier:kaarten"] : [];
+      const rij = el("div", { class: "pick-grid" });
+      alle.forEach((k) => {
+        const sel = gekozen.indexOf(k.id) !== -1;
+        const b = el("button", { type: "button", class: "pick-chip" + (sel ? " selected" : ""), text: (k.emoji || "") + " " + k.titel + (sel ? (kaartVerwerkt(k, ctx.story()) ? " ✅" : " ⬜") : "") });
+        b.addEventListener("click", () => { let g = gekozen.slice(); if (sel) g = g.filter((x) => x !== k.id); else { if (g.length >= 2) g.shift(); g.push(k.id); } a["atelier:kaarten"] = g; ctx.bewaar(); teken(); });
+        rij.append(b);
+      });
+      box.append(rij);
+      gekozen.forEach((id) => { const k = alle.find((x) => x.id === id); if (k && k.woorden && k.woorden.length) box.append(el("p", { class: "read-hint", text: (k.emoji || "") + " " + k.titel + " — Franse woorden die je kunt gebruiken: " + k.woorden.join(", ") })); });
+      const n = gekozen.filter((id) => { const k = alle.find((x) => x.id === id); return k && kaartVerwerkt(k, ctx.story()); }).length;
+      box.append(el("p", { class: "read-hint", text: gekozen.length < 2 ? "Kies 2 kaarten. Verwerk ze daarna in je tekst: noem iets uit die kaart, of gebruik een woord ervan." : n + " van de 2 kaarten zie ik terug in je tekst" + (n < 2 ? " — verwerk ook de andere (✅ = verwerkt)." : ". Mooi! 🎉") }));
+    }
+    teken(); box.update = teken;
+    return box;
+  }
+
+  /* ---------------------------------------------------------------------
+     P5/P7 — klasgalerij: eindteksten anoniem delen, reageren met tip + compliment
+     (reacties staan in de eigen voortgang van wie reageert: galerij:reactie:<code>)
+     --------------------------------------------------------------------- */
+  function galerij(ctx) {
+    // ctx: { klas, naam, answers, bewaar(), laad(klas) → Promise<leerlingen> }
+    const a = ctx.answers, mijn = leerlingCode({ classCode: ctx.klas, name: ctx.naam });
+    const box = el("div", { class: "galerij" });
+    box.append(el("h3", { text: "🖼️ Klasgalerij" }),
+      el("p", { class: "read-hint", text: "Lees de eindteksten van klasgenoten (zonder naam) en geef bij twee teksten één tip en één compliment. Deel ook je eigen tekst." }));
+    const story = (a["atelier:story"] || "").trim();
+    const deel = el("label", { class: "read-check" });
+    const cb = el("input", { type: "checkbox" }); cb.checked = !!a["galerij:gedeeld"];
+    if (story.split(/\s+/).filter(Boolean).length < 20) { cb.disabled = true; deel.append(cb, document.createTextNode(" Deel mijn eindtekst anoniem (schrijf eerst minstens 20 woorden in het atelier)")); }
+    else deel.append(cb, document.createTextNode(" Deel mijn eindtekst anoniem in de galerij"));
+    cb.addEventListener("change", () => { a["galerij:gedeeld"] = cb.checked; ctx.bewaar(); });
+    box.append(deel);
+    const lijst = el("div", {}, [el("p", { class: "read-hint", text: "Galerij laden…" })]);
+    box.append(lijst);
+    Promise.resolve(ctx.laad(ctx.klas)).then((ll) => {
+      lijst.innerHTML = "";
+      const andere = (ll || []).filter((l) => (l.answers || {})["galerij:gedeeld"] && ((l.answers || {})["atelier:story"] || "").trim() && leerlingCode(l) !== mijn);
+      // vaste, maar niet op naam gesorteerde volgorde
+      andere.sort((x, y) => leerlingCode(x).localeCompare(leerlingCode(y)));
+      const gedaan = () => Object.keys(a).filter((k) => /^galerij:reactie:/.test(k) && a[k]).length;
+      const teller = el("p", { class: "galerij-teller" });
+      const tel = () => { teller.textContent = "Je reageerde op " + gedaan() + " van de 2 teksten" + (gedaan() >= 2 ? " ✅" : ""); };
+      lijst.append(teller); tel();
+      if (!andere.length) lijst.append(el("p", { class: "read-hint", text: "Er zijn nog geen gedeelde teksten van klasgenoten." }));
+      andere.forEach((l, i) => {
+        const code = leerlingCode(l), rk = "galerij:reactie:" + code;
+        const item = el("div", { class: "galerij-item" });
+        item.append(el("h4", { text: "Tekst " + (i + 1) }), el("div", { class: "fabel-preview", text: l.answers["atelier:story"] }));
+        const oud = (a[rk] || "").split(" || ");
+        const tip = el("input", { class: "text-input", placeholder: "💡 Eén tip: …" }); tip.value = oud[0] || "";
+        const comp = el("input", { class: "text-input", placeholder: "⭐ Eén compliment: …" }); comp.value = oud[1] || "";
+        const ok = el("button", { type: "button", class: "btn btn-royal small", text: a[rk] ? "Reactie aanpassen" : "Reactie geven" });
+        ok.addEventListener("click", () => { if (tip.value.trim().length < 3 || comp.value.trim().length < 3) { ok.textContent = "Vul tip én compliment in"; return; } a[rk] = tip.value.trim() + " || " + comp.value.trim(); ctx.bewaar(); ok.textContent = "✓ Bewaard"; tel(); });
+        item.append(tip, comp, ok);
+        lijst.append(item);
+      });
+      // reacties op mijn tekst
+      const op = [];
+      (ll || []).forEach((l) => { const r = (l.answers || {})["galerij:reactie:" + mijn]; if (r) op.push(r.split(" || ")); });
+      const mij = el("div", { class: "galerij-mij" }, [el("h4", { text: "💌 Reacties op jouw tekst (" + op.length + ")" })]);
+      if (!op.length) mij.append(el("p", { class: "read-hint", text: a["galerij:gedeeld"] ? "Nog geen reacties. Kom later terug!" : "Deel je tekst om reacties te krijgen." }));
+      op.forEach((r) => mij.append(el("div", { class: "galerij-reactie" }, [el("p", { text: "💡 " + (r[0] || "") }), el("p", { text: "⭐ " + (r[1] || "") })])));
+      lijst.append(mij);
+    }).catch(() => { lijst.innerHTML = ""; lijst.append(el("p", { class: "read-hint", text: "De galerij kon niet geladen worden." })); });
+    return box;
+  }
+
   // het gesprek: vraag + korte instructie + verslag (wat zei ik / wat zei de ander / waar zijn we het (on)eens)
   function gesprekKaart(ctx) {
     // ctx: { chId, vraag, answers, bewaar(), klaar(fn|null), done }
@@ -399,8 +543,10 @@
     ["stappen", "stappen voltooid"], ["hstKlaar", "laatste stap op"], ["quiz", "quiz (goed/totaal)"], ["belevenis", "belevenis afgerond"],
     ["reflecties", "reflecties (vraag → antwoord)"], ["cultuurvraag", "cultuurvraag"],
     ["gesprekIk", "gesprek: ik"], ["gesprekAnder", "gesprek: klasgenoot"], ["gesprekSamen", "gesprek: samen"],
+    ["kaarten", "cultuurkaarten verzameld"], ["toenNu", "toen en nu (en bij jou?)"], ["voorspelling", "voorspelling volgend hoofdstuk"], ["voorspKlopt", "klopte de voorspelling?"],
     // eindtekst
-    ["eindtekst", "eindtekst"], ["woorden", "woorden"], ["cultuurdetail", "cultuurdetail in eindtekst"], ["rollen", "keuzes (rollen)"]
+    ["eindtekst", "eindtekst"], ["woorden", "woorden"], ["cultuurdetail", "cultuurdetail in eindtekst"], ["kaartenGekozen", "gekozen cultuurkaarten (✓ = verwerkt)"], ["rollen", "keuzes (rollen)"],
+    ["galerijGedeeld", "galerij: tekst gedeeld"], ["galerijReacties", "galerij: reacties gegeven"], ["galerijOntvangen", "galerij: reacties ontvangen"]
   ];
   function leerprocesObjecten(leerlingen, info) {
     const sorted = leerlingen.slice().sort((x, y) => (x.classCode + x.name).localeCompare(y.classCode + y.name));
@@ -446,16 +592,26 @@
         Object.keys(a).forEach((k) => { if (k.indexOf("quiz:" + c.id + ":") === 0 && Array.isArray(a[k])) { tot++; if (a[k][0] === 1) ok++; } });
         const imm = Object.keys(a).some((k) => new RegExp("^imm:(?:[a-z]+:)?" + c.id + ":done$").test(k) && a[k]);
         const g = (k) => a["gesprek:" + c.id + ":" + k] || "";
-        if (!gedaan && !cv && !refl.length && !g("ik")) return;
+        // belevenissen zijn per hoofdstuknummer opgeslagen (ch2), hoofdstukken per id (ca2)
+        const pre = [c.id + ":", "ch" + c.num + ":"];
+        const kk = kaarten(a).filter((k) => pre.some((p) => k.id.indexOf(p) === 0));
+        const tn = Object.keys(a).filter((k) => pre.some((p) => k.indexOf("nu:" + p) === 0) && filled(a[k])).map((k) => { const kt = kaarten(a).find((x) => "nu:" + x.id === k); return (kt ? kt.titel : k.slice(3)) + " → " + a[k]; });
+        if (!gedaan && !cv && !refl.length && !g("ik") && !kk.length) return;
         rij({ soort: "hoofdstuk", id: c.id, titel: "H" + c.num + " " + c.title, stappen: gedaan + "/" + c.steps.length, hstKlaar: laatst ? dt(laatst) : "",
-          quiz: tot ? ok + "/" + tot : "", belevenis: imm ? "ja" : "", reflecties: refl.join(" | "), cultuurvraag: cv, gesprekIk: g("ik"), gesprekAnder: g("ander"), gesprekSamen: g("samen") });
+          quiz: tot ? ok + "/" + tot : "", belevenis: imm ? "ja" : "", reflecties: refl.join(" | "), cultuurvraag: cv, gesprekIk: g("ik"), gesprekAnder: g("ander"), gesprekSamen: g("samen"),
+          kaarten: kk.length || "", toenNu: tn.join(" | "), voorspelling: a["voorsp:" + c.id] || "", voorspKlopt: a["voorsp:" + c.id + ":klopt"] ? a["voorsp:" + c.id + ":klopt"] + (a["voorsp:" + c.id + ":waarom"] ? " — " + a["voorsp:" + c.id + ":waarom"] : "") : "" });
       });
       // eindtekst + keuzes
       const story = (a["atelier:story"] || "").toString().trim();
       const cw = (CULTUURWOORDEN[thema] || []).filter((w) => story.toLowerCase().indexOf(w) !== -1);
       const rollen = Object.keys(a).filter((k) => /^persp:/.test(k)).map((k) => k.split(":").slice(1, 2)[0] + "=" + (a[k] || []).join("/"));
+      const mijnCode = leerlingCode(l);
+      const gekozen = (Array.isArray(a["atelier:kaarten"]) ? a["atelier:kaarten"] : []).map((id) => kaarten(a).find((k) => k.id === id)).filter(Boolean);
+      const ontvangen = sorted.filter((x) => (x.answers || {})["galerij:reactie:" + mijnCode]).length;
       if (story || rollen.length) rij({ soort: "eindtekst", id: "atelier", eindtekst: story, woorden: story ? story.split(/\s+/).filter(Boolean).length : 0,
-        cultuurdetail: story ? (cw.length ? "ja (" + cw.join(", ") + ")" : "nee") : "", rollen: rollen.join(" · ") });
+        cultuurdetail: story ? (cw.length ? "ja (" + cw.join(", ") + ")" : "nee") : "", rollen: rollen.join(" · "),
+        kaartenGekozen: gekozen.map((k) => k.titel + (kaartVerwerkt(k, story) ? " ✓" : "")).join(" · "),
+        galerijGedeeld: a["galerij:gedeeld"] ? "ja" : "nee", galerijReacties: Object.keys(a).filter((k) => /^galerij:reactie:/.test(k)).length, galerijOntvangen: ontvangen });
     });
     return out;
   }
@@ -488,9 +644,11 @@
       ["DV1 · na het lezen", drie + " van " + teksten.length + " teksten met boodschap, tijd én eigen mening"],
       ["DV2 · hulp", "makkelijkere versie bij " + simpel + " · voorlezen bij " + voor + " · Banque bij " + banq + " teksten" + (top ? " · zelf genoemd: " + top : "")],
       ["DV2 · hulp begin → eind", "gemiddeld " + gem(vroeg) + " soorten hulp per tekst bij de eerste 2 teksten, " + gem(laat) + " daarna"],
-      ["DV3 · cultuur", hst.filter((r) => filled(r.cultuurvraag)).length + " cultuurvragen beantwoord · " + hst.filter((r) => r.belevenis === "ja").length + " belevenissen afgerond"],
+      ["DV3 · cultuur", hst.filter((r) => filled(r.cultuurvraag)).length + " cultuurvragen beantwoord · " + hst.filter((r) => r.belevenis === "ja").length + " belevenissen afgerond · " + hst.reduce((n, r) => n + (r.kaarten || 0), 0) + " cultuurkaarten verzameld · " + hst.reduce((n, r) => n + (r.toenNu ? r.toenNu.split(" | ").length : 0), 0) + " keer « toen en nu » ingevuld"],
+      ["DV1 · voorspellingen", hst.filter((r) => r.voorspelling).length + " voorspellingen · klopte: " + ["Ja", "Deels", "Nee"].map((o) => o.toLowerCase() + " " + hst.filter((r) => (r.voorspKlopt || "").indexOf(o) === 0).length).join(", ")],
       ["DV4 · gesprek en reflectie", hst.filter((r) => filled(r.gesprekSamen)).length + " gesprekken met verslag · " + hst.filter((r) => r.reflecties).length + " hoofdstukken met reflecties"],
-      ["DV4 · eindtekst", eind.length + " eindteksten · " + eind.filter((r) => /^ja/.test(r.cultuurdetail)).length + " met een cultuurdetail"],
+      ["DV4 · eindtekst", eind.length + " eindteksten · " + eind.filter((r) => /^ja/.test(r.cultuurdetail)).length + " met een cultuurdetail · " + eind.filter((r) => (r.kaartenGekozen || "").split(" · ").filter((x) => / ✓$/.test(x)).length >= 2).length + " met 2 verwerkte cultuurkaarten"],
+      ["DV4 · klasgalerij", R.filter((r) => r.galerijGedeeld === "ja").length + " teksten gedeeld · " + R.reduce((n, r) => n + (r.galerijReacties || 0), 0) + " reacties gegeven"],
       ["DV5 · houding", "zie 🧭 Begin- en eindmeting"]
     ];
     wrap.append(el("h4", { text: "📊 Leerproces van de klas" }), el("table", { class: "ok-tabel" }, lijst.map(([k, v]) => el("tr", {}, [el("td", { text: k }), el("td", { text: v })]))),
@@ -539,7 +697,7 @@
     Klasinst: Klasinst, TEKSTVRAGEN: TEKSTVRAGEN, hulpTerugblik: hulpTerugblik, tel: tel,
     vulAan: vulAan, gesprekKaart: gesprekKaart, CULTUURVRAAG: CULTUURVRAAG, GESPREK: GESPREK, CULTUURWOORDEN: CULTUURWOORDEN,
     METING: METING, metingKaart: metingKaart, metingKlaar: metingKlaar, vulAanMeting: vulAanMeting, metingCsv: metingCsv, metingSamenvatting: metingSamenvatting,
-    leerprocesCsv: leerprocesCsv, leerprocesSamenvatting: leerprocesSamenvatting, leerlingCode: leerlingCode, Logboek: Logboek, download: download
+    leerprocesCsv: leerprocesCsv, leerprocesSamenvatting: leerprocesSamenvatting, leerlingCode: leerlingCode, Logboek: Logboek, voorspellingKaart: voorspellingKaart, toenNu: toenNu, kaarten: kaarten, kaartenKiezer: kaartenKiezer, galerij: galerij, download: download
   };
   // banque-gebruik tellen (P3)
   document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest("#banque-launcher") && window.__ozTel) window.__ozTel("banque"); }, true);

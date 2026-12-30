@@ -237,7 +237,7 @@
   }
 
   /* ---------------- reward config ---------------- */
-  const STEP_FEATHERS = { narrative: 2, quiz: 8, order: 8, match: 8, hotspots: 8, tour: 10, reflect: 6, writer: 12, compose: 12, atelierstap: 12, verhaal: 10, fotospeur: 8, commission: 12, product: 8, escape: 15, certificate: 20, perspective: 8, sort: 8, peertip: 6, gesprek: 6, meting: 6 };
+  const STEP_FEATHERS = { narrative: 2, quiz: 8, order: 8, match: 8, hotspots: 8, tour: 10, reflect: 6, writer: 12, compose: 12, atelierstap: 12, verhaal: 10, fotospeur: 8, commission: 12, product: 8, escape: 15, certificate: 20, perspective: 8, sort: 8, peertip: 6, gesprek: 6, meting: 6, voorspelling: 4 };
   const TOTAL_STEPS = CHAPTERS.reduce((n, c) => n + c.steps.length, 0);
 
   /* ---------------- progress helpers ---------------- */
@@ -1533,6 +1533,8 @@
       h("p", {}, "Hier staan alle schrijftips van jouw klasgenoten. Lees ze en leer van elkaar!")
     ));
 
+    if (window.Onderzoek && !isTeacher() && classCode && typeof fbLoadAllProgress === "function" && profile && profile.name)
+      view.append(h("div", { class: "dash-card", style: "margin-bottom:18px" }, Onderzoek.galerij({ klas: classCode, naam: profile.name, answers: progress.answers, bewaar: function () { save(LS.progress, progress); scheduleFbSync(); }, laad: fbLoadAllProgress })));
     const wrap = h("div", { class: "klastips-wrap" });
     const loading = h("p", { class: "peertips-loading" }, "📚 Tips laden...");
     wrap.append(loading);
@@ -1690,7 +1692,7 @@
   }
 
   function shortType(s) {
-    return ({ narrative: "Intro", quiz: "Quiz", order: "Tijdlijn", match: "Koppel", hotspots: "Zoek", tour: "Belevenis", reflect: "Reflectie", writer: "Schrijf", compose: "Schrijf", atelierstap: "Schrijf", verhaal: "Tijdreis", fotospeur: "Speur", commission: "Commissie", product: "Publiceer", escape: "Escape", certificate: "Certificaat", perspective: "Keuzepad", sort: "Sorteer", peertip: "Tip", meting: "Meting", gesprek: "Gesprek" })[s.type] || "Stap";
+    return ({ narrative: "Intro", quiz: "Quiz", order: "Tijdlijn", match: "Koppel", hotspots: "Zoek", tour: "Belevenis", reflect: "Reflectie", writer: "Schrijf", compose: "Schrijf", atelierstap: "Schrijf", verhaal: "Tijdreis", fotospeur: "Speur", commission: "Commissie", product: "Publiceer", escape: "Escape", certificate: "Certificaat", perspective: "Keuzepad", sort: "Sorteer", peertip: "Tip", meting: "Meting", gesprek: "Gesprek", voorspelling: "Voorspel" })[s.type] || "Stap";
   }
 
   function showChapterComplete(ch) {
@@ -2984,6 +2986,12 @@
   };
 
   /* ---- certificate (ch6 final) ---- */
+  RENDER.voorspelling = function (step, ch, idx, done) {
+    if (!window.Onderzoek) return h("div", {});
+    return Onderzoek.voorspellingKaart({ chId: ch.id, step: step, answers: progress.answers, bewaar: function () { save(LS.progress, progress); scheduleFbSync(); },
+      klaar: done ? null : function () { const wasNew = completeStep(ch, idx); maybeAdvance(ch, idx, wasNew); } });
+  };
+
   RENDER.gesprek = function (step, ch, idx, done) {
     if (!window.Onderzoek) return h("div", {});
     return Onderzoek.gesprekKaart({ chId: ch.id, vraag: step.vraag, answers: progress.answers, bewaar: function () { save(LS.progress, progress); scheduleFbSync(); },
@@ -4289,6 +4297,7 @@
         const tel = () => { teller.textContent = "✍️ " + woorden(ta.value) + " woorden" + (cfg.minWords ? " (minimaal " + cfg.minWords + ")" : ""); };
         ta.addEventListener("input", () => { set("story", ta.value); drawPreview(); tel(); });
         if (opzet && !ta.value) card.append(h("button", { class: "btn btn-ghost small", onClick: () => { ta.value = opzet; set("story", opzet); tel(); drawPreview(); } }, "⬇️ Begin met mijn keuzes"));
+        if (window.Onderzoek) { const kk = Onderzoek.kaartenKiezer({ answers: progress.answers, bewaar: function () { save(LS.progress, progress); scheduleFbSync(); }, story: function () { return ta.value; } }); card.append(kk); ta.addEventListener("input", function () { kk.update(); }); }
         card.append(ta, teller); tel();
         if (cfg.checklist) {
           const lijst = h("div", { class: "read-checks" });
@@ -4555,6 +4564,7 @@
           card.append(mw);
         }
         ta.addEventListener("input", () => { set("story", ta.value); drawPreview(); updateChecklist(); });
+        if (window.Onderzoek) { const kk = Onderzoek.kaartenKiezer({ answers: progress.answers, bewaar: function () { save(LS.progress, progress); scheduleFbSync(); }, story: function () { return ta.value; } }); card.append(kk); ta.addEventListener("input", function () { kk.update(); }); }
         card.append(h("div", { class: "field-block" }, h("label", {}, "Ma fable"), ta));
         // live checklist
         card.append(h("h4", { style: "font-family:var(--font-ui);color:var(--ink-soft);margin-bottom:4px" }, "✅ Checklist"));
@@ -4762,7 +4772,7 @@
         const mk = h("button", { class: "imm-hot" + (done ? " found" : ""), style: "left:" + hs.x + "%;top:" + hs.y + "%" }, done ? "✓" : (hs.ico || "❓"));
         mk.addEventListener("click", () => {
           if (store().indexOf(id) === -1) setStore(store().concat([id]));
-          openImmCard(hs.card);
+          openImmCard(hs.card, { chId: chId, id: id });
           draw();
         });
         stage.append(mk);
@@ -4857,7 +4867,7 @@
   })();
   const AMBIENT_SCENE = { ch1: "village", ch2: "palace", ch3: "forest", ch4: "study", ch5: "study", ch6: "palace" };
 
-  function openImmCard(card) {
+  function openImmCard(card, ctx) {
     const body = $("#modal-body");
     body.innerHTML = "";
     body.append(h("div", { class: "modal-emoji" }, card.emoji || "🃏"), h("h3", {}, card.title));
@@ -4875,6 +4885,7 @@
       });
       body.append(wl);
     }
+    if (ctx && window.Onderzoek && !isTeacher()) body.append(Onderzoek.toenNu({ chId: ctx.chId, id: ctx.id, card: card, answers: progress.answers, bewaar: function () { save(LS.progress, progress); scheduleFbSync(); } }));
     if (card.goto) {
       const gb = h("button", { class: "btn btn-gold", onClick: () => { closeModal(); if (card.goto === "world_banque") $("#banque-launcher").click(); else go(card.goto); } }, "Ga ▶");
       body.append(h("div", { style: "margin-top:10px" }, gb));
@@ -4975,7 +4986,7 @@
     function onHot(i, hs, mk) {
       if (hs.type === "task") openTaskQuiz(hs.quiz, function () { markFound(i, mk); });
       else if (hs.type === "character") { openCharacter(hs); markFound(i, mk); }
-      else { openImmCard(hs.card); markFound(i, mk); }
+      else { openImmCard(hs.card, { chId: chId, id: hid(i) }); markFound(i, mk); }
     }
     function markFound(i, mk) {
       if (store().indexOf(hid(i)) === -1) setStore(store().concat([hid(i)]));
